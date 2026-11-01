@@ -8,6 +8,7 @@ using XeniaManager.ViewModels;
 using XeniaManager.ViewModels.Controls;
 using XeniaManager.ViewModels.Pages;
 using XeniaManager.Views;
+using XeniaManager.Xemu;
 using Logger = XeniaManager.Logging.Logger;
 
 namespace XeniaManager.Services;
@@ -91,6 +92,11 @@ public class ServiceConfigurator
         // MainWindow
         services.AddSingleton<MainWindowViewModel>();
         services.AddSingleton<MainWindow>();
+        // XEMU
+        services.AddSingleton<IEmulatorBackend, XeniaManager.Xemu.XemuBackend>();
+		services.AddSingleton<XemuLibraryPageViewModel>();
+		services.AddSingleton<XeniaManager.Xemu.XemuBackend>();
+		services.AddSingleton<XemuSettingsPageViewModel>();
 
         // Initialize services
         IServiceProvider serviceProvider = services.BuildServiceProvider();

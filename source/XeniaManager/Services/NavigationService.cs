@@ -289,6 +289,14 @@ public class NavigationService
                 Logger.Debug<NavigationService>("Navigating to Settings page");
                 frame.Navigate(typeof(SettingsPage), null, new FAEntranceNavigationTransitionInfo());
                 break;
+			case "XemuLibrary":
+                Logger.Debug<NavigationService>("Navigating to Xemu Library page");
+                frame.Navigate(typeof(XemuLibraryPage), null, new FAEntranceNavigationTransitionInfo());
+                break;
+            case "XemuSettings":
+                Logger.Debug<NavigationService>("Navigating to Xemu Settings page");
+                frame.Navigate(typeof(XemuSettingsPage), null, new FAEntranceNavigationTransitionInfo());
+                break;
             default:
                 Logger.Warning<NavigationService>($"Unknown navigation tag requested: {tag}");
                 return;
