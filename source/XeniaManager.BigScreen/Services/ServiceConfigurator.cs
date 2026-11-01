@@ -33,7 +33,7 @@ public class ServiceConfigurator
 
         services.AddSingleton<MainWindowViewModel>();
         services.AddSingleton<MainWindow>();
-		services.AddSingleton<IEmulatorBackend, XeniaManager.Xemu.XemuBackend>();
+        services.AddSingleton<IEmulatorBackend, XemuBackend>();
 
         return services.BuildServiceProvider();
     }

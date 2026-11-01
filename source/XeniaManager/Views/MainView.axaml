@@ -66,8 +66,8 @@
                     <ic:SymbolIconSource Symbol="AppsAddIn" />
                 </controls:FANavigationViewItem.IconSource>
             </controls:FANavigationViewItem>
-		    
-			<!-- Xemu Library -->
+
+            <!-- Xemu Library -->
             <controls:FANavigationViewItem Content="Xemu Library"
                                            Tag="XemuLibrary">
                 <controls:FANavigationViewItem.IconSource>
