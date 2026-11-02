@@ -60,7 +60,7 @@ public partial class XemuLibraryPage : UserControl
     {
         if (sender is MenuItem item && item.Tag is GameEntry game)
         {
-            var folder = Path.GetDirectoryName(game.FilePath);
+            string? folder = Path.GetDirectoryName(game.FilePath);
             if (folder != null && Directory.Exists(folder))
             {
                 System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo

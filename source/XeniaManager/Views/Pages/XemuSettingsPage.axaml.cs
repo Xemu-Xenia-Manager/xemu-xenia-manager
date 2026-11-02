@@ -59,7 +59,7 @@ public partial class XemuSettingsPage : UserControl
             }
 
             IReadOnlyList<IStorageFolder>? folders = await topLevel.StorageProvider.OpenFolderPickerAsync(
-                new Avalonia.Platform.Storage.FolderPickerOpenOptions
+                new FolderPickerOpenOptions
                 {
                     Title = "Select Covers Folder",
                     AllowMultiple = false
@@ -88,7 +88,7 @@ public partial class XemuSettingsPage : UserControl
             }
 
             IReadOnlyList<IStorageFolder>? folders = await topLevel.StorageProvider.OpenFolderPickerAsync(
-                new Avalonia.Platform.Storage.FolderPickerOpenOptions
+                new FolderPickerOpenOptions
                 {
                     Title = "Select Screenshot Folder",
                     AllowMultiple = false
@@ -118,7 +118,7 @@ public partial class XemuSettingsPage : UserControl
             }
 
             IReadOnlyList<IStorageFile>? files = await topLevel.StorageProvider.OpenFilePickerAsync(
-                new Avalonia.Platform.Storage.FilePickerOpenOptions
+                new FilePickerOpenOptions
                 {
                     Title = title,
                     AllowMultiple = false
