@@ -11,11 +11,12 @@ public class RatingToColorConverter : IValueConverter
     {
         return value?.ToString()?.ToLowerInvariant() switch
         {
-            "playable" or "ingame" or "perfect" or "great" => new SolidColorBrush(Color.FromRgb(0x4C, 0xAF, 0x50)),
-            "intro" or "boot" => new SolidColorBrush(Color.FromRgb(0xFF, 0xC1, 0x07)),
-            "starts" or "menu" => new SolidColorBrush(Color.FromRgb(0xFF, 0x98, 0x00)),
-            "broken" or "no boot" or "crash" => new SolidColorBrush(Color.FromRgb(0xF4, 0x43, 0x36)),
-            _ => new SolidColorBrush(Color.FromRgb(0x9E, 0x9E, 0x9E))
+            "perfect" => new SolidColorBrush(Color.FromRgb(0x21, 0x96, 0xF3)), // Blue
+            "playable" or "ingame" or "great" => new SolidColorBrush(Color.FromRgb(0x4C, 0xAF, 0x50)), // Green
+            "starts" or "menu" => new SolidColorBrush(Color.FromRgb(0xFF, 0xC1, 0x07)), // Yellow
+            "intro" or "boot" => new SolidColorBrush(Color.FromRgb(0xFF, 0x98, 0x00)), // Orange
+            "broken" or "no boot" or "crash" => new SolidColorBrush(Color.FromRgb(0xF4, 0x43, 0x36)), // Red
+            _ => new SolidColorBrush(Color.FromRgb(0x9E, 0x9E, 0x9E)) // Grey (Unknown)
         };
     }
 
