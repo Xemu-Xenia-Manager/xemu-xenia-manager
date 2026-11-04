@@ -27,6 +27,8 @@ public partial class XemuLibraryPageViewModel : ObservableObject
 
     [ObservableProperty] private bool _isScanning;
 
+    [ObservableProperty] private string _footerSummary = "";
+
     public XemuLibraryPageViewModel()
     {
         _backend = App.Services.GetRequiredService<XemuBackend>();
@@ -101,6 +103,8 @@ public partial class XemuLibraryPageViewModel : ObservableObject
             }
             catch { }
         }
+
+        UpdateFooterSummary();
     }
 
     [RelayCommand]
@@ -112,14 +116,14 @@ public partial class XemuLibraryPageViewModel : ObservableObject
             return;
         }
 
-        TopLevel? topLevel = TopLevel.GetTopLevel(window);
+        TopLevel? topLevel = Avalonia.Controls.TopLevel.GetTopLevel(window);
         if (topLevel == null)
         {
             return;
         }
 
         IReadOnlyList<IStorageFolder>? folders = await topLevel.StorageProvider.OpenFolderPickerAsync(
-            new FolderPickerOpenOptions
+            new Avalonia.Platform.Storage.FolderPickerOpenOptions
             {
                 Title = "Select Xemu Games Folder",
                 AllowMultiple = false
@@ -146,7 +150,6 @@ public partial class XemuLibraryPageViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            // xemu not installed or other error
             System.Diagnostics.Debug.WriteLine($"[Launch] Failed: {ex.Message}");
         }
     }
@@ -164,15 +167,68 @@ public partial class XemuLibraryPageViewModel : ObservableObject
             Games = new ObservableCollection<GameEntry>(
                 _allGames.Where(g => g.Name.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase)));
         }
+
+        UpdateFooterSummary();
+    }
+
+    private void UpdateFooterSummary()
+    {
+        if (_allGames.Count == 0)
+        {
+            FooterSummary = "0 Xbox Games";
+            return;
+        }
+
+        Dictionary<string, int> counts = _allGames
+            .GroupBy(g => g.CompatibilityStatus?.ToLowerInvariant() ?? "unknown")
+            .ToDictionary(g => g.Key, g => g.Count());
+
+        List<string> parts = new List<string>();
+
+        if (counts.TryGetValue("broken", out int broken))
+        {
+            parts.Add($"🔴 {broken}");
+        }
+
+        if (counts.TryGetValue("intro", out int intro))
+        {
+            parts.Add($"🟠 {intro}");
+        }
+
+        if (counts.TryGetValue("starts", out int starts))
+        {
+            parts.Add($"🟡 {starts}");
+        }
+
+        if (counts.TryGetValue("playable", out int playable))
+        {
+            parts.Add($"🟢 {playable}");
+        }
+
+        if (counts.TryGetValue("perfect", out int perfect))
+        {
+            parts.Add($"🔵 {perfect}");
+        }
+
+        int unknown = _allGames.Count(g =>
+            string.IsNullOrEmpty(g.CompatibilityStatus) ||
+            !counts.ContainsKey(g.CompatibilityStatus.ToLowerInvariant()));
+        if (unknown > 0)
+        {
+            parts.Add($"⚪ {unknown}");
+        }
+
+        int total = _allGames.Count;
+        FooterSummary = parts.Count > 0
+            ? string.Join("  ", parts) + $"  |  {total} Xbox Games"
+            : $"{total} Xbox Games";
     }
 
     public async Task RefreshGameArtAsync(GameEntry game)
     {
-        // Try by the stored TitleId/Tag
         if (!string.IsNullOrEmpty(game.TitleId))
         {
             await _metadata.DownloadBoxArtAsync(game.TitleId);
-            // Check both naming conventions
             game.BoxArtPath = _metadata.GetBoxArtPath(game.TitleId);
             if (game.BoxArtPath == null)
             {
@@ -180,7 +236,6 @@ public partial class XemuLibraryPageViewModel : ObservableObject
             }
         }
 
-        // Fall back to name
         if (game.BoxArtPath == null)
         {
             await _metadata.DownloadBoxArtAsync(game.Name);
@@ -199,5 +254,6 @@ public partial class XemuLibraryPageViewModel : ObservableObject
         }
 
         Games = new ObservableCollection<GameEntry>(_allGames);
+        UpdateFooterSummary();
     }
 }
