@@ -33,6 +33,30 @@ public partial class XemuLibraryPageViewModel : ObservableObject
 
     [ObservableProperty] private bool _sortAscending = true;
 
+    [ObservableProperty] private double _zoomLevel = 1.0;
+
+    public double CardWidth
+    {
+        get
+        {
+            return 150 * ZoomLevel;
+        }
+    }
+
+    public double CardHeight
+    {
+        get
+        {
+            return 215 * ZoomLevel;
+        }
+    }
+
+    partial void OnZoomLevelChanged(double value)
+    {
+        OnPropertyChanged(nameof(CardWidth));
+        OnPropertyChanged(nameof(CardHeight));
+    }
+
     public XemuLibraryPageViewModel()
     {
         _backend = App.Services.GetRequiredService<XemuBackend>();

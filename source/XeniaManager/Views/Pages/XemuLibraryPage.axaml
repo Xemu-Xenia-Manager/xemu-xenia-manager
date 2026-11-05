@@ -25,6 +25,7 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
             <Panel Grid.Column="0">
@@ -80,7 +81,28 @@
                               Tag="timePlayed_asc" />
             </ComboBox>
 
-            <Button Grid.Column="3"
+            <!-- Zoom Slider -->
+            <StackPanel Grid.Column="3"
+                        Orientation="Horizontal"
+                        VerticalAlignment="Center"
+                        Spacing="6"
+                        Margin="8,0">
+                <TextBlock Text="🔍"
+                           FontSize="12"
+                           VerticalAlignment="Center" />
+                <Slider Width="80"
+                        Minimum="0.5"
+                        Maximum="3.0"
+                        Value="{Binding ZoomLevel, Mode=TwoWay}"
+                        VerticalAlignment="Center" />
+                <TextBlock Text="{Binding ZoomLevel, StringFormat={}{0:0%}}"
+                           FontSize="11"
+                           VerticalAlignment="Center"
+                           MinWidth="36"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+
+            <Button Grid.Column="4"
                     Background="Transparent"
                     BorderThickness="0"
                     Cursor="Hand"
@@ -91,7 +113,7 @@
                 <icons:SymbolIcon Symbol="ArrowSync" />
             </Button>
 
-            <Button Grid.Column="4"
+            <Button Grid.Column="5"
                     Background="Transparent"
                     BorderThickness="0"
                     Cursor="Hand"
@@ -131,7 +153,7 @@
                       HorizontalScrollBarVisibility="Disabled">
 
             <Panel>
-                <!-- GRID VIEW (ItemsControl + WrapPanel) -->
+                <!-- GRID VIEW -->
                 <ItemsControl x:Name="GridView"
                               ItemsSource="{Binding Games}"
                               IsVisible="True">
@@ -139,7 +161,9 @@
                         <ItemsPanelTemplate>
                             <WrapPanel Orientation="Horizontal"
                                        ItemSpacing="12"
-                                       LineSpacing="12" />
+                                       LineSpacing="12"
+                                       ItemWidth="{Binding CardWidth}"
+                                       ItemHeight="{Binding CardHeight}" />
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
@@ -182,11 +206,10 @@
                                         </MenuItem>
                                     </MenuFlyout>
                                 </Border.ContextFlyout>
-                                <StackPanel Spacing="8"
-                                            HorizontalAlignment="Center">
-                                    <!-- Box Art -->
-                                    <Border Width="140"
-                                            Height="196"
+                                <Grid RowDefinitions="*,Auto,Auto,Auto"
+                                      Margin="4">
+                                    <!-- Box Art (fills available space) -->
+                                    <Border Grid.Row="0"
                                             CornerRadius="6"
                                             ClipToBounds="True"
                                             Background="{DynamicResource ControlFillColorDefaultBrush}">
@@ -202,22 +225,26 @@
                                         </Panel>
                                     </Border>
                                     <!-- Title -->
-                                    <TextBlock Text="{Binding Name}"
+                                    <TextBlock Grid.Row="1"
+                                               Text="{Binding Name}"
                                                FontWeight="SemiBold"
                                                FontSize="13"
                                                TextTrimming="CharacterEllipsis"
                                                TextWrapping="Wrap"
                                                TextAlignment="Center"
-                                               MaxWidth="150" />
+                                               Margin="0,6,0,0" />
                                     <!-- Playtime -->
-                                    <TextBlock Text="{Binding PlaytimeDisplay}"
+                                    <TextBlock Grid.Row="2"
+                                               Text="{Binding PlaytimeDisplay}"
                                                FontSize="10"
                                                HorizontalAlignment="Center"
                                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                                     <!-- Compat Badge -->
-                                    <StackPanel Orientation="Horizontal"
+                                    <StackPanel Grid.Row="3"
+                                                Orientation="Horizontal"
                                                 Spacing="6"
-                                                HorizontalAlignment="Center">
+                                                HorizontalAlignment="Center"
+                                                Margin="0,2,0,0">
                                         <Ellipse Width="10"
                                                  Height="10"
                                                  Fill="{Binding CompatibilityStatus, Converter={StaticResource RatingToColor}}" />
@@ -225,13 +252,13 @@
                                                    FontSize="11"
                                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                                     </StackPanel>
-                                </StackPanel>
+                                </Grid>
                             </Border>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
-                <!-- LIST VIEW (FAItemsRepeater) -->
+                <!-- LIST VIEW -->
                 <controls:FAItemsRepeater x:Name="ListView"
                                           ItemsSource="{Binding Games}"
                                           IsVisible="False">
@@ -303,7 +330,6 @@
                                                    FontSize="14"
                                                    VerticalAlignment="Center"
                                                    TextTrimming="CharacterEllipsis" />
-                                        <!-- Playtime -->
                                         <TextBlock Text="{Binding PlaytimeDisplay}"
                                                    FontSize="10"
                                                    VerticalAlignment="Center"
