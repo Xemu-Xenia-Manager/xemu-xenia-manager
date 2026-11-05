@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 
 namespace XeniaManager.Xemu;
@@ -15,6 +17,8 @@ public class GameEntry : INotifyPropertyChanged
     public string Emulator { get; set; } = "xemu";
     public string? CompatibilityStatus { get; set; }
     public string? TitleId { get; set; }
+    public DateTime? LastPlayed { get; set; }
+    public TimeSpan TimePlayed { get; set; }
 
     private string? _boxArtPath;
     public string? BoxArtPath
@@ -29,4 +33,28 @@ public class GameEntry : INotifyPropertyChanged
     }
 
     public bool HasBoxArt => !string.IsNullOrEmpty(BoxArtPath);
+	
+	public string PlaytimeDisplay
+	{
+		get
+		{
+			if (TimePlayed == TimeSpan.Zero && LastPlayed == null)
+				return "";
+
+			var parts = new List<string>();
+			if (TimePlayed > TimeSpan.Zero)
+				parts.Add(FormatTimeSpan(TimePlayed));
+			if (LastPlayed.HasValue)
+				parts.Add($"Last: {LastPlayed.Value:MMM d}");
+
+			return string.Join(" · ", parts);
+		}
+	}
+
+	private static string FormatTimeSpan(TimeSpan ts)
+	{
+		if (ts.TotalHours >= 1)
+			return $"{(int)ts.TotalHours}h {ts.Minutes}m";
+		return $"{ts.Minutes}m";
+	}
 }

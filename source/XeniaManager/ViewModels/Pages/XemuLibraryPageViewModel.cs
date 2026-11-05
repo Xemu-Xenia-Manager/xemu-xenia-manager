@@ -29,6 +29,10 @@ public partial class XemuLibraryPageViewModel : ObservableObject
 
     [ObservableProperty] private string _footerSummary = "";
 
+    [ObservableProperty] private string _sortKey = "name";
+
+    [ObservableProperty] private bool _sortAscending = true;
+
     public XemuLibraryPageViewModel()
     {
         _backend = App.Services.GetRequiredService<XemuBackend>();
@@ -116,14 +120,14 @@ public partial class XemuLibraryPageViewModel : ObservableObject
             return;
         }
 
-        TopLevel? topLevel = Avalonia.Controls.TopLevel.GetTopLevel(window);
+        TopLevel? topLevel = TopLevel.GetTopLevel(window);
         if (topLevel == null)
         {
             return;
         }
 
         IReadOnlyList<IStorageFolder>? folders = await topLevel.StorageProvider.OpenFolderPickerAsync(
-            new Avalonia.Platform.Storage.FolderPickerOpenOptions
+            new FolderPickerOpenOptions
             {
                 Title = "Select Xemu Games Folder",
                 AllowMultiple = false
@@ -158,17 +162,78 @@ public partial class XemuLibraryPageViewModel : ObservableObject
 
     private void ApplyFilter()
     {
-        if (string.IsNullOrEmpty(SearchQuery))
+        IEnumerable<GameEntry> filtered = _allGames;
+
+        if (!string.IsNullOrEmpty(SearchQuery))
         {
-            Games = new ObservableCollection<GameEntry>(_allGames);
-        }
-        else
-        {
-            Games = new ObservableCollection<GameEntry>(
-                _allGames.Where(g => g.Name.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase)));
+            filtered = filtered.Where(g => g.Name.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase));
         }
 
+        filtered = ApplySorting(filtered);
+
+        Games = new ObservableCollection<GameEntry>(filtered);
         UpdateFooterSummary();
+    }
+
+    public void ApplySort() => ApplyFilter();
+
+    private IEnumerable<GameEntry> ApplySorting(IEnumerable<GameEntry> games)
+    {
+        switch (SortKey)
+        {
+            case "compat":
+                if (SortAscending)
+                {
+                    return games.OrderBy(g => GetCompatRank(g.CompatibilityStatus));
+                }
+
+                return games.OrderByDescending(g => GetCompatRank(g.CompatibilityStatus));
+
+            case "titleId":
+                if (SortAscending)
+                {
+                    return games.OrderBy(g => g.TitleId ?? "", StringComparer.OrdinalIgnoreCase);
+                }
+
+                return games.OrderByDescending(g => g.TitleId ?? "", StringComparer.OrdinalIgnoreCase);
+
+            case "lastPlayed":
+                if (SortAscending)
+                {
+                    return games.OrderBy(g => g.LastPlayed ?? DateTime.MinValue);
+                }
+
+                return games.OrderByDescending(g => g.LastPlayed ?? DateTime.MinValue);
+
+            case "timePlayed":
+                if (SortAscending)
+                {
+                    return games.OrderBy(g => g.TimePlayed);
+                }
+
+                return games.OrderByDescending(g => g.TimePlayed);
+
+            default:
+                if (SortAscending)
+                {
+                    return games.OrderBy(g => g.Name, StringComparer.OrdinalIgnoreCase);
+                }
+
+                return games.OrderByDescending(g => g.Name, StringComparer.OrdinalIgnoreCase);
+        }
+    }
+
+    private static int GetCompatRank(string? status)
+    {
+        return status?.ToLowerInvariant() switch
+        {
+            "perfect" => 5,
+            "playable" or "ingame" or "great" => 4,
+            "starts" or "menu" => 3,
+            "intro" or "boot" => 2,
+            "broken" or "no boot" or "crash" => 1,
+            _ => 0
+        };
     }
 
     private void UpdateFooterSummary()

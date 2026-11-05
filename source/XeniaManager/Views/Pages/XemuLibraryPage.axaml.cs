@@ -30,6 +30,27 @@ public partial class XemuLibraryPage : UserControl
         ListView.IsVisible = !_isGridView;
     }
 
+    // ─── Sort handler ───────────────────────────────────────────
+
+    private void OnSortComboChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (sender is ComboBox combo && combo.SelectedItem is ComboBoxItem item)
+        {
+            string? tag = item.Tag?.ToString();
+            if (tag == null)
+            {
+                return;
+            }
+
+            string[] parts = tag.Split('_');
+            _viewModel.SortKey = parts[0];
+            _viewModel.SortAscending = parts[1] == "asc";
+            _viewModel.ApplySort();
+        }
+    }
+
+    // ─── Game handlers ───────────────────────────────────────────
+
     private void OnGameDoubleTapped(object? sender, TappedEventArgs e)
     {
         if (sender is Border border && border.Tag is GameEntry game)

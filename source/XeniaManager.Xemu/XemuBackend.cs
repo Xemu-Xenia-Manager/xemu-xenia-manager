@@ -23,6 +23,9 @@ public class XemuBackend : IEmulatorBackend
     private static string VersionFilePath => Path.Combine(InstallDir, VersionFileName);
     private static string ConfigPath => Path.Combine(InstallDir, "xemu.toml");
     private static string PerGameDir => Path.Combine(InstallDir, "per-game");
+    private static string PlaytimePath => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "Xemu-Xenia-manager", "playtime.json");
 
     public string Name => "xemu";
     public string DisplayName => "Xemu (Original Xbox)";
@@ -38,6 +41,7 @@ public class XemuBackend : IEmulatorBackend
     {
         var (downloadUrl, version) = await GetLatestReleaseAsync();
         await DownloadAndExtractAsync(downloadUrl, version);
+        await CacheEepromAsync();
     }
 
     public async Task UpdateAsync()
@@ -77,12 +81,12 @@ public class XemuBackend : IEmulatorBackend
     }
 
     // --- Library scanning ---
-    public Task<List<GameEntry>> ScanLibraryAsync(string folder)
+    public async Task<List<GameEntry>> ScanLibraryAsync(string folder)
     {
         var games = new List<GameEntry>();
         var extensions = new[] { ".iso", ".xiso", ".xbox" };
 
-        if (!Directory.Exists(folder)) return Task.FromResult(games);
+        if (!Directory.Exists(folder)) return games;
 
         foreach (var file in Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories))
         {
@@ -97,7 +101,48 @@ public class XemuBackend : IEmulatorBackend
             });
         }
 
-        return Task.FromResult(games);
+        await AttachPlaytimeAsync(games);
+        return games;
+    }
+
+    // --- Playtime tracking ---
+    public async Task AttachPlaytimeAsync(List<GameEntry> games)
+    {
+        var data = await LoadPlaytimeAsync();
+        foreach (var game in games)
+        {
+            if (data.TryGetValue(game.Name, out var entry))
+            {
+                game.LastPlayed = entry.LastPlayed;
+                game.TimePlayed = entry.TimePlayed;
+            }
+        }
+    }
+
+    private async Task<Dictionary<string, PlaytimeEntry>> LoadPlaytimeAsync()
+    {
+        try
+        {
+            if (File.Exists(PlaytimePath))
+            {
+                var json = await File.ReadAllTextAsync(PlaytimePath);
+                return JsonSerializer.Deserialize<Dictionary<string, PlaytimeEntry>>(json) ?? new Dictionary<string, PlaytimeEntry>();
+            }
+        }
+        catch { }
+        return new Dictionary<string, PlaytimeEntry>();
+    }
+
+    private async Task SavePlaytimeAsync(Dictionary<string, PlaytimeEntry> data)
+    {
+        try
+        {
+            var dir = Path.GetDirectoryName(PlaytimePath);
+            if (dir != null) Directory.CreateDirectory(dir);
+            var json = JsonSerializer.Serialize(data, new JsonSerializerOptions { WriteIndented = true });
+            await File.WriteAllTextAsync(PlaytimePath, json);
+        }
+        catch { }
     }
 
     // --- Config schema ---
@@ -220,7 +265,6 @@ public class XemuBackend : IEmulatorBackend
     {
         Directory.CreateDirectory(PerGameDir);
 
-        // Pull in global sys.files paths so per-game config is self-contained
         if (File.Exists(ConfigPath))
         {
             var globalConfig = ReadGlobalConfigAsync().Result;
@@ -315,12 +359,13 @@ public class XemuBackend : IEmulatorBackend
         return Task.FromResult(result);
     }
 
-    // --- Launch ---
-    public Task LaunchGameAsync(GameEntry game, Dictionary<string, object>? perGameSettings = null)
+    // --- Launch (with playtime tracking) ---
+    public async Task LaunchGameAsync(GameEntry game, Dictionary<string, object>? perGameSettings = null)
     {
         var psi = new ProcessStartInfo(GetExecutablePath())
         {
-            UseShellExecute = true
+            UseShellExecute = false,
+            CreateNoWindow = false
         };
 
         var perGamePath = PerGamePath(game.Id);
@@ -338,8 +383,34 @@ public class XemuBackend : IEmulatorBackend
         psi.ArgumentList.Add("-dvd_path");
         psi.ArgumentList.Add(game.FilePath);
 
-        Process.Start(psi);
-        return Task.CompletedTask;
+        var startTime = DateTime.Now;
+        var process = Process.Start(psi);
+        if (process == null) return;
+
+        await process.WaitForExitAsync();
+
+        var elapsed = DateTime.Now - startTime;
+
+        // Save playtime
+        var data = await LoadPlaytimeAsync();
+        if (data.TryGetValue(game.Name, out var entry))
+        {
+            entry.TimePlayed += elapsed;
+            entry.LastPlayed = startTime;
+        }
+        else
+        {
+            data[game.Name] = new PlaytimeEntry
+            {
+                LastPlayed = startTime,
+                TimePlayed = elapsed
+            };
+        }
+        await SavePlaytimeAsync(data);
+
+        // Update the game entry in memory
+        game.LastPlayed = startTime;
+        game.TimePlayed += elapsed;
     }
 
     public Task<SetupCheckResult> GetSetupStatusAsync()
@@ -385,7 +456,6 @@ public class XemuBackend : IEmulatorBackend
         File.WriteAllText(VersionFilePath, version);
         File.Delete(zipPath);
 
-        // Copy default eeprom if it doesn't exist (prevents first-launch failure)
         var eepromDest = Path.Combine(InstallDir, "eeprom.bin");
         if (!File.Exists(eepromDest))
         {
@@ -397,6 +467,46 @@ public class XemuBackend : IEmulatorBackend
         }
     }
 
+    private static async Task CacheEepromAsync()
+    {
+        var flagPath = Path.Combine(InstallDir, "eeprom_cached.flag");
+        if (File.Exists(flagPath)) return;
+
+        var xemuPath = Path.Combine(InstallDir, "xemu.exe");
+        if (!File.Exists(xemuPath)) return;
+
+        try
+        {
+            var psi = new ProcessStartInfo
+            {
+                FileName = xemuPath,
+                UseShellExecute = false,
+                CreateNoWindow = true
+            };
+
+            using var process = Process.Start(psi);
+            if (process == null) return;
+
+            await Task.Delay(5000);
+
+            if (!process.HasExited)
+            {
+                process.Kill();
+                process.WaitForExit();
+            }
+        }
+        catch { }
+
+        File.WriteAllText(flagPath, DateTime.Now.ToString("o"));
+    }
+
     private static string SanitizeId(string id)
         => string.Join("_", id.Split(Path.GetInvalidFileNameChars()));
+}
+
+// --- Playtime data model ---
+public class PlaytimeEntry
+{
+    public DateTime? LastPlayed { get; set; }
+    public TimeSpan TimePlayed { get; set; }
 }

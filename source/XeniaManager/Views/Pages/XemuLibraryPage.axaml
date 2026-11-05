@@ -24,6 +24,7 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
             <Panel Grid.Column="0">
@@ -50,7 +51,36 @@
                                   FontSize="20" />
             </Button>
 
-            <Button Grid.Column="2"
+            <!-- Sort Dropdown -->
+            <ComboBox Grid.Column="2"
+                      x:Name="SortCombo"
+                      Width="200"
+                      VerticalAlignment="Center"
+                      Margin="0,0,4,0"
+                      SelectionChanged="OnSortComboChanged">
+                <ComboBoxItem Content="Name (A→Z)"
+                              Tag="name_asc" />
+                <ComboBoxItem Content="Name (Z→A)"
+                              Tag="name_desc" />
+                <ComboBoxItem Content="Compatibility (Best→Worst)"
+                              Tag="compat_desc" />
+                <ComboBoxItem Content="Compatibility (Worst→Best)"
+                              Tag="compat_asc" />
+                <ComboBoxItem Content="Title ID (A→Z)"
+                              Tag="titleId_asc" />
+                <ComboBoxItem Content="Title ID (Z→A)"
+                              Tag="titleId_desc" />
+                <ComboBoxItem Content="Last Played (Newest)"
+                              Tag="lastPlayed_desc" />
+                <ComboBoxItem Content="Last Played (Oldest)"
+                              Tag="lastPlayed_asc" />
+                <ComboBoxItem Content="Time Played (Most)"
+                              Tag="timePlayed_desc" />
+                <ComboBoxItem Content="Time Played (Least)"
+                              Tag="timePlayed_asc" />
+            </ComboBox>
+
+            <Button Grid.Column="3"
                     Background="Transparent"
                     BorderThickness="0"
                     Cursor="Hand"
@@ -61,7 +91,7 @@
                 <icons:SymbolIcon Symbol="ArrowSync" />
             </Button>
 
-            <Button Grid.Column="3"
+            <Button Grid.Column="4"
                     Background="Transparent"
                     BorderThickness="0"
                     Cursor="Hand"
@@ -179,6 +209,11 @@
                                                TextWrapping="Wrap"
                                                TextAlignment="Center"
                                                MaxWidth="150" />
+                                    <!-- Playtime -->
+                                    <TextBlock Text="{Binding PlaytimeDisplay}"
+                                               FontSize="10"
+                                               HorizontalAlignment="Center"
+                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                                     <!-- Compat Badge -->
                                     <StackPanel Orientation="Horizontal"
                                                 Spacing="6"
@@ -196,7 +231,7 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
-                <!-- LIST VIEW (FAItemsRepeater, same as your original) -->
+                <!-- LIST VIEW (FAItemsRepeater) -->
                 <controls:FAItemsRepeater x:Name="ListView"
                                           ItemsSource="{Binding Games}"
                                           IsVisible="False">
@@ -268,6 +303,11 @@
                                                    FontSize="14"
                                                    VerticalAlignment="Center"
                                                    TextTrimming="CharacterEllipsis" />
+                                        <!-- Playtime -->
+                                        <TextBlock Text="{Binding PlaytimeDisplay}"
+                                                   FontSize="10"
+                                                   VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                                         <StackPanel Orientation="Horizontal"
                                                     Spacing="8">
                                             <TextBlock Text="{Binding CompatibilityStatus}"
