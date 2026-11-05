@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -73,6 +74,29 @@ public partial class XemuLibraryPage : UserControl
         }
     }
 
+    // ─── Arrow key scrolling ────────────────────────────────────
+
+    private void OnScrollKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (sender is not ScrollViewer sv)
+        {
+            return;
+        }
+
+        double scrollAmount = 60;
+
+        if (e.Key == Key.Down)
+        {
+            sv.Offset = new Point(sv.Offset.X, sv.Offset.Y + scrollAmount);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Up)
+        {
+            sv.Offset = new Point(sv.Offset.X, Math.Max(0, sv.Offset.Y - scrollAmount));
+            e.Handled = true;
+        }
+    }
+
     // ─── Game handlers ───────────────────────────────────────────
 
     private void OnGameDoubleTapped(object? sender, TappedEventArgs e)
@@ -124,6 +148,7 @@ public partial class XemuLibraryPage : UserControl
             XemuBackend backend = App.Services.GetRequiredService<XemuBackend>();
             IMessageBoxService msgService = App.Services.GetRequiredService<IMessageBoxService>();
             await backend.InstallAsync("");
+            _viewModel.IsInstalled = true;
             await msgService.ShowWarningAsync("Xemu Installed", "Xemu installed to:\n" + XemuBackend.InstallDir);
         }
         catch (Exception ex)

@@ -18,6 +18,7 @@ public partial class XemuLibraryPageViewModel : ObservableObject
     private readonly XemuBackend _backend;
     private readonly XemuMetadata _metadata;
     private List<GameEntry> _allGames = new List<GameEntry>();
+    private List<string> _folders = new List<string>();
 
     [ObservableProperty] private ObservableCollection<GameEntry> _games = new ObservableCollection<GameEntry>();
 
@@ -34,6 +35,8 @@ public partial class XemuLibraryPageViewModel : ObservableObject
     [ObservableProperty] private bool _sortAscending = true;
 
     [ObservableProperty] private double _zoomLevel = 1.0;
+
+    [ObservableProperty] private bool _isInstalled;
 
     public double CardWidth
     {
@@ -82,6 +85,7 @@ public partial class XemuLibraryPageViewModel : ObservableObject
         try { await _metadata.LoadAsync(); }
         catch { }
 
+        IsInstalled = await _backend.IsInstalledAsync();
         await LoadGamesAsync();
     }
 
@@ -91,14 +95,22 @@ public partial class XemuLibraryPageViewModel : ObservableObject
         IsScanning = true;
         try
         {
-            if (Directory.Exists(GamesFolder))
+            _allGames = new List<GameEntry>();
+
+            foreach (string folder in _folders)
             {
-                _allGames = await _backend.ScanLibraryAsync(GamesFolder);
+                if (Directory.Exists(folder))
+                {
+                    List<GameEntry> games = await _backend.ScanLibraryAsync(folder);
+                    _allGames.AddRange(games);
+                }
             }
-            else
-            {
-                _allGames = new List<GameEntry>();
-            }
+
+            // Remove duplicates (same file path)
+            _allGames = _allGames
+                .GroupBy(g => g.FilePath)
+                .Select(g => g.First())
+                .ToList();
 
             foreach (GameEntry game in _allGames)
             {
@@ -109,8 +121,6 @@ public partial class XemuLibraryPageViewModel : ObservableObject
             }
 
             ApplyFilter();
-
-            // Download missing art in background
             _ = DownloadMissingArtAsync();
         }
         finally
@@ -159,8 +169,112 @@ public partial class XemuLibraryPageViewModel : ObservableObject
 
         if (folders != null && folders.Count > 0)
         {
-            GamesFolder = folders[0].Path.LocalPath;
+            _folders = new List<string>
+            {
+                folders[0].Path.LocalPath
+            };
+            GamesFolder = _folders[0];
             await LoadGamesAsync();
+        }
+    }
+
+    [RelayCommand]
+    private async Task AddDirectoryAsync()
+    {
+        Window? window = App.MainWindow;
+        if (window == null)
+        {
+            return;
+        }
+
+        TopLevel? topLevel = TopLevel.GetTopLevel(window);
+        if (topLevel == null)
+        {
+            return;
+        }
+
+        IReadOnlyList<IStorageFolder>? folders = await topLevel.StorageProvider.OpenFolderPickerAsync(
+            new FolderPickerOpenOptions
+            {
+                Title = "Add Xemu Games Folder",
+                AllowMultiple = false
+            });
+
+        if (folders != null && folders.Count > 0)
+        {
+            string path = folders[0].Path.LocalPath;
+            if (!_folders.Contains(path))
+            {
+                _folders.Add(path);
+                GamesFolder = string.Join(" | ", _folders);
+                await LoadGamesAsync();
+            }
+        }
+    }
+
+    [RelayCommand]
+    private async Task AddFileAsync()
+    {
+        Window? window = App.MainWindow;
+        if (window == null)
+        {
+            return;
+        }
+
+        TopLevel? topLevel = TopLevel.GetTopLevel(window);
+        if (topLevel == null)
+        {
+            return;
+        }
+
+        IReadOnlyList<IStorageFile>? files = await topLevel.StorageProvider.OpenFilePickerAsync(
+            new FilePickerOpenOptions
+            {
+                Title = "Add Xemu Game File",
+                AllowMultiple = false,
+                FileTypeFilter = new[]
+                {
+                    new FilePickerFileType("Xbox ISOs")
+                    {
+                        Patterns = new[]
+                        {
+                            "*.iso", "*.xiso", "*.xbox", "*.xbe"
+                        }
+                    }
+                }
+            });
+
+        if (files != null && files.Count > 0)
+        {
+            string path = files[0].Path.LocalPath;
+            string folder = Path.GetDirectoryName(path) ?? "";
+
+            if (!string.IsNullOrEmpty(folder) && !_folders.Contains(folder))
+            {
+                _folders.Add(folder);
+                GamesFolder = string.Join(" | ", _folders);
+            }
+
+            await LoadGamesAsync();
+        }
+    }
+
+    [RelayCommand]
+    private void RemoveInvalidGames()
+    {
+        int removed = 0;
+        for (int i = _allGames.Count - 1; i >= 0; i--)
+        {
+            if (!File.Exists(_allGames[i].FilePath))
+            {
+                _allGames.RemoveAt(i);
+                removed++;
+            }
+        }
+
+        if (removed > 0)
+        {
+            ApplyFilter();
         }
     }
 

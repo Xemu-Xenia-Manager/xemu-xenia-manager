@@ -123,7 +123,8 @@
                 <Button.Flyout>
                     <MenuFlyout Placement="BottomEdgeAlignedRight">
                         <MenuItem Header="Install Xemu"
-                                  Click="OnInstallClick">
+                                  Click="OnInstallClick"
+                                  IsVisible="{Binding !IsInstalled}">
                             <MenuItem.Icon>
                                 <icons:SymbolIcon Symbol="ArrowDownload" />
                             </MenuItem.Icon>
@@ -141,6 +142,25 @@
                                 <icons:SymbolIcon Symbol="FolderAdd" />
                             </MenuItem.Icon>
                         </MenuItem>
+                        <MenuItem Header="Add Directory..."
+                                  Command="{Binding AddDirectoryCommand}">
+                            <MenuItem.Icon>
+                                <icons:SymbolIcon Symbol="FolderAdd" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="Add File..."
+                                  Command="{Binding AddFileCommand}">
+                            <MenuItem.Icon>
+                                <icons:SymbolIcon Symbol="FolderAdd" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+                        <Separator />
+                        <MenuItem Header="Remove Invalid Games"
+                                  Command="{Binding RemoveInvalidGamesCommand}">
+                            <MenuItem.Icon>
+                                <icons:SymbolIcon Symbol="Delete" />
+                            </MenuItem.Icon>
+                        </MenuItem>
                     </MenuFlyout>
                 </Button.Flyout>
             </Button>
@@ -150,7 +170,9 @@
         <ScrollViewer Grid.Row="1"
                       Padding="8"
                       VerticalScrollBarVisibility="Auto"
-                      HorizontalScrollBarVisibility="Disabled">
+                      HorizontalScrollBarVisibility="Disabled"
+                      Focusable="True"
+                      KeyDown="OnScrollKeyDown">
 
             <Panel>
                 <!-- GRID VIEW -->
@@ -208,7 +230,7 @@
                                 </Border.ContextFlyout>
                                 <Grid RowDefinitions="*,Auto,Auto,Auto"
                                       Margin="4">
-                                    <!-- Box Art (fills available space) -->
+                                    <!-- Box Art -->
                                     <Border Grid.Row="0"
                                             CornerRadius="6"
                                             ClipToBounds="True"
