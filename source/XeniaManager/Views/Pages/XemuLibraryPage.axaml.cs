@@ -21,6 +21,30 @@ public partial class XemuLibraryPage : UserControl
         InitializeComponent();
         _viewModel = App.Services.GetRequiredService<XemuLibraryPageViewModel>();
         DataContext = _viewModel;
+
+        int index = GetSortIndex(_viewModel.SortKey, _viewModel.SortAscending);
+        if (index >= 0)
+        {
+            SortCombo.SelectedIndex = index;
+        }
+    }
+
+    private static int GetSortIndex(string key, bool ascending)
+    {
+        return (key, ascending) switch
+        {
+            ("name", true) => 0,
+            ("name", false) => 1,
+            ("compat", false) => 2,
+            ("compat", true) => 3,
+            ("titleId", true) => 4,
+            ("titleId", false) => 5,
+            ("lastPlayed", false) => 6,
+            ("lastPlayed", true) => 7,
+            ("timePlayed", false) => 8,
+            ("timePlayed", true) => 9,
+            _ => 0
+        };
     }
 
     private void OnViewToggleClick(object? sender, RoutedEventArgs e)
