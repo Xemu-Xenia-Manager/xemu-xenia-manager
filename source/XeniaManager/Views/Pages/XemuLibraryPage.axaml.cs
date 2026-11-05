@@ -83,6 +83,13 @@ public partial class XemuLibraryPage : UserControl
             return;
         }
 
+        // Only scroll if the ScrollViewer itself has focus
+        // (not a ComboBox, TextBox, or any other input control)
+        if (!sv.IsFocused)
+        {
+            return;
+        }
+
         double scrollAmount = 60;
 
         if (e.Key == Key.Down)

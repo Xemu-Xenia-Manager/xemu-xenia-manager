@@ -24,6 +24,7 @@ public partial class XemuSettingsPageViewModel : ObservableObject
     [ObservableProperty] private bool _autoScale = true;
     [ObservableProperty] private bool _showMenubar = true;
     [ObservableProperty] private bool _hideCursor = true;
+    [ObservableProperty] private string _surfaceScale = "1";
 
     // System Files
     [ObservableProperty] private string _bootRomPath = "";
@@ -96,6 +97,7 @@ public partial class XemuSettingsPageViewModel : ObservableObject
         AutoScale = GetBool(config, "display.ui.auto_scale") ?? AutoScale;
         ShowMenubar = GetBool(config, "display.ui.show_menubar") ?? ShowMenubar;
         HideCursor = GetBool(config, "display.ui.hide_cursor") ?? HideCursor;
+        SurfaceScale = GetStr(config, "display.quality.surface_scale") ?? SurfaceScale;
         BootRomPath = GetStr(config, "sys.files.bootrom_path") ?? BootRomPath;
         BiosPath = GetStr(config, "sys.files.flashrom_path") ?? BiosPath;
         HddPath = GetStr(config, "sys.files.hdd_path") ?? HddPath;
@@ -138,6 +140,7 @@ public partial class XemuSettingsPageViewModel : ObservableObject
             ["display.ui.auto_scale"] = AutoScale,
             ["display.ui.show_menubar"] = ShowMenubar,
             ["display.ui.hide_cursor"] = HideCursor,
+            ["display.quality.surface_scale"] = int.Parse(SurfaceScale),
             ["sys.files.bootrom_path"] = BootRomPath,
             ["sys.files.flashrom_path"] = BiosPath,
             ["sys.files.hdd_path"] = HddPath,

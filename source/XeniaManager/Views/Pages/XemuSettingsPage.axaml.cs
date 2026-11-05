@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using Microsoft.Extensions.DependencyInjection;
@@ -19,6 +21,34 @@ public partial class XemuSettingsPage : UserControl
         InitializeComponent();
         _viewModel = App.Services.GetRequiredService<XemuSettingsPageViewModel>();
         DataContext = _viewModel;
+    }
+
+    private void OnScrollKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (sender is not ScrollViewer sv)
+        {
+            return;
+        }
+
+        // Only scroll if the ScrollViewer itself has focus
+        // (not a ComboBox, TextBox, or any other input control)
+        if (!sv.IsFocused)
+        {
+            return;
+        }
+
+        double scrollAmount = 60;
+
+        if (e.Key == Key.Down)
+        {
+            sv.Offset = new Point(sv.Offset.X, sv.Offset.Y + scrollAmount);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Up)
+        {
+            sv.Offset = new Point(sv.Offset.X, Math.Max(0, sv.Offset.Y - scrollAmount));
+            e.Handled = true;
+        }
     }
 
     private async void OnBrowseBootRom(object? sender, RoutedEventArgs e)
