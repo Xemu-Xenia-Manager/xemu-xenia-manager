@@ -16,6 +16,7 @@ using XeniaManager.Core.Models;
 using XeniaManager.Core.Services;
 using XeniaManager.Core.Settings;
 using XeniaManager.Core.Utilities;
+using XeniaManager.Xemu;
 using XeniaManager.Views.Pages;
 
 namespace XeniaManager.Services;
@@ -323,6 +324,19 @@ public class NavigationService
 
         Navigated?.Invoke(this, tag);
         Logger.Info<NavigationService>($"Navigation to tag '{tag}' completed successfully");
+    }
+
+    public void NavigateToPerGameSettings(GameEntry game)
+    {
+        if (_contentFrame == null)
+        {
+            Logger.Error<NavigationService>("Cannot navigate to per-game settings: ContentFrame is null");
+            return;
+        }
+
+        Logger.Info<NavigationService>($"Navigating to Xemu Per-Game Settings for: {game.Name}");
+        PerGameSettingsContext.CurrentGame = game;
+        _contentFrame.Navigate(typeof(XemuPerGameSettingsPage), null, new FAEntranceNavigationTransitionInfo());
     }
 
     /// <summary>

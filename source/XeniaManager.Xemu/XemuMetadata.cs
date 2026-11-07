@@ -260,6 +260,47 @@ public class XemuMetadata
         var normalized = $"{parts[0].Trim().ToUpperInvariant()}/{parts[1].Trim()}";
         return _tagToTitleId.TryGetValue(normalized, out var id) ? id : null;
     }
+	
+	public (string? name, string? rating, string? titleId)? Lookup(string input)
+    {
+        if (string.IsNullOrEmpty(input)) return null;
+        input = input.Trim();
+
+        // Title ID (8 hex)
+        if (input.Length == 8 && IsHex(input))
+        {
+            var id = input.ToLowerInvariant();
+            foreach (var t in _titles)
+                if (t.TitleId == id)
+                    return (t.Name, t.Rating, t.TitleId);
+            return (null, null, id);
+        }
+
+        // Tag (e.g. "US/067" or "US_067")
+        if (input.Contains('/') || input.Contains('_'))
+        {
+            var normalized = input.Replace('_', '/');
+            var parts = normalized.Split('/');
+            if (parts.Length == 2)
+                normalized = $"{parts[0].Trim().ToUpperInvariant()}/{parts[1].Trim()}";
+
+            if (_tagToTitleId.TryGetValue(normalized, out var titleId))
+            {
+                foreach (var t in _titles)
+                    if (t.TitleId == titleId)
+                        return (t.Name, t.Rating, t.TitleId);
+                return (null, null, titleId);
+            }
+            return null;
+        }
+
+        // Name (fuzzy)
+        var entry = FindTitle(input);
+        if (entry != null)
+            return (entry.Name, entry.Rating, entry.TitleId);
+
+        return null;
+    }
 
     public string? GetBoxArtPath(string gameName)
     {

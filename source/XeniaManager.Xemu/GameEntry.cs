@@ -19,6 +19,7 @@ public class GameEntry : INotifyPropertyChanged
     public string? TitleId { get; set; }
     public DateTime? LastPlayed { get; set; }
     public TimeSpan TimePlayed { get; set; }
+	public XemuMetadata? Metadata { get; set; }
 
     private string? _boxArtPath;
     public string? BoxArtPath

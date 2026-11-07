@@ -126,9 +126,8 @@ public partial class XemuLibraryPage : UserControl
     {
         if (sender is MenuItem item && item.Tag is GameEntry game)
         {
-            XemuGameSettingsWindow dialog = new XemuGameSettingsWindow(game);
-            dialog.ShowDialog(App.MainWindow!);
-            await _viewModel.RefreshGameArtAsync(game);
+            NavigationService navService = App.Services.GetRequiredService<NavigationService>();
+            navService.NavigateToPerGameSettings(game);
         }
     }
 

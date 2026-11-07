@@ -118,6 +118,7 @@ public partial class XemuLibraryPageViewModel : ObservableObject
                 game.CompatibilityStatus = rating;
                 game.TitleId = titleId;
                 game.BoxArtPath = _metadata.GetBoxArtPath(game.Name);
+                game.Metadata = _metadata;
             }
 
             ApplyFilter();
