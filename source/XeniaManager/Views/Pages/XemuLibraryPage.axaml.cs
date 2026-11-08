@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Avalonia;
@@ -117,6 +118,60 @@ public partial class XemuLibraryPage : UserControl
         if (_viewModel.HasSelectedGames)
         {
             _viewModel.ClearSelectionCommand.Execute(null);
+        }
+    }
+
+    // ─── Drag & Drop ────────────────────────────────────────────
+
+    private void OnDragEnter(object? sender, DragEventArgs e)
+    {
+        if (e.DataTransfer.Contains(DataFormat.File))
+        {
+            e.DragEffects = DragDropEffects.Copy;
+        }
+    }
+
+    private void OnDragOver(object? sender, DragEventArgs e)
+    {
+        if (e.DataTransfer.Contains(DataFormat.File))
+        {
+            e.DragEffects = DragDropEffects.Copy;
+            if (this.FindControl<Border>("DragOverlay") is { } overlay)
+            {
+                overlay.IsVisible = true;
+            }
+        }
+        else
+        {
+            e.DragEffects = DragDropEffects.None;
+        }
+    }
+
+    private void OnDragLeave(object? sender, DragEventArgs e)
+    {
+        if (this.FindControl<Border>("DragOverlay") is { } overlay)
+        {
+            overlay.IsVisible = false;
+        }
+    }
+
+    private void OnDrop(object? sender, DragEventArgs e)
+    {
+        if (this.FindControl<Border>("DragOverlay") is { } overlay)
+        {
+            overlay.IsVisible = false;
+        }
+
+        if (e.DataTransfer.TryGetFiles() is { } files)
+        {
+            List<string> paths = files
+                .Select(f => f.Path.LocalPath)
+                .ToList();
+
+            if (paths.Count > 0)
+            {
+                _ = _viewModel.AddFilesFromDropCommand.ExecuteAsync(paths);
+            }
         }
     }
 

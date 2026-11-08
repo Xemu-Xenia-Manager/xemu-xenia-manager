@@ -84,7 +84,7 @@ public class XemuBackend : IEmulatorBackend
     public async Task<List<GameEntry>> ScanLibraryAsync(string folder)
     {
         var games = new List<GameEntry>();
-        var extensions = new[] { ".iso", ".xiso", ".xbox" };
+        var extensions = new[] { ".iso", ".xiso" };
 
         if (!Directory.Exists(folder)) return games;
 

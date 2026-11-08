@@ -16,7 +16,12 @@
         <conv:RatingToColorConverter x:Key="RatingToColor" />
     </UserControl.Resources>
 
-    <Grid RowDefinitions="48,*,Auto">
+    <Grid RowDefinitions="48,*,Auto"
+          DragDrop.AllowDrop="True"
+          DragDrop.DragEnter="OnDragEnter"
+          DragDrop.DragOver="OnDragOver"
+          DragDrop.DragLeave="OnDragLeave"
+          DragDrop.Drop="OnDrop">
         <!-- ─── Toolbar ─────────────────────────────────────────── -->
         <Grid Grid.Row="0">
             <Grid.ColumnDefinitions>
@@ -385,6 +390,28 @@
                                                        Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                                        TextTrimming="CharacterEllipsis" />
                                         </StackPanel>
+                                        <!-- DRAG & DROP OVERLAY -->
+                                        <Border x:Name="DragOverlay"
+                                                IsVisible="False"
+                                                Background="#CC1A1A2E"
+                                                BorderThickness="3"
+                                                BorderBrush="#66FFFFFF"
+                                                CornerRadius="12"
+                                                Margin="16"
+                                                IsHitTestVisible="False">
+                                            <StackPanel VerticalAlignment="Center"
+                                                        HorizontalAlignment="Center"
+                                                        Spacing="12">
+                                                <icons:SymbolIcon Symbol="Add"
+                                                                  FontSize="64"
+                                                                  Foreground="White" />
+                                                <TextBlock Text="Drop XISO files here"
+                                                           FontSize="24"
+                                                           FontWeight="Bold"
+                                                           Foreground="White"
+                                                           TextAlignment="Center" />
+                                            </StackPanel>
+                                        </Border>
                                     </StackPanel>
                                 </StackPanel>
                             </Border>

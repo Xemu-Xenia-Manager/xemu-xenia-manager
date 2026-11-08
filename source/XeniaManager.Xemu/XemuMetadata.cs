@@ -445,7 +445,7 @@ public class XemuMetadata
 
     private static string NormalizeName(string name)
     {
-        name = name.Replace(".iso", "").Replace(".xiso", "").Replace(".xbox", "").Replace(".xbe", "");
+        name = name.Replace(".iso", "").Replace(".xiso", "");
         name = name.Replace("_", " ").Replace("-", " ").Replace(".", " ").Replace(":", " ");
         name = string.Join(" ", name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(s => s.Trim()));
         return name.ToLowerInvariant();

@@ -231,6 +231,43 @@ public partial class XemuLibraryPageViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private async Task AddFilesFromDropAsync(List<string> paths)
+    {
+        string[] validExtensions = new[]
+        {
+            ".iso", ".xiso"
+        };
+        int added = 0;
+
+        foreach (string path in paths)
+        {
+            if (!validExtensions.Contains(Path.GetExtension(path).ToLower()))
+            {
+                continue;
+            }
+
+            if (!File.Exists(path))
+            {
+                continue;
+            }
+
+            string folder = Path.GetDirectoryName(path) ?? "";
+            if (!string.IsNullOrEmpty(folder) && !_folders.Contains(folder))
+            {
+                _folders.Add(folder);
+                added++;
+            }
+        }
+
+        if (added > 0)
+        {
+            GamesFolder = string.Join(" | ", _folders);
+            SaveLibraryState();
+            await LoadGamesAsync();
+        }
+    }
+
+    [RelayCommand]
     private async Task AddFileAsync()
     {
         Window? window = App.MainWindow;
@@ -256,7 +293,7 @@ public partial class XemuLibraryPageViewModel : ObservableObject
                     {
                         Patterns = new[]
                         {
-                            "*.iso", "*.xiso", "*.xbox"
+                            "*.iso", "*.xiso"
                         }
                     }
                 }
