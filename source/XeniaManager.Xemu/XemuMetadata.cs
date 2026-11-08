@@ -24,22 +24,6 @@ public class XemuMetadata
     private Dictionary<string, string> _titleIdToFolder = new(StringComparer.OrdinalIgnoreCase);
     private Dictionary<string, string> _tagToTitleId = new(StringComparer.OrdinalIgnoreCase);
 
-    private static string LogPath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "Xemu-Xenia-manager", "covers", "download_log.txt");
-
-    private static void Log(string message)
-    {
-        try
-        {
-            var dir = Path.GetDirectoryName(LogPath);
-            if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
-                Directory.CreateDirectory(dir);
-            File.AppendAllText(LogPath, $"[{DateTime.Now:HH:mm:ss}] {message}\n");
-        }
-        catch { }
-    }
-
     public string CoversDir
     {
         get => _coversDir;
@@ -66,7 +50,6 @@ public class XemuMetadata
         Directory.CreateDirectory(_coversDir);
 
         LoadXdbMapping();
-        Log($"Loaded xdb_mapping: {_titleIdToFolder.Count} entries, {_tagToTitleId.Count} tags");
 
         var cacheFile = Path.Combine(_coversDir, "..", "compat_list.json");
         try
@@ -76,34 +59,27 @@ public class XemuMetadata
             {
                 var json = await File.ReadAllTextAsync(cacheFile);
                 ParseCompatList(json);
-				EnrichTitleIds();
-                Log($"Loaded compat list from cache: {_titles.Count} titles");
+                EnrichTitleIds();
             }
             else
             {
                 var json = await Client.GetStringAsync(CompatListUrl);
                 await File.WriteAllTextAsync(cacheFile, json);
                 ParseCompatList(json);
-				EnrichTitleIds();
-                Log($"Downloaded compat list: {_titles.Count} titles");
+                EnrichTitleIds();
             }
         }
-        catch (Exception ex)
+        catch
         {
-            Log($"ERROR loading compat list: {ex.Message}");
             try
             {
                 if (File.Exists(cacheFile))
                 {
                     ParseCompatList(await File.ReadAllTextAsync(cacheFile));
-					EnrichTitleIds();
-                    Log($"Loaded compat list from stale cache: {_titles.Count} titles");
+                    EnrichTitleIds();
                 }
             }
-            catch (Exception ex2)
-            {
-                Log($"ERROR loading cached compat list: {ex2.Message}");
-            }
+            catch { }
         }
     }
 
@@ -133,15 +109,8 @@ public class XemuMetadata
                     }
                 }
             }
-            else
-            {
-                Log($"WARNING: xdb_mapping.json not found at {path}");
-            }
         }
-        catch (Exception ex)
-        {
-            Log($"ERROR loading xdb mapping: {ex.Message}");
-        }
+        catch { }
 
         _titleIdToFolder = titleIdToFolder;
         _tagToTitleId = tagToTitleId;
@@ -179,15 +148,11 @@ public class XemuMetadata
                 _nameIndex[NormalizeName(entry.Name)] = entry;
             }
         }
-        catch (Exception ex)
-        {
-            Log($"ERROR parsing compat list: {ex.Message}");
-        }
+        catch { }
     }
-	
-	private void EnrichTitleIds()
+
+    private void EnrichTitleIds()
     {
-        int filled = 0;
         foreach (var entry in _titles)
         {
             if (entry.TitleId != null) continue;
@@ -198,11 +163,9 @@ public class XemuMetadata
                 if (tag != null && _tagToTitleId.TryGetValue(tag, out var titleId))
                 {
                     entry.TitleId = titleId;
-                    filled++;
                 }
             }
         }
-        Log($"Enriched {filled} title IDs from xdb_mapping");
     }
 
     private static List<JsonElement> FindFirstArray(JsonElement obj)
@@ -283,14 +246,14 @@ public class XemuMetadata
         var normalized = $"{parts[0].Trim().ToUpperInvariant()}/{parts[1].Trim()}";
         return _tagToTitleId.TryGetValue(normalized, out var id) ? id : null;
     }
-	
-	public string? GetTagFromTitleId(string titleId)
+
+    public string? GetTagFromTitleId(string titleId)
     {
         if (string.IsNullOrEmpty(titleId)) return null;
         return _titleIdToFolder.TryGetValue(titleId.ToLowerInvariant(), out var folder) ? folder : null;
     }
-	
-	public (string? name, string? rating, string? titleId)? Lookup(string input)
+
+    public (string? name, string? rating, string? titleId)? Lookup(string input)
     {
         if (string.IsNullOrEmpty(input)) return null;
         input = input.Trim();
@@ -392,79 +355,52 @@ public class XemuMetadata
 
     public async Task DownloadBoxArtAsync(string gameName)
     {
-        Log($"--- DownloadBoxArtAsync(\"{gameName}\") ---");
-
         string? folder = null;
         string? titleId = null;
 
         if (gameName.Contains("/"))
         {
-            // MANUAL PATH: it's a tag (e.g. "VU/063")
             folder = gameName;
             titleId = ResolveTitleIdFromTag(gameName);
-            Log($"  [TAG] folder={folder}, resolved titleId={titleId ?? "null"}");
         }
         else if (gameName.Length == 8 && IsHex(gameName))
         {
-            // It's a Title ID
             titleId = gameName.ToLowerInvariant();
             if (_titleIdToFolder.TryGetValue(titleId, out var mapped))
                 folder = mapped;
-            Log($"  [TITLEID] titleId={titleId}, folder={folder ?? "null"}");
         }
         else
         {
-            // AUTO PATH: it's a game name
             var entry = FindTitle(gameName);
             if (entry == null)
-            {
-                Log($"  [NAME] FindTitle returned NULL for \"{gameName}\"");
                 return;
-            }
 
-            Log($"  [NAME] FindTitle matched: \"{entry.Name}\"");
-
-            // Extract tag from the image URL (e.g. "...titles/TC/013/..." → "TC/013")
             if (!string.IsNullOrEmpty(entry.ImageUrl))
             {
                 var extracted = ExtractTagFromUrl(entry.ImageUrl);
                 if (extracted != null)
-                {
                     folder = extracted;
-                    Log($"  [NAME] Extracted tag from image URL: {folder}");
-                }
             }
 
-            // Fallback: try TitleId → xdb_mapping
             if (folder == null && entry.TitleId != null)
             {
                 titleId = entry.TitleId.ToLowerInvariant();
                 if (_titleIdToFolder.TryGetValue(titleId, out var mapped))
                     folder = mapped;
-                Log($"  [NAME] Fallback TitleId={titleId}, folder={folder ?? "null"}");
             }
         }
 
         if (folder == null)
-        {
-            Log($"  [FAIL] No folder resolved. Cannot build URL.");
             return;
-        }
 
-        // Determine local file path: use TitleId if available, else tag with underscore
         var localPath = titleId != null
             ? Path.Combine(_coversDir, $"{titleId}.jpg")
             : Path.Combine(_coversDir, $"{folder.Replace("/", "_")}.jpg");
 
         if (File.Exists(localPath))
-        {
-            Log($"  [SKIP] File already exists: {localPath}");
             return;
-        }
 
-        // Build download URL: use cover_front.jpg (full size, not thumbnail)
         var url = $"{XdbBase}titles/{folder.Replace('_', '/')}/cover_front.jpg";
-        Log($"  [URL] {url}");
 
         try
         {
@@ -472,17 +408,9 @@ public class XemuMetadata
             if (bytes.Length > 100)
             {
                 await File.WriteAllBytesAsync(localPath, bytes);
-                Log($"  [OK] Downloaded {bytes.Length} bytes → {localPath}");
-            }
-            else
-            {
-                Log($"  [FAIL] Response too small ({bytes.Length} bytes) — likely 404");
             }
         }
-        catch (Exception ex)
-        {
-            Log($"  [ERROR] {ex.Message}");
-        }
+        catch { }
     }
 
     private static string? ExtractTagFromUrl(string url)
@@ -493,7 +421,6 @@ public class XemuMetadata
 
         var afterMarker = url[(idx + marker.Length)..];
 
-        // Tag is everything between /titles/ and /cover_front
         var endIdx = afterMarker.IndexOf("/cover_front", StringComparison.OrdinalIgnoreCase);
         if (endIdx <= 0) return null;
 

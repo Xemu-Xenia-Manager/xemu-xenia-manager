@@ -64,15 +64,6 @@ public partial class XemuLibraryPageViewModel : ObservableObject
     {
         _backend = App.Services.GetRequiredService<XemuBackend>();
         _metadata = new XemuMetadata();
-
-        Dictionary<string, object>? config = _backend.ReadGlobalConfigAsync().Result;
-        string? coversDir = null;
-        if (config != null && config.TryGetValue("general.covers_dir", out object? cd))
-        {
-            coversDir = cd?.ToString();
-        }
-
-        _metadata.Initialize(coversDir);
         _gamesFolder = GetDefaultFolder();
         _ = InitializeAsync();
     }
@@ -82,6 +73,15 @@ public partial class XemuLibraryPageViewModel : ObservableObject
 
     private async Task InitializeAsync()
     {
+        Dictionary<string, object>? config = await _backend.ReadGlobalConfigAsync();
+        string? coversDir = null;
+        if (config != null && config.TryGetValue("general.covers_dir", out object? cd))
+        {
+            coversDir = cd?.ToString();
+        }
+
+        _metadata.Initialize(coversDir);
+
         try { await _metadata.LoadAsync(); }
         catch { }
 
