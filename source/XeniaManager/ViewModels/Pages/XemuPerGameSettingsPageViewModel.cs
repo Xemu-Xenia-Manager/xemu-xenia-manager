@@ -89,7 +89,7 @@ public partial class XemuPerGameSettingsPageViewModel : ObservableObject
         _metadata = metadata;
 
         GameName = game.Name;
-        GameIdInput = game.TitleId ?? "";
+        GameIdInput = game.Tag ?? game.TitleId ?? "";
 
         _ = LoadSettingsAsync();
     }
@@ -211,8 +211,9 @@ public partial class XemuPerGameSettingsPageViewModel : ObservableObject
             _game.CompatibilityStatus = rating;
         }
 
-        string msg = $"Found: {name ?? "?"} [{titleId}] {rating ?? "unknown"}";
-        StatusMessage = msg;
+        string displayName = name ?? _game.Tag ?? "?";
+        string compatText = rating ?? "no compat data";
+        StatusMessage = $"Found: {displayName} [{titleId}] {compatText}";
 
         // Download box art and refresh
         if (titleId != null)

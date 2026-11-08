@@ -76,6 +76,7 @@ public class XemuMetadata
             {
                 var json = await File.ReadAllTextAsync(cacheFile);
                 ParseCompatList(json);
+				EnrichTitleIds();
                 Log($"Loaded compat list from cache: {_titles.Count} titles");
             }
             else
@@ -83,6 +84,7 @@ public class XemuMetadata
                 var json = await Client.GetStringAsync(CompatListUrl);
                 await File.WriteAllTextAsync(cacheFile, json);
                 ParseCompatList(json);
+				EnrichTitleIds();
                 Log($"Downloaded compat list: {_titles.Count} titles");
             }
         }
@@ -94,6 +96,7 @@ public class XemuMetadata
                 if (File.Exists(cacheFile))
                 {
                     ParseCompatList(await File.ReadAllTextAsync(cacheFile));
+					EnrichTitleIds();
                     Log($"Loaded compat list from stale cache: {_titles.Count} titles");
                 }
             }
@@ -181,6 +184,26 @@ public class XemuMetadata
             Log($"ERROR parsing compat list: {ex.Message}");
         }
     }
+	
+	private void EnrichTitleIds()
+    {
+        int filled = 0;
+        foreach (var entry in _titles)
+        {
+            if (entry.TitleId != null) continue;
+
+            if (!string.IsNullOrEmpty(entry.ImageUrl))
+            {
+                var tag = ExtractTagFromUrl(entry.ImageUrl);
+                if (tag != null && _tagToTitleId.TryGetValue(tag, out var titleId))
+                {
+                    entry.TitleId = titleId;
+                    filled++;
+                }
+            }
+        }
+        Log($"Enriched {filled} title IDs from xdb_mapping");
+    }
 
     private static List<JsonElement> FindFirstArray(JsonElement obj)
     {
@@ -259,6 +282,12 @@ public class XemuMetadata
 
         var normalized = $"{parts[0].Trim().ToUpperInvariant()}/{parts[1].Trim()}";
         return _tagToTitleId.TryGetValue(normalized, out var id) ? id : null;
+    }
+	
+	public string? GetTagFromTitleId(string titleId)
+    {
+        if (string.IsNullOrEmpty(titleId)) return null;
+        return _titleIdToFolder.TryGetValue(titleId.ToLowerInvariant(), out var folder) ? folder : null;
     }
 	
 	public (string? name, string? rating, string? titleId)? Lookup(string input)

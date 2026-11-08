@@ -17,6 +17,7 @@ public class GameEntry : INotifyPropertyChanged
     public string Emulator { get; set; } = "xemu";
     public string? CompatibilityStatus { get; set; }
     public string? TitleId { get; set; }
+	public string? Tag { get; set; }
     public DateTime? LastPlayed { get; set; }
     public TimeSpan TimePlayed { get; set; }
 	public XemuMetadata? Metadata { get; set; }
