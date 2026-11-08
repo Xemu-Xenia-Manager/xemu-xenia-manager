@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
@@ -38,6 +39,8 @@ public partial class XemuLibraryPageViewModel : ObservableObject
 
     [ObservableProperty] private bool _isInstalled;
 
+    [ObservableProperty] private bool _isGridView = true;
+
     public double CardWidth
     {
         get
@@ -58,6 +61,7 @@ public partial class XemuLibraryPageViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(CardWidth));
         OnPropertyChanged(nameof(CardHeight));
+        SaveLibraryState();
     }
 
     public XemuLibraryPageViewModel()
@@ -73,6 +77,8 @@ public partial class XemuLibraryPageViewModel : ObservableObject
 
     private async Task InitializeAsync()
     {
+        LoadLibraryState();
+
         Dictionary<string, object>? config = await _backend.ReadGlobalConfigAsync();
         string? coversDir = null;
         if (config != null && config.TryGetValue("general.covers_dir", out object? cd))
@@ -122,8 +128,10 @@ public partial class XemuLibraryPageViewModel : ObservableObject
                 game.Metadata = _metadata;
             }
 
+            LoadGameInfo();
             ApplyFilter();
             _ = DownloadMissingArtAsync();
+            SaveGameInfo();
         }
         finally
         {
@@ -176,6 +184,7 @@ public partial class XemuLibraryPageViewModel : ObservableObject
                 folders[0].Path.LocalPath
             };
             GamesFolder = _folders[0];
+            SaveLibraryState();
             await LoadGamesAsync();
         }
     }
@@ -209,6 +218,7 @@ public partial class XemuLibraryPageViewModel : ObservableObject
             {
                 _folders.Add(path);
                 GamesFolder = string.Join(" | ", _folders);
+                SaveLibraryState();
                 await LoadGamesAsync();
             }
         }
@@ -257,6 +267,7 @@ public partial class XemuLibraryPageViewModel : ObservableObject
                 GamesFolder = string.Join(" | ", _folders);
             }
 
+            SaveLibraryState();
             await LoadGamesAsync();
         }
     }
@@ -277,6 +288,7 @@ public partial class XemuLibraryPageViewModel : ObservableObject
         if (removed > 0)
         {
             ApplyFilter();
+            SaveLibraryState();
         }
     }
 
@@ -315,7 +327,11 @@ public partial class XemuLibraryPageViewModel : ObservableObject
         UpdateFooterSummary();
     }
 
-    public void ApplySort() => ApplyFilter();
+    public void ApplySort()
+    {
+        ApplyFilter();
+        SaveLibraryState();
+    }
 
     private IEnumerable<GameEntry> ApplySorting(IEnumerable<GameEntry> games)
     {
@@ -460,5 +476,167 @@ public partial class XemuLibraryPageViewModel : ObservableObject
 
         Games = new ObservableCollection<GameEntry>(_allGames);
         UpdateFooterSummary();
+    }
+
+    private static string LibraryStatePath
+    {
+        get
+        {
+            return Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "Xemu-Xenia-manager", "library_state.json");
+        }
+    }
+
+    public void SaveLibraryState()
+    {
+        try
+        {
+            var state = new
+            {
+                Folders = _folders,
+                Zoom = ZoomLevel,
+                SortKey = SortKey,
+                SortAscending = SortAscending,
+                IsGridView = IsGridView
+            };
+            File.WriteAllText(LibraryStatePath, JsonSerializer.Serialize(state, new JsonSerializerOptions
+            {
+                WriteIndented = true
+            }));
+        }
+        catch { }
+    }
+
+    private void LoadLibraryState()
+    {
+        try
+        {
+            if (!File.Exists(LibraryStatePath))
+            {
+                return;
+            }
+
+            string json = File.ReadAllText(LibraryStatePath);
+            using JsonDocument doc = JsonDocument.Parse(json);
+            JsonElement root = doc.RootElement;
+
+            if (root.TryGetProperty("Folders", out JsonElement folders))
+            {
+                _folders = folders.EnumerateArray()
+                    .Select(e => e.GetString() ?? "")
+                    .Where(s => !string.IsNullOrEmpty(s))
+                    .ToList();
+                GamesFolder = string.Join(" | ", _folders);
+            }
+
+            if (root.TryGetProperty("Zoom", out JsonElement zoom))
+            {
+                ZoomLevel = zoom.GetDouble();
+            }
+
+            if (root.TryGetProperty("SortKey", out JsonElement sortKey))
+            {
+                SortKey = sortKey.GetString() ?? "name";
+            }
+
+            if (root.TryGetProperty("SortAscending", out JsonElement sortAsc))
+            {
+                SortAscending = sortAsc.GetBoolean();
+            }
+
+            if (root.TryGetProperty("IsGridView", out JsonElement gridView))
+            {
+                IsGridView = gridView.GetBoolean();
+            }
+        }
+        catch { }
+    }
+
+    private static string GameInfoPath
+    {
+        get
+        {
+            return Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "Xemu-Xenia-manager", "game_info.json");
+        }
+    }
+
+    public void SaveGameInfo()
+    {
+        try
+        {
+            Dictionary<string, object> dict = new Dictionary<string, object>();
+            foreach (GameEntry game in _allGames)
+            {
+                if (game.TitleId != null || game.Tag != null || game.CompatibilityStatus != null)
+                {
+                    dict[game.Name] = new
+                    {
+                        titleId = game.TitleId,
+                        tag = game.Tag,
+                        compat = game.CompatibilityStatus
+                    };
+                }
+            }
+
+            File.WriteAllText(GameInfoPath, JsonSerializer.Serialize(dict, new JsonSerializerOptions
+            {
+                WriteIndented = true
+            }));
+        }
+        catch { }
+    }
+
+    private void LoadGameInfo()
+    {
+        try
+        {
+            if (!File.Exists(GameInfoPath))
+            {
+                return;
+            }
+
+            string json = File.ReadAllText(GameInfoPath);
+            using JsonDocument doc = JsonDocument.Parse(json);
+            JsonElement root = doc.RootElement;
+
+            foreach (GameEntry game in _allGames)
+            {
+                if (root.TryGetProperty(game.Name, out JsonElement entry))
+                {
+                    if (entry.TryGetProperty("titleId", out JsonElement tid) && tid.GetString() is string t && !string.IsNullOrEmpty(t))
+                    {
+                        game.TitleId = t;
+                    }
+
+                    if (entry.TryGetProperty("tag", out JsonElement tag) && tag.GetString() is string tg && !string.IsNullOrEmpty(tg))
+                    {
+                        game.Tag = tg;
+                    }
+
+                    if (entry.TryGetProperty("compat", out JsonElement compat) && compat.GetString() is string c && !string.IsNullOrEmpty(c))
+                    {
+                        game.CompatibilityStatus = c;
+                    }
+
+                    // Re-derive box art path now that TitleId/Tag are restored
+                    if (game.BoxArtPath == null)
+                    {
+                        if (game.TitleId != null)
+                        {
+                            game.BoxArtPath = _metadata.GetBoxArtPath(game.TitleId);
+                        }
+
+                        if (game.BoxArtPath == null && game.Tag != null)
+                        {
+                            game.BoxArtPath = _metadata.GetBoxArtPath(game.Tag);
+                        }
+                    }
+                }
+            }
+        }
+        catch { }
     }
 }

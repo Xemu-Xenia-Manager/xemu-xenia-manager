@@ -15,7 +15,6 @@ namespace XeniaManager.Views.Pages;
 public partial class XemuLibraryPage : UserControl
 {
     private XemuLibraryPageViewModel _viewModel { get; set; } = null!;
-    private bool _isGridView = true;
 
     public XemuLibraryPage()
     {
@@ -28,6 +27,9 @@ public partial class XemuLibraryPage : UserControl
         {
             SortCombo.SelectedIndex = index;
         }
+
+        GridView.IsVisible = _viewModel.IsGridView;
+        ListView.IsVisible = !_viewModel.IsGridView;
     }
 
     private static int GetSortIndex(string key, bool ascending)
@@ -50,9 +52,9 @@ public partial class XemuLibraryPage : UserControl
 
     private void OnViewToggleClick(object? sender, RoutedEventArgs e)
     {
-        _isGridView = !_isGridView;
-        GridView.IsVisible = _isGridView;
-        ListView.IsVisible = !_isGridView;
+        _viewModel.IsGridView = !_viewModel.IsGridView;
+        GridView.IsVisible = _viewModel.IsGridView;
+        ListView.IsVisible = !_viewModel.IsGridView;
     }
 
     // ─── Sort handler ───────────────────────────────────────────

@@ -218,11 +218,15 @@ public partial class XemuPerGameSettingsPageViewModel : ObservableObject
         // Download box art and refresh
         if (titleId != null)
         {
+            _game.Tag = _metadata.GetTagFromTitleId(titleId) ?? _game.Tag;
             _ = _metadata.DownloadBoxArtAsync(titleId).ContinueWith(_ =>
             {
                 _game.BoxArtPath = _metadata.GetBoxArtPath(titleId);
             });
         }
+
+        // Persist to game_info.json
+        App.Services.GetRequiredService<XemuLibraryPageViewModel>().SaveGameInfo();
     }
 
     private static bool IsHex(string s)
