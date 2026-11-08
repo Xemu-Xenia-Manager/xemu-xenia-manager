@@ -68,7 +68,7 @@
             </controls:FANavigationViewItem>
 
             <!-- Xemu Library -->
-            <controls:FANavigationViewItem Content="Xemu Library"
+            <controls:FANavigationViewItem Content="{DynamicResource MainView.Navigation.XemuLibrary}"
                                            Tag="XemuLibrary">
                 <controls:FANavigationViewItem.IconSource>
                     <ic:SymbolIconSource Symbol="Archive" />
@@ -76,7 +76,7 @@
             </controls:FANavigationViewItem>
 
             <!-- Xemu Settings -->
-            <controls:FANavigationViewItem Content="Xemu Settings"
+            <controls:FANavigationViewItem Content="{DynamicResource MainView.Navigation.XemuSettings}"
                                            Tag="XemuSettings">
                 <controls:FANavigationViewItem.IconSource>
                     <ic:SymbolIconSource Symbol="PlaySettings" />

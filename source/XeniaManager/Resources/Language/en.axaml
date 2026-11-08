@@ -18,6 +18,8 @@
     <sys:String x:Key="MainView.Navigation.ManagePage">Manage Xenia</sys:String>
     <sys:String x:Key="MainView.Navigation.About">About</sys:String>
     <sys:String x:Key="MainView.Navigation.Settings">Settings</sys:String>
+    <x:String x:Key="MainView.Navigation.XemuLibrary">Xemu Library</x:String>
+    <x:String x:Key="MainView.Navigation.XemuSettings">Xemu Settings</x:String>
     <sys:String x:Key="MainView.Navigation.Error.Title">Error Navigating</sys:String>
     <sys:String x:Key="MainView.Navigation.Error.Message">Failed to navigate to designated page.&#10;{0}</sys:String>
 
