@@ -172,7 +172,8 @@
                       VerticalScrollBarVisibility="Auto"
                       HorizontalScrollBarVisibility="Disabled"
                       Focusable="True"
-                      KeyDown="OnScrollKeyDown">
+                      KeyDown="OnScrollKeyDown"
+                      PointerPressed="OnBackgroundPressed">
 
             <Panel>
                 <!-- GRID VIEW -->
@@ -194,9 +195,17 @@
                                     Padding="8"
                                     CornerRadius="8"
                                     Cursor="Hand"
+                                    BorderThickness="3"
+                                    BorderBrush="Transparent"
+                                    PointerPressed="OnGameTapped"
                                     DoubleTapped="OnGameDoubleTapped"
-                                    Tag="{Binding}">
+                                    Tag="{Binding}"
+                                    Classes.selected="{Binding IsSelected}">
                                 <Border.Styles>
+                                    <Style Selector="Border.selected">
+                                        <Setter Property="BorderBrush"
+                                                Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                                    </Style>
                                     <Style Selector="Border:pointerover /template/ ContentPresenter">
                                         <Setter Property="Background"
                                                 Value="{DynamicResource CardBackgroundFillColorSecondaryBrush}" />
@@ -230,7 +239,6 @@
                                 </Border.ContextFlyout>
                                 <Grid RowDefinitions="*,Auto,Auto,Auto"
                                       Margin="4">
-                                    <!-- Box Art -->
                                     <Border Grid.Row="0"
                                             CornerRadius="6"
                                             ClipToBounds="True"
@@ -246,7 +254,6 @@
                                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                                         </Panel>
                                     </Border>
-                                    <!-- Title -->
                                     <TextBlock Grid.Row="1"
                                                Text="{Binding Name}"
                                                FontWeight="SemiBold"
@@ -255,13 +262,11 @@
                                                TextWrapping="Wrap"
                                                TextAlignment="Center"
                                                Margin="0,6,0,0" />
-                                    <!-- Playtime -->
                                     <TextBlock Grid.Row="2"
                                                Text="{Binding PlaytimeDisplay}"
                                                FontSize="10"
                                                HorizontalAlignment="Center"
                                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                                    <!-- Compat Badge -->
                                     <StackPanel Grid.Row="3"
                                                 Orientation="Horizontal"
                                                 Spacing="6"
@@ -292,8 +297,20 @@
                                     BorderBrush="{DynamicResource ControlStrokeColorSecondaryBrush}"
                                     BorderThickness="0,0,0,1"
                                     Cursor="Hand"
+                                    PointerPressed="OnGameTapped"
                                     DoubleTapped="OnGameDoubleTapped"
-                                    Tag="{Binding}">
+                                    Tag="{Binding}"
+                                    Classes.selected="{Binding IsSelected}">
+                                <Border.Styles>
+                                    <Style Selector="Border.selected">
+                                        <Setter Property="Background"
+                                                Value="{DynamicResource ControlFillColorDefaultBrush}" />
+                                        <Setter Property="BorderBrush"
+                                                Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                                        <Setter Property="BorderThickness"
+                                                Value="2,0,0,1" />
+                                    </Style>
+                                </Border.Styles>
                                 <Border.ContextFlyout>
                                     <MenuFlyout>
                                         <MenuItem Header="Launch"
@@ -381,18 +398,80 @@
         <StackPanel Grid.Row="2"
                     Orientation="Horizontal"
                     HorizontalAlignment="Center"
-                    Spacing="8"
+                    Spacing="12"
                     Margin="12,4">
-            <TextBlock Text="Xemu Compatibility:"
-                       FontSize="11"
-                       FontWeight="SemiBold"
+
+            <!-- Selection: 1 game (name + settings + remove + clear) -->
+            <StackPanel Orientation="Horizontal"
+                        Spacing="8"
+                        IsVisible="{Binding HasSelectedGames}">
+                <TextBlock Text="{Binding SelectedGamesCountText}"
+                           FontSize="11"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center"
+                           Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                           MaxWidth="200"
+                           TextTrimming="CharacterEllipsis" />
+                <Button Command="{Binding OpenSelectedSettingsCommand}"
+                        Padding="6,2"
+                        FontSize="11"
+                        IsVisible="{Binding SelectedGameName, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <Button.Content>
+                        <StackPanel Orientation="Horizontal"
+                                    Spacing="3">
+                            <icons:SymbolIcon Symbol="EditSettings"
+                                              FontSize="12" />
+                            <TextBlock Text="Settings" />
+                        </StackPanel>
+                    </Button.Content>
+                </Button>
+                <Button Command="{Binding RemoveSelectedCommand}"
+                        Padding="6,2"
+                        FontSize="11">
+                    <Button.Content>
+                        <StackPanel Orientation="Horizontal"
+                                    Spacing="3">
+                            <icons:SymbolIcon Symbol="Delete"
+                                              FontSize="12" />
+                            <TextBlock Text="Remove" />
+                        </StackPanel>
+                    </Button.Content>
+                </Button>
+                <Button Command="{Binding ClearSelectionCommand}"
+                        Padding="6,2"
+                        FontSize="11">
+                    <Button.Content>
+                        <StackPanel Orientation="Horizontal"
+                                    Spacing="3">
+                            <icons:SymbolIcon Symbol="Dismiss"
+                                              FontSize="12" />
+                            <TextBlock Text="Clear" />
+                        </StackPanel>
+                    </Button.Content>
+                </Button>
+            </StackPanel>
+
+            <!-- Separator (only when selected) -->
+            <Rectangle Width="1"
+                       Height="14"
+                       Fill="{DynamicResource ControlStrokeColorDefaultBrush}"
                        VerticalAlignment="Center"
-                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-            <TextBlock Text="{Binding FooterSummary}"
-                       FontSize="11"
-                       VerticalAlignment="Center"
-                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                       TextTrimming="CharacterEllipsis" />
+                       IsVisible="{Binding HasSelectedGames}" />
+
+            <!-- Compat summary (always visible) -->
+            <StackPanel Orientation="Horizontal"
+                        Spacing="8">
+                <TextBlock Text="Xemu Compatibility:"
+                           FontSize="11"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                <TextBlock Text="{Binding FooterSummary}"
+                           FontSize="11"
+                           VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                           TextTrimming="CharacterEllipsis" />
+            </StackPanel>
         </StackPanel>
     </Grid>
 </UserControl>

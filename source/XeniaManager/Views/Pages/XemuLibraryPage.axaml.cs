@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -15,6 +16,7 @@ namespace XeniaManager.Views.Pages;
 public partial class XemuLibraryPage : UserControl
 {
     private XemuLibraryPageViewModel _viewModel { get; set; } = null!;
+    private int _lastSelectedIndex = -1;
 
     public XemuLibraryPage()
     {
@@ -85,8 +87,6 @@ public partial class XemuLibraryPage : UserControl
             return;
         }
 
-        // Only scroll if the ScrollViewer itself has focus
-        // (not a ComboBox, TextBox, or any other input control)
         if (!sv.IsFocused)
         {
             return;
@@ -104,6 +104,66 @@ public partial class XemuLibraryPage : UserControl
             sv.Offset = new Point(sv.Offset.X, Math.Max(0, sv.Offset.Y - scrollAmount));
             e.Handled = true;
         }
+    }
+
+    private void OnBackgroundPressed(object? sender, PointerPressedEventArgs e)
+    {
+        // Only deselect if the click wasn't on a game card
+        if (e.Source is Border border && border.Tag is GameEntry)
+        {
+            return;
+        }
+
+        if (_viewModel.HasSelectedGames)
+        {
+            _viewModel.ClearSelectionCommand.Execute(null);
+        }
+    }
+
+    // ─── Selection (Ctrl/Shift+Click) ───────────────────────────
+
+    private void OnGameTapped(object? sender, PointerPressedEventArgs e)
+    {
+        if (sender is not Border border || border.Tag is not GameEntry game)
+        {
+            return;
+        }
+
+        e.Handled = true;
+
+        int index = _viewModel.Games.IndexOf(game);
+        if (index < 0)
+        {
+            return;
+        }
+
+        KeyModifiers modifiers = e.KeyModifiers;
+
+        if (modifiers.HasFlag(KeyModifiers.Shift) && _lastSelectedIndex >= 0)
+        {
+            int start = Math.Min(_lastSelectedIndex, index);
+            int end = Math.Max(_lastSelectedIndex, index);
+            for (int i = start; i <= end; i++)
+            {
+                _viewModel.Games[i].IsSelected = true;
+            }
+        }
+        else if (modifiers.HasFlag(KeyModifiers.Control))
+        {
+            game.IsSelected = !game.IsSelected;
+        }
+        else
+        {
+            foreach (GameEntry g in _viewModel.Games)
+            {
+                g.IsSelected = false;
+            }
+
+            game.IsSelected = true;
+        }
+
+        _lastSelectedIndex = index;
+        _viewModel.NotifySelectionChanged();
     }
 
     // ─── Game handlers ───────────────────────────────────────────
@@ -124,7 +184,7 @@ public partial class XemuLibraryPage : UserControl
         }
     }
 
-    private async void OnSettingsClick(object? sender, RoutedEventArgs e)
+    private void OnSettingsClick(object? sender, RoutedEventArgs e)
     {
         if (sender is MenuItem item && item.Tag is GameEntry game)
         {

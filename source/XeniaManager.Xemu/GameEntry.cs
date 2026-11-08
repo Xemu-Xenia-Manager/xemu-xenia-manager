@@ -21,6 +21,20 @@ public class GameEntry : INotifyPropertyChanged
     public DateTime? LastPlayed { get; set; }
     public TimeSpan TimePlayed { get; set; }
 	public XemuMetadata? Metadata { get; set; }
+	
+	private bool _isSelected;
+    public bool IsSelected
+    {
+        get => _isSelected;
+        set
+        {
+            if (_isSelected != value)
+            {
+                _isSelected = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSelected)));
+            }
+        }
+    }
 
     private string? _boxArtPath;
     public string? BoxArtPath

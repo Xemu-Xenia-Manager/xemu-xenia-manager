@@ -10,6 +10,7 @@ using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
+using XeniaManager.Services;
 using XeniaManager.Xemu;
 
 namespace XeniaManager.ViewModels.Pages;
@@ -40,6 +41,12 @@ public partial class XemuLibraryPageViewModel : ObservableObject
     [ObservableProperty] private bool _isInstalled;
 
     [ObservableProperty] private bool _isGridView = true;
+
+    [ObservableProperty] private bool _hasSelectedGames;
+
+    [ObservableProperty] private string _selectedGamesCountText = "";
+
+    [ObservableProperty] private string _selectedGameName = "";
 
     public double CardWidth
     {
@@ -112,7 +119,6 @@ public partial class XemuLibraryPageViewModel : ObservableObject
                 }
             }
 
-            // Remove duplicates (same file path)
             _allGames = _allGames
                 .GroupBy(g => g.FilePath)
                 .Select(g => g.First())
@@ -250,7 +256,7 @@ public partial class XemuLibraryPageViewModel : ObservableObject
                     {
                         Patterns = new[]
                         {
-                            "*.iso", "*.xiso", "*.xbox", "*.xbe"
+                            "*.iso", "*.xiso", "*.xbox"
                         }
                     }
                 }
@@ -478,6 +484,58 @@ public partial class XemuLibraryPageViewModel : ObservableObject
         UpdateFooterSummary();
     }
 
+    // ─── Multiselect ─────────────────────────────────────────────
+
+    public void NotifySelectionChanged()
+    {
+        List<GameEntry> selected = _allGames.Where(g => g.IsSelected).ToList();
+        int count = selected.Count;
+        HasSelectedGames = count > 0;
+        SelectedGamesCountText = count == 1 ? selected[0].Name : $"{count} games selected";
+        SelectedGameName = count == 1 ? selected[0].Name : "";
+    }
+
+    [RelayCommand]
+    private void ClearSelection()
+    {
+        foreach (GameEntry game in _allGames)
+        {
+            game.IsSelected = false;
+        }
+
+        NotifySelectionChanged();
+    }
+
+    [RelayCommand]
+    private void RemoveSelected()
+    {
+        List<GameEntry> selected = _allGames.Where(g => g.IsSelected).ToList();
+        foreach (GameEntry game in selected)
+        {
+            _allGames.Remove(game);
+        }
+
+        if (selected.Count > 0)
+        {
+            ApplyFilter();
+            SaveGameInfo();
+        }
+
+        NotifySelectionChanged();
+    }
+
+    [RelayCommand]
+    private void OpenSelectedSettings()
+    {
+        GameEntry? game = _allGames.FirstOrDefault(g => g.IsSelected);
+        if (game != null)
+        {
+            App.Services.GetRequiredService<NavigationService>().NavigateToPerGameSettings(game);
+        }
+    }
+
+    // ─── Persistence ─────────────────────────────────────────────
+
     private static string LibraryStatePath
     {
         get
@@ -621,7 +679,6 @@ public partial class XemuLibraryPageViewModel : ObservableObject
                         game.CompatibilityStatus = c;
                     }
 
-                    // Re-derive box art path now that TitleId/Tag are restored
                     if (game.BoxArtPath == null)
                     {
                         if (game.TitleId != null)
