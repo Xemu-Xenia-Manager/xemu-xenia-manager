@@ -11,8 +11,7 @@
                   VerticalScrollBarVisibility="Auto"
                   Focusable="True"
                   KeyDown="OnScrollKeyDown">
-        <StackPanel Spacing="12"
-                    HorizontalAlignment="Center">
+        <StackPanel Spacing="12">
 
             <!-- Display -->
             <Expander Header="Display"
@@ -378,7 +377,7 @@
                         Command="{Binding SaveSettingsCommand}" />
                 <TextBlock Text="{Binding StatusMessage}"
                            VerticalAlignment="Center"
-                           Foreground="Green"
+                           Foreground="{DynamicResource SystemFillColorSuccessBrush}"
                            IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
             </StackPanel>
 

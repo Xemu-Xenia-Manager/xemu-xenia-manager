@@ -14,7 +14,7 @@ using Logger = XeniaManager.Logging.Logger;
 namespace XeniaManager.Services;
 
 /// <summary>
-/// Provides centralized service configuration and registration for the Altair application,
+/// Provides centralized service configuration and registration for the Xemu-Xenia Manager application,
 /// managing dependency injection container setup and service lifecycle management.
 /// </summary>
 public class ServiceConfigurator
@@ -96,6 +96,7 @@ public class ServiceConfigurator
         services.AddSingleton<XemuLibraryPageViewModel>();
         services.AddSingleton<XemuBackend>();
         services.AddSingleton<XemuSettingsPageViewModel>();
+        services.AddSingleton<XemuMetadata>();
 
         // Initialize services
         IServiceProvider serviceProvider = services.BuildServiceProvider();
