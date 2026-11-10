@@ -8,13 +8,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\XeniaManager.Core\XeniaManager.Core.csproj" />
-	<None Include="assets\eeprom.bin" CopyToOutputDirectory="PreserveNewest" />
-	<None Include="xdb_mapping.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="xdb_mapping.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-    <PackageReference Include="Tomlyn" Version="0.17.0" />
   </ItemGroup>
 
 </Project>

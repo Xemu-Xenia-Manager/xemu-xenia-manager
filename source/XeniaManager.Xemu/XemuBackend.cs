@@ -1,12 +1,6 @@
-using System;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.IO;
 using System.IO.Compression;
-using System.Linq;
-using System.Net.Http;
 using System.Text.Json;
-using System.Threading.Tasks;
 
 namespace XeniaManager.Xemu;
 
@@ -267,7 +261,7 @@ public class XemuBackend : IEmulatorBackend
 
         if (File.Exists(ConfigPath))
         {
-            var globalConfig = ReadGlobalConfigAsync().Result;
+            var globalConfig = await ReadGlobalConfigAsync();
             if (globalConfig != null)
             {
                 var fileKeys = new[] { "sys.files.bootrom_path", "sys.files.flashrom_path", "sys.files.hdd_path" };
@@ -457,14 +451,10 @@ public class XemuBackend : IEmulatorBackend
         File.Delete(zipPath);
 
         var eepromDest = Path.Combine(InstallDir, "eeprom.bin");
-        if (!File.Exists(eepromDest))
-        {
-            var eepromSource = Path.Combine(AppContext.BaseDirectory, "assets", "eeprom.bin");
-            if (File.Exists(eepromSource))
-                File.Copy(eepromSource, eepromDest);
-            else
-                File.WriteAllBytes(eepromDest, new byte[256]);
-        }
+		if (!File.Exists(eepromDest))
+		{
+			File.WriteAllBytes(eepromDest, new byte[256]);
+		}
     }
 
     private static async Task CacheEepromAsync()
