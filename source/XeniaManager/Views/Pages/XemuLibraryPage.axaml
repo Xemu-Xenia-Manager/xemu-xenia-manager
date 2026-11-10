@@ -211,10 +211,6 @@
                                         <Setter Property="BorderBrush"
                                                 Value="{DynamicResource AccentFillColorDefaultBrush}" />
                                     </Style>
-                                    <Style Selector="Border:pointerover /template/ ContentPresenter">
-                                        <Setter Property="Background"
-                                                Value="{DynamicResource CardBackgroundFillColorSecondaryBrush}" />
-                                    </Style>
                                 </Border.Styles>
                                 <Border.ContextFlyout>
                                     <MenuFlyout>
@@ -390,34 +386,37 @@
                                                        Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                                        TextTrimming="CharacterEllipsis" />
                                         </StackPanel>
-                                        <!-- DRAG & DROP OVERLAY -->
-                                        <Border x:Name="DragOverlay"
-                                                IsVisible="False"
-                                                Background="#CC1A1A2E"
-                                                BorderThickness="3"
-                                                BorderBrush="#66FFFFFF"
-                                                CornerRadius="12"
-                                                Margin="16"
-                                                IsHitTestVisible="False">
-                                            <StackPanel VerticalAlignment="Center"
-                                                        HorizontalAlignment="Center"
-                                                        Spacing="12">
-                                                <icons:SymbolIcon Symbol="Add"
-                                                                  FontSize="64"
-                                                                  Foreground="White" />
-                                                <TextBlock Text="Drop XISO files here"
-                                                           FontSize="24"
-                                                           FontWeight="Bold"
-                                                           Foreground="White"
-                                                           TextAlignment="Center" />
-                                            </StackPanel>
-                                        </Border>
                                     </StackPanel>
                                 </StackPanel>
                             </Border>
                         </DataTemplate>
                     </controls:FAItemsRepeater.ItemTemplate>
                 </controls:FAItemsRepeater>
+
+                <!-- DRAG & DROP OVERLAY (sibling of GridView and ListView) -->
+                <Border x:Name="DragOverlay"
+                        IsVisible="False"
+                        Background="#CC1A1A2E"
+                        BorderThickness="3"
+                        BorderBrush="#66FFFFFF"
+                        CornerRadius="12"
+                        Margin="16"
+                        IsHitTestVisible="False"
+                        VerticalAlignment="Stretch"
+                        HorizontalAlignment="Stretch">
+                    <StackPanel VerticalAlignment="Center"
+                                HorizontalAlignment="Center"
+                                Spacing="12">
+                        <icons:SymbolIcon Symbol="Add"
+                                          FontSize="64"
+                                          Foreground="White" />
+                        <TextBlock Text="Drop XISO files here"
+                                   FontSize="24"
+                                   FontWeight="Bold"
+                                   Foreground="White"
+                                   TextAlignment="Center" />
+                    </StackPanel>
+                </Border>
             </Panel>
         </ScrollViewer>
 

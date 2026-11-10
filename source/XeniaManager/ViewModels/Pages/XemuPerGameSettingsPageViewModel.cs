@@ -15,14 +15,6 @@ public partial class XemuPerGameSettingsPageViewModel : ObservableObject
     private readonly XemuMetadata _metadata;
     private readonly GameEntry _game;
 
-    public GameEntry Game
-    {
-        get
-        {
-            return _game;
-        }
-    }
-
     [ObservableProperty] private string _gameName = "";
     [ObservableProperty] private string _gameIdInput = "";
     [ObservableProperty] private string _statusMessage = "";
@@ -156,9 +148,9 @@ public partial class XemuPerGameSettingsPageViewModel : ObservableObject
             ["sys.files.hdd_path"] = HddPath,
             ["audio.use_dsp"] = UseDsp,
             ["audio.hrtf"] = Hrtf,
-            ["audio.volume_limit"] = VolumeLimit,
+            ["audio.volume_limit"] = float.Parse(VolumeLimit, System.Globalization.CultureInfo.InvariantCulture),
             ["perf.cache_shaders"] = CacheShaders,
-            ["sys.mem_limit"] = MemLimit,
+            ["sys.mem_limit"] = int.Parse(MemLimit),
             ["sys.avpack"] = Avpack,
             ["general.skip_boot_anim"] = SkipBootAnim,
             ["general.show_welcome"] = ShowWelcome,
@@ -218,27 +210,23 @@ public partial class XemuPerGameSettingsPageViewModel : ObservableObject
         // Download box art and refresh
         if (titleId != null)
         {
-            _game.Tag = _metadata.GetTagFromTitleId(titleId) ?? _game.Tag;
-            _ = _metadata.DownloadBoxArtAsync(titleId).ContinueWith(_ =>
-            {
-                _game.BoxArtPath = _metadata.GetBoxArtPath(titleId);
-            });
+            _ = DownloadArtSafeAsync(titleId);
         }
 
         // Persist to game_info.json
         App.Services.GetRequiredService<XemuLibraryPageViewModel>().SaveGameInfo();
     }
 
-    private static bool IsHex(string s)
+    private async Task DownloadArtSafeAsync(string titleId)
     {
-        foreach (char c in s)
+        try
         {
-            if (!Uri.IsHexDigit(c))
+            await _metadata.DownloadBoxArtAsync(titleId);
+            Avalonia.Threading.Dispatcher.UIThread.Invoke(() =>
             {
-                return false;
-            }
+                _game.BoxArtPath = _metadata.GetBoxArtPath(titleId);
+            });
         }
-
-        return true;
+        catch { }
     }
 }

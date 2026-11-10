@@ -1,6 +1,4 @@
-using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -147,9 +145,9 @@ public partial class XemuSettingsPageViewModel : ObservableObject
             ["general.covers_dir"] = CoversDir,
             ["audio.use_dsp"] = UseDsp,
             ["audio.hrtf"] = Hrtf,
-            ["audio.volume_limit"] = VolumeLimit,
+            ["audio.volume_limit"] = float.Parse(VolumeLimit, System.Globalization.CultureInfo.InvariantCulture),
             ["perf.cache_shaders"] = CacheShaders,
-            ["sys.mem_limit"] = MemLimit,
+            ["sys.mem_limit"] = int.Parse(MemLimit),
             ["sys.avpack"] = Avpack,
             ["general.skip_boot_anim"] = SkipBootAnim,
             ["general.show_welcome"] = ShowWelcome,
