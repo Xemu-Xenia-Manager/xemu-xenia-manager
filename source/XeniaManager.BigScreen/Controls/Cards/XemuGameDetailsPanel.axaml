@@ -1,0 +1,67 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:items="using:XeniaManager.BigScreen.ViewModels.Items"
+             x:Class="XeniaManager.BigScreen.Controls.Cards.XemuGameDetailsPanel"
+             x:DataType="items:XemuCardViewModel">
+    <Border Padding="24"
+            Background="{DynamicResource CardBackground}"
+            BorderBrush="{DynamicResource CardBorder}"
+            BorderThickness="4"
+            BoxShadow="{DynamicResource CardShadow}"
+            CornerRadius="12">
+        <StackPanel Spacing="16"
+                    VerticalAlignment="Top">
+            <TextBlock Text="{Binding Title}"
+                       FontSize="24"
+                       FontWeight="Bold"
+                       TextWrapping="Wrap" />
+            <Border Height="200"
+                    CornerRadius="8"
+                    ClipToBounds="True"
+                    Background="{DynamicResource ControlFillColorDefaultBrush}">
+                <Panel>
+                    <Image Source="{Binding BoxArt}"
+                           Stretch="Uniform" />
+                    <TextBlock Text="No Art"
+                               FontSize="16"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               IsVisible="{Binding !HasBoxArt}"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                </Panel>
+            </Border>
+            <Grid ColumnDefinitions="Auto,*"
+                  ColumnSpacing="12">
+                <TextBlock Grid.Column="0"
+                           Text="Title ID:"
+                           FontWeight="SemiBold" />
+                <TextBlock Grid.Column="1"
+                           Text="{Binding TitleId}" />
+            </Grid>
+            <Grid ColumnDefinitions="Auto,*"
+                  ColumnSpacing="12">
+                <TextBlock Grid.Column="0"
+                           Text="Tag:"
+                           FontWeight="SemiBold" />
+                <TextBlock Grid.Column="1"
+                           Text="{Binding Tag}" />
+            </Grid>
+            <Grid ColumnDefinitions="Auto,*"
+                  ColumnSpacing="12">
+                <TextBlock Grid.Column="0"
+                           Text="Compatibility:"
+                           FontWeight="SemiBold" />
+                <TextBlock Grid.Column="1"
+                           Text="{Binding CompatStatus}" />
+            </Grid>
+            <Grid ColumnDefinitions="Auto,*"
+                  ColumnSpacing="12">
+                <TextBlock Grid.Column="0"
+                           Text="Playtime:"
+                           FontWeight="SemiBold" />
+                <TextBlock Grid.Column="1"
+                           Text="{Binding PlaytimeText}" />
+            </Grid>
+        </StackPanel>
+    </Border>
+</UserControl>

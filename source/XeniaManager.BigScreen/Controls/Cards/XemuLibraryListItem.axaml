@@ -1,0 +1,58 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:items="using:XeniaManager.BigScreen.ViewModels.Items"
+             x:Class="XeniaManager.BigScreen.Controls.Cards.XemuLibraryListItem"
+             x:DataType="items:XemuCardViewModel"
+             Height="72">
+    <Border CornerRadius="8"
+            Background="Transparent"
+            BorderBrush="{DynamicResource CardBorder}"
+            BorderThickness="0,0,0,1"
+            Padding="12,8"
+            Classes="game-card"
+            Classes.selected="{Binding IsSelected}">
+        <Border.Styles>
+            <Style Selector="Border.selected">
+                <Setter Property="Background"
+                        Value="{DynamicResource ControlFillColorDefaultBrush}" />
+                <Setter Property="BorderBrush"
+                        Value="{DynamicResource AccentFillColorDefaultBrush}" />
+            </Style>
+        </Border.Styles>
+        <StackPanel Orientation="Horizontal"
+                    Spacing="16"
+                    VerticalAlignment="Center">
+            <Border Width="56"
+                    Height="56"
+                    CornerRadius="6"
+                    ClipToBounds="True"
+                    Background="{DynamicResource ControlFillColorDefaultBrush}">
+                <Panel>
+                    <Image Source="{Binding BoxArt}"
+                           Stretch="UniformToFill" />
+                    <TextBlock Text="X"
+                               FontSize="24"
+                               FontWeight="Bold"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               IsVisible="{Binding !HasBoxArt}"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                </Panel>
+            </Border>
+            <StackPanel Orientation="Vertical"
+                        Spacing="2"
+                        VerticalAlignment="Center">
+                <TextBlock Text="{Binding Title}"
+                           FontWeight="SemiBold"
+                           FontSize="15"
+                           TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding PlaytimeText}"
+                           FontSize="11"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                <TextBlock Text="{Binding CompatStatus}"
+                           FontSize="11"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

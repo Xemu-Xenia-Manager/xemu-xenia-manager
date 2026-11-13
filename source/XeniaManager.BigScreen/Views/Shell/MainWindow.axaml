@@ -114,6 +114,12 @@
                         <Grid IsVisible="{Binding IsGalleryScreen}">
                             <views:GalleryView DataContext="{Binding Gallery}" />
                         </Grid>
+                        <Grid IsVisible="{Binding IsXemuLibraryScreen}">
+                            <views:XemuLibraryView DataContext="{Binding XemuLibrary}" />
+                        </Grid>
+                        <Grid IsVisible="{Binding IsXemuSettingsScreen}">
+                            <views:XemuSettingsView DataContext="{Binding XemuSettings}" />
+                        </Grid>
                         <Grid IsVisible="{Binding IsSettingsScreen}">
                             <views:SettingsView DataContext="{Binding Settings}" />
                         </Grid>

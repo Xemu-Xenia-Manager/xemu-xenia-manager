@@ -35,6 +35,9 @@ public class ServiceConfigurator
         services.AddSingleton<MainWindow>();
         services.AddSingleton<IEmulatorBackend, XemuBackend>();
 
+        services.AddSingleton<XemuMetadata>();
+        services.AddSingleton<XemuLibraryService>();
+
         return services.BuildServiceProvider();
     }
 }

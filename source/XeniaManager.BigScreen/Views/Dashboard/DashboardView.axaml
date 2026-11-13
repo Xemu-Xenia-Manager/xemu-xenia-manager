@@ -59,6 +59,9 @@
                       Grid.Row="2"
                       ItemsSource="{Binding Options}"
                       VerticalAlignment="Bottom">
+            <ItemsControl.RenderTransform>
+                <TranslateTransform X="{Binding OptionsOffset}" />
+            </ItemsControl.RenderTransform>
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
                     <StackPanel Orientation="Horizontal"

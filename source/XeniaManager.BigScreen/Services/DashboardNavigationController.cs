@@ -57,6 +57,11 @@ public class DashboardNavigationController
     public event Action? ScrollGalleryRequested;
 
     /// <summary>
+    /// Raised when the Xemu grid should scroll to its selected card.
+    /// <summary>
+    public event Action? ScrollXemuLibraryRequested;
+
+    /// <summary>
     /// Raised when an overlay just opened and focus should move into it.
     /// </summary>
     public event Action? OverlayFocusRequested;
@@ -383,4 +388,29 @@ public class DashboardNavigationController
         dashboard.IsGameRowFocused = false;
         SelectionHelper.SelectOnly(dashboard.Options, option);
     }
+
+    /// <summary>
+    /// Xemu
+    /// <summary>
+    public void MoveXemuGameSelection(XemuLibraryViewModel library, int delta)
+    {
+        if (library.Games.Count == 0)
+        {
+            return;
+        }
+
+        SelectionHelper.MoveSelection(library.Games, delta);
+        ScrollXemuLibraryRequested?.Invoke();
+    }
+
+    public static void LaunchXemuGame(MainWindowViewModel vm, XemuCardViewModel? explicitCard = null)
+    {
+        XemuCardViewModel? card = explicitCard ?? vm.XemuLibrary.Games.FirstOrDefault(g => g.IsSelected);
+        if (card != null)
+        {
+            _ = vm.LaunchXemuGame(card);
+        }
+    }
+
+    public void ActivateXemuGame(MainWindowViewModel vm, XemuCardViewModel game) => LaunchXemuGame(vm, game);
 }

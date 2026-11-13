@@ -217,6 +217,44 @@ public class InputRouter(DashboardNavigationController navigation, IModalService
     }
 
     /// <summary>
+    /// Xemu
+    /// <summary>
+    private void HandleXemuLibrary(MainWindowViewModel vm, NavigationCommand command)
+    {
+        switch (command)
+        {
+            case NavigationCommand.MoveLeft:
+            case NavigationCommand.MoveUp:
+                navigation.MoveXemuGameSelection(vm.XemuLibrary, -1);
+                break;
+            case NavigationCommand.MoveRight:
+            case NavigationCommand.MoveDown:
+                navigation.MoveXemuGameSelection(vm.XemuLibrary, 1);
+                break;
+            case NavigationCommand.CycleSort:
+                vm.XemuLibrary.CycleSort();
+                break;
+            case NavigationCommand.Activate:
+                DashboardNavigationController.LaunchXemuGame(vm);
+                break;
+            case NavigationCommand.Back:
+                CloseOverlay(vm);
+                break;
+            case NavigationCommand.ToggleView:
+                vm.XemuLibrary.ToggleView();
+                break;
+        }
+    }
+
+    private void HandleXemuSettings(MainWindowViewModel vm, NavigationCommand command)
+    {
+        if (command == NavigationCommand.Back)
+        {
+            CloseOverlay(vm);
+        }
+    }
+
+    /// <summary>
     /// Commands while an overlay screen is open. Library and Gallery respond to
     /// both input sources; Settings only takes Back from the keyboard - its
     /// native controls keep the keyboard interaction, while the gamepad drives
@@ -228,9 +266,17 @@ public class InputRouter(DashboardNavigationController navigation, IModalService
         {
             HandleLibrary(vm, command);
         }
+        else if (vm.IsXemuLibraryScreen)
+        {
+            HandleXemuLibrary(vm, command);
+        }
         else if (vm.IsGalleryScreen)
         {
             HandleGallery(vm, command);
+        }
+        else if (vm.IsXemuSettingsScreen)
+        {
+            HandleXemuSettings(vm, command);
         }
         else if (vm.IsSettingsScreen)
         {

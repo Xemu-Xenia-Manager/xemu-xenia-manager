@@ -1,0 +1,59 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:items="using:XeniaManager.BigScreen.ViewModels.Items"
+             x:Class="XeniaManager.BigScreen.Controls.Cards.XemuLibraryCard"
+             x:DataType="items:XemuCardViewModel"
+             Width="220"
+             Height="300">
+    <Border CornerRadius="12"
+            Background="{DynamicResource CardBackground}"
+            BorderBrush="{DynamicResource CardBorder}"
+            BorderThickness="3"
+            BoxShadow="{DynamicResource CardShadow}"
+            Classes="game-card"
+            Classes.selected="{Binding IsSelected}">
+        <Border.Styles>
+            <Style Selector="Border.selected">
+                <Setter Property="BorderBrush"
+                        Value="{DynamicResource AccentFillColorDefaultBrush}" />
+            </Style>
+        </Border.Styles>
+        <Grid RowDefinitions="*,Auto,Auto,Auto"
+              Margin="10">
+            <Border Grid.Row="0"
+                    CornerRadius="8"
+                    ClipToBounds="True"
+                    Background="{DynamicResource ControlFillColorDefaultBrush}">
+                <Panel>
+                    <Image Source="{Binding BoxArt}"
+                           Stretch="UniformToFill" />
+                    <TextBlock Text="X"
+                               FontSize="48"
+                               FontWeight="Bold"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               IsVisible="{Binding !HasBoxArt}"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                </Panel>
+            </Border>
+            <TextBlock Grid.Row="1"
+                       Text="{Binding Title}"
+                       FontWeight="SemiBold"
+                       FontSize="14"
+                       TextTrimming="CharacterEllipsis"
+                       TextAlignment="Center"
+                       Margin="0,8,0,0" />
+            <TextBlock Grid.Row="2"
+                       Text="{Binding PlaytimeText}"
+                       FontSize="11"
+                       HorizontalAlignment="Center"
+                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            <TextBlock Grid.Row="3"
+                       Text="{Binding CompatStatus}"
+                       FontSize="11"
+                       HorizontalAlignment="Center"
+                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                       Margin="0,2,0,0" />
+        </Grid>
+    </Border>
+</UserControl>

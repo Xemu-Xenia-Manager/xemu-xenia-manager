@@ -1,0 +1,218 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:XeniaManager.BigScreen.ViewModels.Screens"
+             xmlns:prim="using:XeniaManager.BigScreen.Controls.Primitives"
+             x:Class="XeniaManager.BigScreen.Views.Screens.XemuSettingsView"
+             x:DataType="vm:XemuSettingsViewModel"
+             Background="{Binding ScreenBackground}">
+    <Grid RowDefinitions="Auto, *, Auto"
+          Margin="60">
+        <TextBlock Grid.Row="0"
+                   Text="Xemu Settings"
+                   Classes="screen-title"
+                   Margin="0,20,0,30" />
+
+        <ScrollViewer Grid.Row="1"
+                      VerticalScrollBarVisibility="Hidden"
+                      HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="12"
+                        MaxWidth="900"
+                        HorizontalAlignment="Left">
+                <TextBlock Text="Display"
+                           FontSize="20"
+                           FontWeight="SemiBold"
+                           Margin="0,16,0,8" />
+                <Grid ColumnDefinitions="200,*">
+                    <TextBlock Grid.Column="0"
+                               Text="Resolution"
+                               VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="1"
+                              SelectedItem="{Binding Resolution}"
+                              ItemsSource="{Binding Resolutions}" />
+                </Grid>
+                <Grid ColumnDefinitions="200,*">
+                    <TextBlock Grid.Column="0"
+                               Text="Resolution Scale"
+                               VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="1"
+                              SelectedItem="{Binding SurfaceScale}">
+                        <ComboBox.Items>
+                            <x:String>1</x:String><x:String>2</x:String><x:String>3</x:String>
+                            <x:String>4</x:String><x:String>5</x:String><x:String>6</x:String>
+                            <x:String>7</x:String><x:String>8</x:String><x:String>9</x:String>
+                            <x:String>10</x:String>
+                        </ComboBox.Items>
+                    </ComboBox>
+                </Grid>
+                <Grid ColumnDefinitions="200,*">
+                    <TextBlock Grid.Column="0"
+                               Text="Fullscreen"
+                               VerticalAlignment="Center" />
+                    <CheckBox Grid.Column="1"
+                              IsChecked="{Binding Fullscreen}"
+                              VerticalAlignment="Center" />
+                </Grid>
+                <Grid ColumnDefinitions="200,*">
+                    <TextBlock Grid.Column="0"
+                               Text="VSync"
+                               VerticalAlignment="Center" />
+                    <CheckBox Grid.Column="1"
+                              IsChecked="{Binding Vsync}"
+                              VerticalAlignment="Center" />
+                </Grid>
+                <Grid ColumnDefinitions="200,*">
+                    <TextBlock Grid.Column="0"
+                               Text="Renderer"
+                               VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="1"
+                              SelectedItem="{Binding Renderer}">
+                        <ComboBox.Items>
+                            <x:String>OPENGL</x:String><x:String>VULKAN</x:String>
+                        </ComboBox.Items>
+                    </ComboBox>
+                </Grid>
+                <Grid ColumnDefinitions="200,*">
+                    <TextBlock Grid.Column="0"
+                               Text="Filtering"
+                               VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="1"
+                              SelectedItem="{Binding Filtering}">
+                        <ComboBox.Items>
+                            <x:String>linear</x:String><x:String>nearest</x:String>
+                        </ComboBox.Items>
+                    </ComboBox>
+                </Grid>
+
+                <TextBlock Text="System Files"
+                           FontSize="20"
+                           FontWeight="SemiBold"
+                           Margin="0,24,0,8" />
+                <Grid ColumnDefinitions="200,*">
+                    <TextBlock Grid.Column="0"
+                               Text="Boot ROM"
+                               VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding BootRomPath}"
+                               VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" />
+                </Grid>
+                <Grid ColumnDefinitions="200,*">
+                    <TextBlock Grid.Column="0"
+                               Text="BIOS"
+                               VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding BiosPath}"
+                               VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" />
+                </Grid>
+                <Grid ColumnDefinitions="200,*">
+                    <TextBlock Grid.Column="0"
+                               Text="HDD Image"
+                               VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding HddPath}"
+                               VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" />
+                </Grid>
+
+                <TextBlock Text="Audio"
+                           FontSize="20"
+                           FontWeight="SemiBold"
+                           Margin="0,24,0,8" />
+                <Grid ColumnDefinitions="200,*">
+                    <TextBlock Grid.Column="0"
+                               Text="Use DSP"
+                               VerticalAlignment="Center" />
+                    <CheckBox Grid.Column="1"
+                              IsChecked="{Binding UseDsp}"
+                              VerticalAlignment="Center" />
+                </Grid>
+                <Grid ColumnDefinitions="200,*">
+                    <TextBlock Grid.Column="0"
+                               Text="HRTF"
+                               VerticalAlignment="Center" />
+                    <CheckBox Grid.Column="1"
+                              IsChecked="{Binding Hrtf}"
+                              VerticalAlignment="Center" />
+                </Grid>
+
+                <TextBlock Text="Performance &amp; System"
+                           FontSize="20"
+                           FontWeight="SemiBold"
+                           Margin="0,24,0,8" />
+                <Grid ColumnDefinitions="200,*">
+                    <TextBlock Grid.Column="0"
+                               Text="Cache Shaders"
+                               VerticalAlignment="Center" />
+                    <CheckBox Grid.Column="1"
+                              IsChecked="{Binding CacheShaders}"
+                              VerticalAlignment="Center" />
+                </Grid>
+                <Grid ColumnDefinitions="200,*">
+                    <TextBlock Grid.Column="0"
+                               Text="Memory Limit"
+                               VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="1"
+                              SelectedItem="{Binding MemLimit}">
+                        <ComboBox.Items>
+                            <x:String>64</x:String><x:String>128</x:String>
+                        </ComboBox.Items>
+                    </ComboBox>
+                </Grid>
+                <Grid ColumnDefinitions="200,*">
+                    <TextBlock Grid.Column="0"
+                               Text="Video Mode"
+                               VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="1"
+                              SelectedItem="{Binding Avpack}">
+                        <ComboBox.Items>
+                            <x:String>hdtv</x:String><x:String>composite</x:String>
+                            <x:String>vga</x:String><x:String>scart</x:String>
+                        </ComboBox.Items>
+                    </ComboBox>
+                </Grid>
+                <Grid ColumnDefinitions="200,*">
+                    <TextBlock Grid.Column="0"
+                               Text="Auto Bind"
+                               VerticalAlignment="Center" />
+                    <CheckBox Grid.Column="1"
+                              IsChecked="{Binding AutoBind}"
+                              VerticalAlignment="Center" />
+                </Grid>
+                <Grid ColumnDefinitions="200,*">
+                    <TextBlock Grid.Column="0"
+                               Text="Allow Vibration"
+                               VerticalAlignment="Center" />
+                    <CheckBox Grid.Column="1"
+                              IsChecked="{Binding AllowVibration}"
+                              VerticalAlignment="Center" />
+                </Grid>
+
+                <StackPanel Orientation="Horizontal"
+                            Spacing="16"
+                            Margin="0,32,0,0"
+                            HorizontalAlignment="Left">
+                    <Button Content="Save Settings"
+                            Command="{Binding SaveSettingsCommand}"
+                            FontSize="18"
+                            Padding="24,12" />
+                    <TextBlock Text="{Binding StatusMessage}"
+                               VerticalAlignment="Center"
+                               FontSize="16"
+                               Foreground="{DynamicResource SystemFillColorSuccessBrush}" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <StackPanel Grid.Row="2"
+                    Classes="hint-bar"
+                    IsVisible="{Binding IsHintBarVisible}">
+            <prim:InputHint Char="B"
+                            KeyColour="{DynamicResource HintKeyB}"
+                            Text="Back" />
+            <prim:InputHint Char="A"
+                            KeyColour="{DynamicResource HintKeyA}"
+                            Text="Save" />
+        </StackPanel>
+    </Grid>
+</UserControl>

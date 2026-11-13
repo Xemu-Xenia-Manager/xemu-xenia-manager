@@ -14,6 +14,7 @@ public interface IEmulatorBackend
     Task<List<GameEntry>> ScanLibraryAsync(string folder);
 
     ConfigSchema GetConfigSchema();
+	Task<Dictionary<string, object>?> ReadGlobalConfigAsync();
     Task WriteGlobalConfigAsync(Dictionary<string, object> settings);
     Task WritePerGameConfigAsync(GameEntry game, Dictionary<string, object> settings);
     Task<Dictionary<string, object>> ReadPerGameConfigAsync(GameEntry game);

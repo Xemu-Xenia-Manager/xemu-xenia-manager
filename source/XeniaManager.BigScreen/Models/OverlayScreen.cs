@@ -23,5 +23,15 @@ public enum OverlayScreen
     /// <summary>
     /// The dashboard settings screen.
     /// </summary>
-    Settings
+    Settings,
+
+    /// <summary>
+    /// Xemu game library screen.
+    /// </summary>
+    XemuLibrary,
+
+    /// <summary>
+    /// Xemu settings screen.
+    /// </summary>
+    XemuSettings
 }

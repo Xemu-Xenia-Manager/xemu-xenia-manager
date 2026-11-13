@@ -24,6 +24,7 @@ using XeniaManager.Core.Models.Game;
 using XeniaManager.Core.Services;
 using XeniaManager.Core.Settings;
 using XeniaManager.Core.Utilities;
+using XeniaManager.Xemu;
 
 namespace XeniaManager.BigScreen.ViewModels.Shell;
 
@@ -33,6 +34,8 @@ public partial class MainWindowViewModel : ViewModelBase
     private readonly IProfileService _profileService;
     private readonly IGameLibraryService _gameLibraryService;
     private readonly IScreenshotLibraryService _screenshotLibraryService;
+    private readonly XemuLibraryService _xemuLibraryService;
+    private readonly IEmulatorBackend _xemuBackend;
     private readonly IGamepadInputService _gamepadService;
     private readonly IModalService _modalService;
 
@@ -90,6 +93,28 @@ public partial class MainWindowViewModel : ViewModelBase
         get
         {
             return CurrentScreen == Settings;
+        }
+    }
+
+    /// <summary>
+    /// Whether the Xemu Library overlay is open.
+    /// </summary>
+    public bool IsXemuLibraryScreen
+    {
+        get
+        {
+            return CurrentScreen == XemuLibrary;
+        }
+    }
+
+    /// <summary>
+    /// Whether the Xemu Settings overlay is open.
+    /// </summary>
+    public bool IsXemuSettingsScreen
+    {
+        get
+        {
+            return CurrentScreen == XemuSettings;
         }
     }
 
@@ -203,6 +228,16 @@ public partial class MainWindowViewModel : ViewModelBase
     public GalleryViewModel Gallery { get; }
 
     /// <summary>
+    /// Xemu Library screen state.
+    /// </summary>
+    public XemuLibraryViewModel XemuLibrary { get; }
+
+    /// <summary>
+    /// Xemu Settings screen state.
+    /// </summary>
+    public XemuSettingsViewModel XemuSettings { get; }
+
+    /// <summary>
     /// Reports a stage, runs its work and holds it for the stage dwell.
     /// </summary>
     private static async Task StageAsync(
@@ -294,6 +329,8 @@ public partial class MainWindowViewModel : ViewModelBase
             OverlayScreen.Library => Library,
             OverlayScreen.Gallery => Gallery,
             OverlayScreen.Settings => Settings,
+            OverlayScreen.XemuLibrary => XemuLibrary,
+            OverlayScreen.XemuSettings => XemuSettings,
             _ => null
         };
     }
@@ -306,6 +343,38 @@ public partial class MainWindowViewModel : ViewModelBase
         Logger.Info<MainWindowViewModel>("Closing overlay");
         CurrentScreen = null;
         Dashboard.UpdateBackground(_lastSelectedGame?.BackgroundArt, true);
+    }
+
+    /// <summary>
+    /// Launches a Xemu game: disables the window, runs the emulator, re-enables
+    /// the window and refreshes the Xemu library (playtime).
+    /// </summary>
+    public async Task LaunchXemuGame(XemuCardViewModel card)
+    {
+        Logger.Info<MainWindowViewModel>($"Launching Xemu '{card.Title}'");
+        try
+        {
+            EventManager.Instance.DisableWindow();
+            await _xemuBackend.LaunchGameAsync(card.Game);
+            Logger.Info<MainWindowViewModel>($"Xemu session ended for '{card.Title}'");
+        }
+        catch (Exception ex)
+        {
+            Logger.Error<MainWindowViewModel>($"Failed to launch Xemu '{card.Title}'");
+            Logger.LogExceptionDetails<MainWindowViewModel>(ex);
+        }
+        finally
+        {
+            EventManager.Instance.EnableWindow();
+            await RefreshXemuLibrary();
+        }
+    }
+
+    private async Task RefreshXemuLibrary()
+    {
+        await _xemuLibraryService.RefreshAsync();
+        XemuLibrary.Populate();
+        Logger.Debug<MainWindowViewModel>("Xemu library refreshed");
     }
 
     /// <summary>
@@ -545,7 +614,7 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Opens the game modal modal for the given game (Y on a card, or right-click).
+    /// Opens the game modal for the given game (Y on a card, or right-click).
     /// Skipped when a modal is already open.
     /// </summary>
     public void OpenGameModal(Game game)
@@ -566,6 +635,8 @@ public partial class MainWindowViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsLibraryScreen));
         OnPropertyChanged(nameof(IsGalleryScreen));
         OnPropertyChanged(nameof(IsSettingsScreen));
+        OnPropertyChanged(nameof(IsXemuLibraryScreen));
+        OnPropertyChanged(nameof(IsXemuSettingsScreen));
 
         if (value == Gallery)
         {
@@ -575,6 +646,12 @@ public partial class MainWindowViewModel : ViewModelBase
         if (value == Library && LibraryHasUnselectedGames)
         {
             Library.Games[0].IsSelected = true;
+        }
+
+        if (value == XemuLibrary && XemuLibrary.Games.Count > 0 &&
+            !XemuLibrary.Games.Any(g => g.IsSelected))
+        {
+            XemuLibrary.Games[0].IsSelected = true;
         }
     }
 
@@ -684,6 +761,12 @@ public partial class MainWindowViewModel : ViewModelBase
 
         Library.Games.FirstOrDefault()?.EnsureBackgroundLoaded();
 
+        progress?.Report(("Loading Xemu Library", SplashStages.LoadingLibrary));
+        cancellationToken.ThrowIfCancellationRequested();
+        await _xemuLibraryService.LoadAsync();
+        XemuLibrary.Populate();
+        await Task.Delay(TimingConstants.StageDwell, cancellationToken);
+
         IsInitialized = true;
         InitializationCompleted?.Invoke(this, EventArgs.Empty);
         Logger.Info<MainWindowViewModel>(
@@ -700,12 +783,16 @@ public partial class MainWindowViewModel : ViewModelBase
         IGameLibraryService gameLibraryService,
         IScreenshotLibraryService screenshotLibraryService,
         IGamepadInputService gamepadService,
-        IModalService modalService)
+        IModalService modalService,
+        XemuLibraryService xemuLibraryService,
+        IEmulatorBackend xemuBackend)
     {
         _backgroundService = backgroundService;
         _profileService = profileService;
         _gameLibraryService = gameLibraryService;
         _screenshotLibraryService = screenshotLibraryService;
+        _xemuLibraryService = xemuLibraryService;
+        _xemuBackend = xemuBackend;
         _gamepadService = gamepadService;
         _modalService = modalService;
 
@@ -713,6 +800,8 @@ public partial class MainWindowViewModel : ViewModelBase
         Settings = new SettingsViewModel(backgroundService, profileService, gamepadService, modalService);
         Library = new LibraryViewModel(Settings, modalService);
         Gallery = new GalleryViewModel(Settings, screenshotLibraryService, modalService);
+        XemuLibrary = new XemuLibraryViewModel(Settings, modalService, xemuLibraryService);
+        XemuSettings = new XemuSettingsViewModel(Settings, modalService, xemuBackend);
         Dashboard = new DashboardViewModel(backgroundService);
         Settings.AppearanceChanged += () => Dashboard.UpdateBackground(_lastSelectedGame?.BackgroundArt);
         Settings.CardImageChanged += () =>
