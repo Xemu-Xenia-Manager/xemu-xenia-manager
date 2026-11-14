@@ -136,6 +136,32 @@ public partial class DashboardViewModel : ViewModelBase
                 SyncFocusedIndexToSelection();
             }
         };
+        Options.CollectionChanged += (_, args) =>
+        {
+            if (args.NewItems != null)
+            {
+                foreach (OptionsCardViewModel card in args.NewItems)
+                {
+                    card.PropertyChanged += OnOptionCardPropertyChanged;
+                }
+            }
+
+            if (args.OldItems != null)
+            {
+                foreach (OptionsCardViewModel card in args.OldItems)
+                {
+                    card.PropertyChanged -= OnOptionCardPropertyChanged;
+                }
+            }
+        };
+    }
+
+    private void OnOptionCardPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(OptionsCardViewModel.IsSelected))
+        {
+            UpdateOptionsOffset();
+        }
     }
 
     private void OnGameCardPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -271,6 +297,10 @@ public partial class DashboardViewModel : ViewModelBase
     {
         UpdateCardSpacing(value);
         SyncFocusedIndexToSelection();
+        if (!value)
+        {
+            UpdateOptionsOffset();
+        }
     }
 
     /// <summary>

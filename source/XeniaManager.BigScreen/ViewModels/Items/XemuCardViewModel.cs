@@ -1,4 +1,9 @@
+using System;
+using System.IO;
+using System.Net.Http;
 using System.Threading.Tasks;
+using Avalonia;
+using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -31,13 +36,24 @@ public partial class XemuCardViewModel : ObservableObject, ISelectable
 
     [ObservableProperty] private Bitmap? _boxArt;
 
+    [ObservableProperty] private Bitmap? _backCoverArt;
+
     private bool _backgroundLoadInFlight;
+    private bool _backCoverLoadInFlight;
 
     public bool HasBoxArt
     {
         get
         {
             return BoxArt != null;
+        }
+    }
+
+    public bool HasBackCover
+    {
+        get
+        {
+            return BackCoverArt != null;
         }
     }
 
@@ -78,8 +94,8 @@ public partial class XemuCardViewModel : ObservableObject, ISelectable
         get
         {
             return IsSelected
-                ? LayoutConstants.DashboardCardSelectedWidth
-                : LayoutConstants.DashboardCardWidth;
+                ? LayoutConstants.XemuCardSelectedWidth
+                : LayoutConstants.XemuCardWidth;
         }
     }
 
@@ -88,8 +104,74 @@ public partial class XemuCardViewModel : ObservableObject, ISelectable
         get
         {
             return IsSelected
-                ? LayoutConstants.DashboardCardIconSelectedHeight
-                : LayoutConstants.DashboardCardIconHeight;
+                ? LayoutConstants.XemuCardSelectedHeight
+                : LayoutConstants.XemuCardHeight;
+        }
+    }
+
+    public IBrush CompatBrush
+    {
+        get
+        {
+            return CompatStatus switch
+            {
+                "Perfect" => new SolidColorBrush(Color.Parse("#2196F3")),
+                "Playable" => new SolidColorBrush(Color.Parse("#4CAF50")),
+                "Starts" => new SolidColorBrush(Color.Parse("#FFC107")),
+                "Intro" => new SolidColorBrush(Color.Parse("#FF9800")),
+                "Broken" => new SolidColorBrush(Color.Parse("#F44336")),
+                _ => new SolidColorBrush(Color.Parse("#9E9E9E"))
+            };
+        }
+    }
+
+    public IBrush SelectedBorderBrush
+    {
+        get
+        {
+            return IsSelected
+                ? CompatBrush
+                : new SolidColorBrush(Colors.Transparent);
+        }
+    }
+
+    public Thickness SelectedBorderThickness
+    {
+        get
+        {
+            return IsSelected
+                ? new Thickness(4)
+                : new Thickness(3);
+        }
+    }
+
+    public IBrush ListBackground
+    {
+        get
+        {
+            return IsSelected
+                ? new SolidColorBrush(Color.Parse("#22FFFFFF"))
+                : Brushes.Transparent;
+        }
+    }
+
+    public IBrush ListBorderBrush
+    {
+        get
+        {
+            return IsSelected
+                ? CompatBrush
+                : new SolidColorBrush(Color.Parse("#22FFFFFF"));
+        }
+    }
+
+    public Thickness ListBorderThickness
+    {
+        get
+        {
+            return IsSelected
+                ? new Thickness(2)
+                : new Thickness(0, 0, 0, 1);
         }
     }
 
@@ -105,6 +187,15 @@ public partial class XemuCardViewModel : ObservableObject, ISelectable
         {
             _backgroundLoadInFlight = true;
             TaskUtilities.RunSafely<XemuCardViewModel>(() => LoadBackgroundAsync(), "Loading Xemu card background art");
+        }
+    }
+
+    public void EnsureBackCoverLoaded()
+    {
+        if (BackCoverArt == null && !_backCoverLoadInFlight && !string.IsNullOrEmpty(_game.BackCoverUrl))
+        {
+            _backCoverLoadInFlight = true;
+            TaskUtilities.RunSafely<XemuCardViewModel>(() => LoadBackCoverAsync(), "Loading Xemu back cover");
         }
     }
 
@@ -139,14 +230,89 @@ public partial class XemuCardViewModel : ObservableObject, ISelectable
         }
     }
 
+    private async Task LoadBackCoverAsync()
+    {
+        try
+        {
+            string url = _game.BackCoverUrl!;
+            string? localPath = GetLocalBackCoverPath();
+
+            Bitmap? art = null;
+
+            if (localPath != null && File.Exists(localPath))
+            {
+                art = await Task.Run(() =>
+                {
+                    try { return new Bitmap(localPath!); }
+                    catch { return null; }
+                });
+            }
+
+            if (art == null)
+            {
+                art = await Task.Run(async () =>
+                {
+                    try
+                    {
+                        using HttpClient client = new HttpClient();
+                        byte[] bytes = await client.GetByteArrayAsync(url);
+                        if (localPath != null)
+                        {
+                            string? dir = Path.GetDirectoryName(localPath);
+                            if (dir != null)
+                            {
+                                Directory.CreateDirectory(dir);
+                            }
+
+                            await File.WriteAllBytesAsync(localPath, bytes);
+                        }
+
+                        using MemoryStream ms = new MemoryStream(bytes);
+                        return new Bitmap(ms);
+                    }
+                    catch { return null; }
+                });
+            }
+
+            if (art != null)
+            {
+                await Dispatcher.UIThread.InvokeAsync(() => BackCoverArt = art);
+            }
+        }
+        finally
+        {
+            _backCoverLoadInFlight = false;
+        }
+    }
+
+    private string? GetLocalBackCoverPath()
+    {
+        if (string.IsNullOrEmpty(_game.TitleId))
+        {
+            return null;
+        }
+
+        return Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "Xemu-Xenia-manager", "covers", $"{_game.TitleId}_back.jpg");
+    }
+
     partial void OnIsSelectedChanged(bool value)
     {
         if (value)
         {
             EnsureBackgroundLoaded();
+            EnsureBackCoverLoaded();
         }
 
         OnPropertyChanged(nameof(CardWidth));
         OnPropertyChanged(nameof(CardHeight));
+        OnPropertyChanged(nameof(SelectedBorderBrush));
+        OnPropertyChanged(nameof(SelectedBorderThickness));
+        OnPropertyChanged(nameof(SelectedBorderBrush));
+        OnPropertyChanged(nameof(SelectedBorderThickness));
+        OnPropertyChanged(nameof(ListBackground));
+        OnPropertyChanged(nameof(ListBorderBrush));
+        OnPropertyChanged(nameof(ListBorderThickness));
     }
 }

@@ -63,6 +63,9 @@ public class XemuLibraryService
             return;
         }
 
+        _metadata.Initialize();
+        await _metadata.LoadAsync();
+
         _games = await ScanAllAsync();
         EnrichGames();
     }

@@ -246,11 +246,17 @@ public class InputRouter(DashboardNavigationController navigation, IModalService
         }
     }
 
-    private void HandleXemuSettings(MainWindowViewModel vm, NavigationCommand command)
+    private void HandleXemuSettings(MainWindowViewModel vm, NavigationCommand command, bool fromGamepad)
     {
         if (command == NavigationCommand.Back)
         {
             CloseOverlay(vm);
+            return;
+        }
+
+        if (fromGamepad)
+        {
+            vm.XemuSettings.HandleInput(command);
         }
     }
 
@@ -276,7 +282,7 @@ public class InputRouter(DashboardNavigationController navigation, IModalService
         }
         else if (vm.IsXemuSettingsScreen)
         {
-            HandleXemuSettings(vm, command);
+            HandleXemuSettings(vm, command, fromGamepad);
         }
         else if (vm.IsSettingsScreen)
         {

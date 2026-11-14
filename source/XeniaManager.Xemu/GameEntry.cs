@@ -35,6 +35,10 @@ public class GameEntry : INotifyPropertyChanged
             }
         }
     }
+	
+	public string? BackCoverUrl => Tag != null
+    ? $"https://raw.githubusercontent.com/xemu-project/xdb/master/titles/{Tag}/cover_back.jpg"
+    : null;
 
     private string? _boxArtPath;
     public string? BoxArtPath

@@ -182,4 +182,13 @@ public static class LayoutConstants
     /// Sentinel index indicating no card has focus.
     /// </summary>
     public const int DashboardNoFocusIndex = -1;
+
+    /// <summary>
+    /// Xemu constants
+    /// </summary>
+    public const double XemuCardWidth = 220;
+
+    public const double XemuCardSelectedWidth = 250;
+    public const double XemuCardHeight = 300;
+    public const double XemuCardSelectedHeight = 330;
 }

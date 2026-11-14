@@ -1,24 +1,15 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:items="using:XeniaManager.BigScreen.ViewModels.Items"
+             xmlns:conv="using:Avalonia.Data.Converters"
              x:Class="XeniaManager.BigScreen.Controls.Cards.XemuLibraryListItem"
              x:DataType="items:XemuCardViewModel"
              Height="72">
     <Border CornerRadius="8"
-            Background="Transparent"
-            BorderBrush="{DynamicResource CardBorder}"
-            BorderThickness="0,0,0,1"
-            Padding="12,8"
-            Classes="game-card"
-            Classes.selected="{Binding IsSelected}">
-        <Border.Styles>
-            <Style Selector="Border.selected">
-                <Setter Property="Background"
-                        Value="{DynamicResource ControlFillColorDefaultBrush}" />
-                <Setter Property="BorderBrush"
-                        Value="{DynamicResource AccentFillColorDefaultBrush}" />
-            </Style>
-        </Border.Styles>
+            Background="{Binding ListBackground}"
+            BorderBrush="{Binding ListBorderBrush}"
+            BorderThickness="{Binding ListBorderThickness}"
+            Padding="12,8">
         <StackPanel Orientation="Horizontal"
                     Spacing="16"
                     VerticalAlignment="Center">
@@ -35,7 +26,7 @@
                                FontWeight="Bold"
                                HorizontalAlignment="Center"
                                VerticalAlignment="Center"
-                               IsVisible="{Binding !HasBoxArt}"
+                               IsVisible="{Binding HasBoxArt, Converter={x:Static conv:BoolConverters.Not}}"
                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                 </Panel>
             </Border>

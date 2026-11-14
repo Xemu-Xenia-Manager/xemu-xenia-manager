@@ -1,25 +1,28 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:items="using:XeniaManager.BigScreen.ViewModels.Items"
+             xmlns:conv="using:Avalonia.Data.Converters"
              x:Class="XeniaManager.BigScreen.Controls.Cards.XemuLibraryCard"
              x:DataType="items:XemuCardViewModel"
-             Width="220"
-             Height="300">
+             Width="{Binding CardWidth}"
+             Height="{Binding CardHeight}">
     <Border CornerRadius="12"
             Background="{DynamicResource CardBackground}"
-            BorderBrush="{DynamicResource CardBorder}"
-            BorderThickness="3"
+            BorderBrush="{Binding SelectedBorderBrush}"
+            BorderThickness="{Binding SelectedBorderThickness}"
             BoxShadow="{DynamicResource CardShadow}"
-            Classes="game-card"
-            Classes.selected="{Binding IsSelected}">
-        <Border.Styles>
-            <Style Selector="Border.selected">
-                <Setter Property="BorderBrush"
-                        Value="{DynamicResource AccentFillColorDefaultBrush}" />
-            </Style>
-        </Border.Styles>
+            Classes="game-card">
         <Grid RowDefinitions="*,Auto,Auto,Auto"
               Margin="10">
+            <!-- Background art layer (faded, visible only when selected) -->
+            <Image Grid.Row="0"
+                   Grid.RowSpan="4"
+                   Source="{Binding BoxArt}"
+                   Stretch="UniformToFill"
+                   Opacity="0.25"
+                   IsVisible="{Binding IsSelected}"
+                   IsHitTestVisible="False" />
+            <!-- Box art -->
             <Border Grid.Row="0"
                     CornerRadius="8"
                     ClipToBounds="True"
@@ -32,7 +35,7 @@
                                FontWeight="Bold"
                                HorizontalAlignment="Center"
                                VerticalAlignment="Center"
-                               IsVisible="{Binding !HasBoxArt}"
+                               IsVisible="{Binding HasBoxArt, Converter={x:Static conv:BoolConverters.Not}}"
                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                 </Panel>
             </Border>
