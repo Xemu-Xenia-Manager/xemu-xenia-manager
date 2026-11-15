@@ -18,6 +18,10 @@
       <ProjectReference Include="..\XeniaManager.Database\XeniaManager.Database.csproj" />
 	  <ProjectReference Include="..\XeniaManager.Xemu\XeniaManager.Xemu.csproj" />
     </ItemGroup>
+	
+	<ItemGroup>
+		<None Include="..\XeniaManager.Xemu\assets\Xbox-Logo-2001-2005-300x300.png" CopyToOutputDirectory="PreserveNewest" Link="Xbox-Logo-2001-2005-300x300.png" />
+	</ItemGroup>
 
     <ItemGroup>
       <Compile Update="Controls\ConfigEditorControl.axaml.cs">

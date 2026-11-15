@@ -85,6 +85,12 @@ public partial class XemuLibraryViewModel : ScreenViewModel
             target.IsSelected = true;
         }
 
+        // Pre-load art for the first batch (covers visible carousel area)
+        foreach (XemuCardViewModel card in Games)
+        {
+            card.EnsureBackgroundLoaded();
+        }
+
         OnPropertyChanged(nameof(ShowEmptyStub));
     }
 

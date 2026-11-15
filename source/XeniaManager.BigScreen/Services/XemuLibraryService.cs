@@ -68,6 +68,16 @@ public class XemuLibraryService
 
         _games = await ScanAllAsync();
         EnrichGames();
+
+        int toDownload = 0;
+        foreach (GameEntry game in _games)
+        {
+            if (game.BoxArtPath == null && toDownload < 20)
+            {
+                _metadata.DownloadBoxArtAsync(game.Name);
+                toDownload++;
+            }
+        }
     }
 
     /// <summary>

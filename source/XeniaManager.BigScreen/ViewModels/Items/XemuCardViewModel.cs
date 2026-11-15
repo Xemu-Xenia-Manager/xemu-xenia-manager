@@ -181,6 +181,29 @@ public partial class XemuCardViewModel : ObservableObject, ISelectable
         Title = game.Name;
     }
 
+    private static Bitmap? _placeholderArt;
+
+    public static Bitmap? PlaceholderArt
+    {
+        get
+        {
+            if (_placeholderArt == null)
+            {
+                try
+                {
+                    string path = Path.Combine(AppContext.BaseDirectory, "Xbox-Logo-2001-2005-300x300.png");
+                    if (File.Exists(path))
+                    {
+                        _placeholderArt = new Bitmap(path);
+                    }
+                }
+                catch { }
+            }
+
+            return _placeholderArt;
+        }
+    }
+
     public void EnsureBackgroundLoaded()
     {
         if (BackgroundArt == null && !_backgroundLoadInFlight)
@@ -315,4 +338,6 @@ public partial class XemuCardViewModel : ObservableObject, ISelectable
         OnPropertyChanged(nameof(ListBorderBrush));
         OnPropertyChanged(nameof(ListBorderThickness));
     }
+
+    partial void OnBoxArtChanged(Bitmap? value) => OnPropertyChanged(nameof(HasBoxArt));
 }

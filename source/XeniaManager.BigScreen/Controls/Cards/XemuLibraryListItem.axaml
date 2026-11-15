@@ -21,13 +21,10 @@
                 <Panel>
                     <Image Source="{Binding BoxArt}"
                            Stretch="UniformToFill" />
-                    <TextBlock Text="X"
-                               FontSize="24"
-                               FontWeight="Bold"
-                               HorizontalAlignment="Center"
-                               VerticalAlignment="Center"
-                               IsVisible="{Binding HasBoxArt, Converter={x:Static conv:BoolConverters.Not}}"
-                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <Image Source="{x:Static items:XemuCardViewModel.PlaceholderArt}"
+                           Stretch="Uniform"
+                           Margin="10"
+                           IsVisible="{Binding HasBoxArt, Converter={x:Static conv:BoolConverters.Not}}" />
                 </Panel>
             </Border>
             <StackPanel Orientation="Vertical"
