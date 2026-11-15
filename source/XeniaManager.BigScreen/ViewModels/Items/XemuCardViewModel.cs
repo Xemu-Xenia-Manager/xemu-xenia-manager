@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -340,4 +341,33 @@ public partial class XemuCardViewModel : ObservableObject, ISelectable
     }
 
     partial void OnBoxArtChanged(Bitmap? value) => OnPropertyChanged(nameof(HasBoxArt));
+
+    public string InfoLine
+    {
+        get
+        {
+            List<string> parts = new List<string>();
+            if (!string.IsNullOrEmpty(TitleId))
+            {
+                parts.Add($"TitleID: {TitleId}");
+            }
+
+            if (!string.IsNullOrEmpty(Tag))
+            {
+                parts.Add($"Tag: {Tag}");
+            }
+
+            if (!string.IsNullOrEmpty(CompatStatus))
+            {
+                parts.Add($"Comp: {CompatStatus}");
+            }
+
+            if (!string.IsNullOrEmpty(PlaytimeText))
+            {
+                parts.Add($"Playtime: {PlaytimeText}");
+            }
+
+            return string.Join("  ·  ", parts);
+        }
+    }
 }
