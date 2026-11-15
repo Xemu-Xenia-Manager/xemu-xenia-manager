@@ -56,7 +56,7 @@ public partial class SettingRow : ObservableObject
         get
         {
             return IsToggle
-                ? (CurrentValue == "true" ? "On" : "Off")
+                ? CurrentValue == "true" ? "On" : "Off"
                 : CurrentValue;
         }
     }

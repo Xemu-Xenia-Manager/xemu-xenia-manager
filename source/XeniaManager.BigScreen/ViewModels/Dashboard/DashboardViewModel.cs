@@ -112,6 +112,11 @@ public partial class DashboardViewModel : ViewModelBase
     public DashboardViewModel(IBackgroundService backgroundService)
     {
         _backgroundService = backgroundService;
+        foreach (OptionsCardViewModel card in Options)
+        {
+            card.PropertyChanged += OnOptionCardPropertyChanged;
+        }
+
         RecentGames.CollectionChanged += (_, args) =>
         {
             OnPropertyChanged(nameof(ShowEmptyStub));
@@ -134,24 +139,6 @@ public partial class DashboardViewModel : ViewModelBase
             if (args.NewItems != null || args.OldItems != null)
             {
                 SyncFocusedIndexToSelection();
-            }
-        };
-        Options.CollectionChanged += (_, args) =>
-        {
-            if (args.NewItems != null)
-            {
-                foreach (OptionsCardViewModel card in args.NewItems)
-                {
-                    card.PropertyChanged += OnOptionCardPropertyChanged;
-                }
-            }
-
-            if (args.OldItems != null)
-            {
-                foreach (OptionsCardViewModel card in args.OldItems)
-                {
-                    card.PropertyChanged -= OnOptionCardPropertyChanged;
-                }
             }
         };
     }

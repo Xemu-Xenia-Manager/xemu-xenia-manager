@@ -1,11 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
 using XeniaManager.BigScreen.Models;
 using XeniaManager.BigScreen.Services;
 using XeniaManager.BigScreen.Utilities;
@@ -17,105 +15,18 @@ namespace XeniaManager.BigScreen.ViewModels.Screens;
 
 public partial class XemuSettingsViewModel : ScreenViewModel
 {
-    public partial class SettingRow : ObservableObject
-    {
-        [ObservableProperty] private bool _isSelected;
-        [ObservableProperty] private bool _isDirty;
-
-        public string Label { get; }
-        public string Section { get; }
-        public string Key { get; }
-
-        private readonly string[] _options;
-        private int _currentIndex;
-        private string _originalValue;
-
-        public bool IsPath
-        {
-            get
-            {
-                return _options.Length == 1;
-            }
-        }
-
-        public SettingRow(string label, string section, string key, string[] options, string originalValue)
-        {
-            Label = label;
-            Section = section;
-            Key = key;
-            _options = options;
-            _originalValue = originalValue;
-            _currentIndex = Math.Max(0, Array.IndexOf(options, originalValue));
-        }
-
-        public string CurrentValue
-        {
-            get
-            {
-                return _options[_currentIndex];
-            }
-        }
-
-        public bool IsToggle
-        {
-            get
-            {
-                return _options.Length == 2 && _options[0] == "true" && _options[1] == "false";
-            }
-        }
-
-        public string DisplayValue
-        {
-            get
-            {
-                return IsToggle
-                    ? (CurrentValue == "true" ? "On" : "Off")
-                    : CurrentValue;
-            }
-        }
-
-        public void Move(int delta)
-        {
-            int newIdx = (_currentIndex + delta + _options.Length) % _options.Length;
-            if (newIdx != _currentIndex)
-            {
-                _currentIndex = newIdx;
-                IsDirty = CurrentValue != _originalValue;
-                OnPropertyChanged(nameof(CurrentValue));
-                OnPropertyChanged(nameof(DisplayValue));
-            }
-        }
-
-        public object GetTomlValue()
-        {
-            if (IsToggle)
-            {
-                return CurrentValue == "true";
-            }
-
-            if (int.TryParse(CurrentValue, out int i))
-            {
-                return i;
-            }
-
-            if (float.TryParse(CurrentValue, NumberStyles.Float, CultureInfo.InvariantCulture, out float f))
-            {
-                return f;
-            }
-
-            return CurrentValue;
-        }
-    }
-
     private readonly IEmulatorBackend _backend;
-    private readonly List<SettingRow> _rows = new List<SettingRow>();
+    private XemuConfigRowViewModel? _editorRow;
 
-    public ObservableCollection<SettingRow> Rows { get; } = new ObservableCollection<SettingRow>();
+    public ObservableCollection<XemuConfigRowViewModel> Rows { get; } = [];
 
     [ObservableProperty] private string _statusMessage = "";
-    [ObservableProperty] private bool _hasChanges;
 
-    public int SelectedIndex { get; private set; }
+    [ObservableProperty] private bool _isSaveNotificationVisible;
+
+    public event Action<XemuConfigRowViewModel>? RowSelectionChanged;
+    public event Action<XemuConfigRowViewModel>? EditorOpened;
+    public event Action? EditorClosed;
 
     public XemuSettingsViewModel(
         SettingsViewModel settings,
@@ -153,167 +64,121 @@ public partial class XemuSettingsViewModel : ScreenViewModel
                 return fallback;
             }
 
-            string res = GetStr("display.window.startup_size", "1280x960");
-            bool fs = GetBool("display.window.fullscreen_on_startup", false);
-            bool vs = GetBool("display.window.vsync", true);
-            string rend = GetStr("display.renderer", "OPENGL");
-            string filt = GetStr("display.filtering", "linear");
-            string fit = GetStr("display.ui.fit", "scale");
-            string ar = GetStr("display.ui.aspect_ratio", "auto");
-            bool ascale = GetBool("display.ui.auto_scale", true);
-            bool menubar = GetBool("display.ui.show_menubar", true);
-            bool hidecur = GetBool("display.ui.hide_cursor", true);
-            string scale = GetStr("display.quality.surface_scale", "1");
-            string bootrom = GetStr("sys.files.bootrom_path", "");
-            string bios = GetStr("sys.files.flashrom_path", "");
-            string hdd = GetStr("sys.files.hdd_path", "");
-            bool dsp = GetBool("audio.use_dsp", false);
-            bool hrtf = GetBool("audio.hrtf", true);
-            string vol = GetStr("audio.volume_limit", "1.0");
-            bool cache = GetBool("perf.cache_shaders", true);
-            string mem = GetStr("sys.mem_limit", "64");
-            string avpack = GetStr("sys.avpack", "hdtv");
-            bool skip = GetBool("general.skip_boot_anim", false);
-            bool welcome = GetBool("general.show_welcome", true);
-            bool net = GetBool("net.enable", false);
-            bool autobind = GetBool("input.auto_bind", true);
-            bool vib = GetBool("input.allow_vibration", true);
+            // Display
+            Rows.Add(new XemuConfigRowViewModel("display.window.startup_size", "Resolution", "Display",
+                new[]
+                    {
+                        "640x480", "720x480", "1280x720", "1280x800", "1280x960", "1920x1080", "2560x1440", "2560x1600", "3840x2160"
+                    }
+                    .Select(s => new XemuComboBoxOption(s, s)).ToArray(),
+                GetStr("display.window.startup_size", "1280x960")));
+            Rows.Add(new XemuConfigRowViewModel("display.quality.surface_scale", "Scale", null,
+                new[]
+                    {
+                        "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"
+                    }
+                    .Select(s => new XemuComboBoxOption(s, s)).ToArray(),
+                GetStr("display.quality.surface_scale", "1")));
+            Rows.Add(new XemuConfigRowViewModel("display.window.fullscreen_on_startup", "Fullscreen", null,
+                GetBool("display.window.fullscreen_on_startup", false)));
+            Rows.Add(new XemuConfigRowViewModel("display.window.exclusive_fullscreen", "Exclusive Fullscreen", null,
+                GetBool("display.window.exclusive_fullscreen", false)));
+            Rows.Add(new XemuConfigRowViewModel("display.window.vsync", "VSync", null,
+                GetBool("display.window.vsync", true)));
+            Rows.Add(new XemuConfigRowViewModel("display.renderer", "Renderer", null,
+                new[]
+                {
+                    new XemuComboBoxOption("OPENGL", "OpenGL"), new XemuComboBoxOption("VULKAN", "Vulkan")
+                },
+                GetStr("display.renderer", "OPENGL")));
+            Rows.Add(new XemuConfigRowViewModel("display.filtering", "Filtering", null,
+                new[]
+                {
+                    new XemuComboBoxOption("linear", "Linear"), new XemuComboBoxOption("nearest", "Nearest")
+                },
+                GetStr("display.filtering", "linear")));
+            Rows.Add(new XemuConfigRowViewModel("display.ui.fit", "Fit", null,
+                new[]
+                {
+                    new XemuComboBoxOption("center", "Center"), new XemuComboBoxOption("scale", "Scale"), new XemuComboBoxOption("stretch", "Stretch")
+                },
+                GetStr("display.ui.fit", "scale")));
+            Rows.Add(new XemuConfigRowViewModel("display.ui.aspect_ratio", "Aspect Ratio", null,
+                new[]
+                {
+                    new XemuComboBoxOption("auto", "Auto"), new XemuComboBoxOption("native", "Native"), new XemuComboBoxOption("4x3", "4:3"),
+                    new XemuComboBoxOption("16x9", "16:9")
+                },
+                GetStr("display.ui.aspect_ratio", "auto")));
+            Rows.Add(new XemuConfigRowViewModel("display.ui.auto_scale", "Auto Scale", null,
+                GetBool("display.ui.auto_scale", true)));
+            Rows.Add(new XemuConfigRowViewModel("display.ui.show_menubar", "Menu Bar", null,
+                GetBool("display.ui.show_menubar", true)));
+            Rows.Add(new XemuConfigRowViewModel("display.ui.hide_cursor", "Hide Cursor", null,
+                GetBool("display.ui.hide_cursor", true)));
 
-            _rows.Clear();
-            _rows.Add(new SettingRow("Resolution", "Display", "display.window.startup_size",
+            // System
+            Rows.Add(new XemuConfigRowViewModel("sys.files.bootrom_path", "Boot ROM - Keyboard & Mouse Required For Changing File!", "System",
+                GetStr("sys.files.bootrom_path", "")));
+            Rows.Add(new XemuConfigRowViewModel("sys.files.flashrom_path", "BIOS - Keyboard & Mouse Required For Changing File!", null,
+                GetStr("sys.files.flashrom_path", "")));
+            Rows.Add(new XemuConfigRowViewModel("sys.files.hdd_path", "HDD Image - Keyboard & Mouse Required For Changing File!", null,
+                GetStr("sys.files.hdd_path", "")));
+            Rows.Add(new XemuConfigRowViewModel("sys.mem_limit", "Mem Limit", null,
                 new[]
                 {
-                    "640x480", "720x480", "1280x720", "1280x800", "1280x960", "1920x1080", "2560x1440", "2560x1600", "3840x2160"
-                }, res));
-            _rows.Add(new SettingRow("Scale", "Display", "display.quality.surface_scale",
+                    new XemuComboBoxOption("64", "64 MB"), new XemuComboBoxOption("128", "128 MB")
+                },
+                GetStr("sys.mem_limit", "64")));
+            Rows.Add(new XemuConfigRowViewModel("sys.avpack", "Video Mode", null,
                 new[]
                 {
-                    "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"
-                }, scale));
-            _rows.Add(new SettingRow("Fullscreen", "Display", "display.window.fullscreen_on_startup",
-                new[]
-                {
-                    "false", "true"
-                }, fs ? "true" : "false"));
-            _rows.Add(new SettingRow("VSync", "Display", "display.window.vsync",
-                new[]
-                {
-                    "true", "false"
-                }, vs ? "true" : "false"));
-            _rows.Add(new SettingRow("Renderer", "Display", "display.renderer",
-                new[]
-                {
-                    "OPENGL", "VULKAN"
-                }, rend));
-            _rows.Add(new SettingRow("Filtering", "Display", "display.filtering",
-                new[]
-                {
-                    "linear", "nearest"
-                }, filt));
-            _rows.Add(new SettingRow("Fit", "Display", "display.ui.fit",
-                new[]
-                {
-                    "center", "scale", "stretch"
-                }, fit));
-            _rows.Add(new SettingRow("Aspect", "Display", "display.ui.aspect_ratio",
-                new[]
-                {
-                    "auto", "native", "4x3", "16x9"
-                }, ar));
-            _rows.Add(new SettingRow("Auto Scale", "Display", "display.ui.auto_scale",
-                new[]
-                {
-                    "true", "false"
-                }, ascale ? "true" : "false"));
-            _rows.Add(new SettingRow("Menu Bar", "Display", "display.ui.show_menubar",
-                new[]
-                {
-                    "true", "false"
-                }, menubar ? "true" : "false"));
-            _rows.Add(new SettingRow("Hide Cursor", "Display", "display.ui.hide_cursor",
-                new[]
-                {
-                    "true", "false"
-                }, hidecur ? "true" : "false"));
-            _rows.Add(new SettingRow("Boot ROM", "System", "sys.files.bootrom_path",
-                new[]
-                {
-                    bootrom
-                }, bootrom));
-            _rows.Add(new SettingRow("BIOS", "System", "sys.files.flashrom_path",
-                new[]
-                {
-                    bios
-                }, bios));
-            _rows.Add(new SettingRow("HDD Image", "System", "sys.files.hdd_path",
-                new[]
-                {
-                    hdd
-                }, hdd));
-            _rows.Add(new SettingRow("Mem Limit", "System", "sys.mem_limit",
-                new[]
-                {
-                    "64", "128"
-                }, mem));
-            _rows.Add(new SettingRow("Video Mode", "System", "sys.avpack",
-                new[]
-                {
-                    "hdtv", "composite", "vga", "scart"
-                }, avpack));
-            _rows.Add(new SettingRow("Use DSP", "Audio", "audio.use_dsp",
-                new[]
-                {
-                    "false", "true"
-                }, dsp ? "true" : "false"));
-            _rows.Add(new SettingRow("HRTF", "Audio", "audio.hrtf",
-                new[]
-                {
-                    "true", "false"
-                }, hrtf ? "true" : "false"));
-            _rows.Add(new SettingRow("Volume", "Audio", "audio.volume_limit",
-                new[]
-                {
-                    "0.5", "0.75", "1.0", "1.5", "2.0"
-                }, vol));
-            _rows.Add(new SettingRow("Cache Shaders", "Perf", "perf.cache_shaders",
-                new[]
-                {
-                    "true", "false"
-                }, cache ? "true" : "false"));
-            _rows.Add(new SettingRow("Skip Boot", "General", "general.skip_boot_anim",
-                new[]
-                {
-                    "false", "true"
-                }, skip ? "true" : "false"));
-            _rows.Add(new SettingRow("Welcome", "General", "general.show_welcome",
-                new[]
-                {
-                    "true", "false"
-                }, welcome ? "true" : "false"));
-            _rows.Add(new SettingRow("Network", "Network", "net.enable",
-                new[]
-                {
-                    "false", "true"
-                }, net ? "true" : "false"));
-            _rows.Add(new SettingRow("Auto Bind", "Input", "input.auto_bind",
-                new[]
-                {
-                    "true", "false"
-                }, autobind ? "true" : "false"));
-            _rows.Add(new SettingRow("Vibration", "Input", "input.allow_vibration",
-                new[]
-                {
-                    "true", "false"
-                }, vib ? "true" : "false"));
+                    new XemuComboBoxOption("hdtv", "HDTV"), new XemuComboBoxOption("composite", "Composite"), new XemuComboBoxOption("vga", "VGA"),
+                    new XemuComboBoxOption("scart", "SCART")
+                },
+                GetStr("sys.avpack", "hdtv")));
+            Rows.Add(new XemuConfigRowViewModel("sys.hard_fpu", "Hard FPU", null,
+                GetBool("sys.hard_fpu", false)));
 
-            Rows.Clear();
-            foreach (SettingRow row in _rows)
+            // Audio
+            Rows.Add(new XemuConfigRowViewModel("audio.use_dsp", "Use DSP", "Audio",
+                GetBool("audio.use_dsp", false)));
+            Rows.Add(new XemuConfigRowViewModel("audio.hrtf", "HRTF", null,
+                GetBool("audio.hrtf", true)));
+            Rows.Add(new XemuConfigRowViewModel("audio.volume_limit", "Volume", null,
+                new[]
+                    {
+                        "0.5", "0.75", "1.0", "1.5", "2.0"
+                    }
+                    .Select(s => new XemuComboBoxOption(s, s)).ToArray(),
+                GetStr("audio.volume_limit", "1.0")));
+
+            // Performance
+            Rows.Add(new XemuConfigRowViewModel("perf.cache_shaders", "Cache Shaders", "Perf",
+                GetBool("perf.cache_shaders", true)));
+
+            // General
+            Rows.Add(new XemuConfigRowViewModel("general.skip_boot_anim", "Skip Boot Anim", "General",
+                GetBool("general.skip_boot_anim", false)));
+            Rows.Add(new XemuConfigRowViewModel("general.show_welcome", "Show Welcome", null,
+                GetBool("general.show_welcome", true)));
+
+            // Network
+            Rows.Add(new XemuConfigRowViewModel("net.enable", "Enable Network", "Network",
+                GetBool("net.enable", false)));
+
+            // Input
+            Rows.Add(new XemuConfigRowViewModel("input.auto_bind", "Auto Bind", "Input",
+                GetBool("input.auto_bind", true)));
+            Rows.Add(new XemuConfigRowViewModel("input.allow_vibration", "Vibration", null,
+                GetBool("input.allow_vibration", true)));
+
+            foreach (XemuConfigRowViewModel row in Rows)
             {
-                Rows.Add(row);
+                row.ValueChanged += OnRowValueChanged;
             }
 
-            SelectedIndex = 0;
-            Rows[0].IsSelected = true;
+            SelectionHelper.SelectOnlyAt(Rows, 0);
         }
         catch (Exception ex)
         {
@@ -322,69 +187,203 @@ public partial class XemuSettingsViewModel : ScreenViewModel
         }
     }
 
-    public void HandleInput(NavigationCommand command)
+    private void OnRowValueChanged()
     {
-        if (Rows.Count == 0)
+    }
+
+    public bool HandleInput(NavigationCommand command)
+    {
+        if (_editorRow != null)
         {
-            return;
+            return HandleEditorInput(command);
         }
 
         switch (command)
         {
             case NavigationCommand.MoveUp:
                 MoveSelection(-1);
-                break;
+                return true;
             case NavigationCommand.MoveDown:
                 MoveSelection(1);
-                break;
+                return true;
             case NavigationCommand.MoveLeft:
-                Rows[SelectedIndex].Move(-1);
-                break;
+                CycleSelectedCombo(-1);
+                return true;
             case NavigationCommand.MoveRight:
-                Rows[SelectedIndex].Move(1);
-                break;
+                CycleSelectedCombo(1);
+                return true;
             case NavigationCommand.Activate:
-                TaskUtilities.RunSafely<XemuSettingsViewModel>(SaveSettingsAsync, "Saving Xemu settings");
-                break;
+                ActivateSelectedRow();
+                return true;
+            case NavigationCommand.CycleSort:
+                SaveSettings();
+                return true;
             case NavigationCommand.Back:
-                break;
+                return false;
+            default:
+                return false;
         }
     }
 
     private void MoveSelection(int delta)
     {
-        SettingRow old = Rows[SelectedIndex];
-        old.IsSelected = false;
-        SelectedIndex = (SelectedIndex + delta + Rows.Count) % Rows.Count;
-        Rows[SelectedIndex].IsSelected = true;
+        int index = SelectionHelper.MoveSelection(Rows, delta);
+        if (index >= 0)
+        {
+            RowSelectionChanged?.Invoke(Rows[index]);
+        }
     }
 
-    [RelayCommand]
-    private async Task SaveSettingsAsync()
+    /// <summary>
+    /// Raised when a path row's browse is activated, so the view can open the file picker.
+    /// </summary>
+    public event Action<XemuConfigRowViewModel>? BrowseRequested;
+
+    private void ActivateSelectedRow()
     {
-        Dictionary<string, object> settings = new Dictionary<string, object>();
-        foreach (SettingRow row in _rows)
+        XemuConfigRowViewModel? row = Rows.FirstOrDefault(r => r.IsSelected);
+        if (row == null)
         {
-            if (!row.IsPath)
-            {
-                settings[row.Key] = row.GetTomlValue();
-            }
+            return;
         }
 
-        try
+        if (row.IsToggle)
         {
-            await _backend.WriteGlobalConfigAsync(settings);
-            StatusMessage = "Settings saved!";
-            foreach (SettingRow row in _rows)
+            row.BoolValue = !row.BoolValue;
+            return;
+        }
+
+        if (row.IsComboBox)
+        {
+            OpenEditor(row);
+            return;
+        }
+
+        if (row.IsPath)
+        {
+            BrowseRequested?.Invoke(row);
+        }
+    }
+
+    private void CycleSelectedCombo(int delta)
+    {
+        XemuConfigRowViewModel? row = Rows.FirstOrDefault(r => r.IsSelected);
+        if (row is not { IsComboBox: true })
+        {
+            return;
+        }
+
+        if (row.ComboBoxOptions == null || row.ComboBoxOptions.Count == 0)
+        {
+            return;
+        }
+
+        int current = row.SelectedIndex < 0 ? 0 : row.SelectedIndex;
+        row.SelectedIndex = (current + delta + row.ComboBoxOptions.Count) % row.ComboBoxOptions.Count;
+    }
+
+    private void OpenEditor(XemuConfigRowViewModel row)
+    {
+        row.StartEdit();
+        _editorRow = row;
+        EditorOpened?.Invoke(row);
+    }
+
+    private void CloseEditor()
+    {
+        _editorRow = null;
+        EditorClosed?.Invoke();
+    }
+
+    private bool HandleEditorInput(NavigationCommand command)
+    {
+        XemuConfigRowViewModel? row = _editorRow;
+        if (row == null)
+        {
+            return false;
+        }
+
+        switch (command)
+        {
+            case NavigationCommand.MoveUp:
+                if (row.IsComboBox && row.ComboBoxOptions != null && row.ComboBoxOptions.Count > 0)
+                {
+                    int current = row.SelectedIndex < 0 ? 0 : row.SelectedIndex;
+                    row.SelectedIndex = (current - 1 + row.ComboBoxOptions.Count) % row.ComboBoxOptions.Count;
+                }
+
+                return true;
+            case NavigationCommand.MoveDown:
+                if (row.IsComboBox && row.ComboBoxOptions != null && row.ComboBoxOptions.Count > 0)
+                {
+                    int current = row.SelectedIndex < 0 ? 0 : row.SelectedIndex;
+                    row.SelectedIndex = (current + 1) % row.ComboBoxOptions.Count;
+                }
+
+                return true;
+            case NavigationCommand.Activate:
+                CloseEditor();
+                return true;
+            case NavigationCommand.Back:
+                row.CancelEdit();
+                CloseEditor();
+                return true;
+            default:
+                return true;
+        }
+    }
+
+    private void SaveSettings()
+    {
+        Dictionary<string, object> settings = new Dictionary<string, object>();
+        foreach (XemuConfigRowViewModel row in Rows)
+        {
+            settings[row.Key] = row.GetTomlValue();
+        }
+
+        TaskUtilities.RunSafely<XemuSettingsViewModel>(async () =>
+        {
+            try
             {
-                row.IsDirty = false;
+                await _backend.WriteGlobalConfigAsync(settings);
+                foreach (XemuConfigRowViewModel row in Rows)
+                {
+                    row.MarkAsSaved();
+                }
+
+                await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
+                {
+                    ShowSaveNotification();
+                });
             }
-        }
-        catch (Exception ex)
+            catch (Exception ex)
+            {
+                Logger.Error<XemuSettingsViewModel>("Failed to save Xemu settings");
+                Logger.LogExceptionDetails<XemuSettingsViewModel>(ex);
+                await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
+                {
+                    StatusMessage = "Save failed!";
+                });
+            }
+        }, "Saving Xemu settings");
+    }
+
+    private void ShowSaveNotification()
+    {
+        IsSaveNotificationVisible = true;
+        TaskUtilities.RunSafely<XemuSettingsViewModel>(async () =>
         {
-            Logger.Error<XemuSettingsViewModel>("Failed to save Xemu settings");
-            Logger.LogExceptionDetails<XemuSettingsViewModel>(ex);
-            StatusMessage = "Save failed!";
-        }
+            await Task.Delay(2000);
+            await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
+                IsSaveNotificationVisible = false);
+        }, "Hiding save notification");
+    }
+
+    public void OnScreenEntered() => SelectionHelper.SelectOnlyAt(Rows, 0);
+
+    public void OnScreenExited()
+    {
+        CloseEditor();
+        SelectionHelper.ClearSelection(Rows);
     }
 }

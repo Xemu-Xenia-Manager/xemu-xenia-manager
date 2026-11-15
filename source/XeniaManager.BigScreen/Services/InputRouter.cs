@@ -276,6 +276,10 @@ public class InputRouter(DashboardNavigationController navigation, IModalService
         {
             HandleXemuLibrary(vm, command);
         }
+        else if (vm.IsXemuSettingsScreen)
+        {
+            HandleXemuSettings(vm, command, fromGamepad);
+        }
         else if (vm.IsGalleryScreen)
         {
             HandleGallery(vm, command);

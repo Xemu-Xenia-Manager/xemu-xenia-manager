@@ -1,7 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:items="using:XeniaManager.BigScreen.ViewModels.Items"
              xmlns:vm="using:XeniaManager.BigScreen.ViewModels.Screens"
+             xmlns:items="using:XeniaManager.BigScreen.ViewModels.Items"
              xmlns:prim="using:XeniaManager.BigScreen.Controls.Primitives"
              x:Class="XeniaManager.BigScreen.Views.Screens.XemuSettingsView"
              x:DataType="vm:XemuSettingsViewModel"
@@ -13,71 +13,81 @@
                    Classes="screen-title"
                    Margin="0,20,0,30" />
 
-        <ScrollViewer Grid.Row="1"
-                      VerticalScrollBarVisibility="Auto"
+        <ScrollViewer x:Name="SvSettings"
+                      Grid.Row="1"
+                      VerticalScrollBarVisibility="Hidden"
                       HorizontalScrollBarVisibility="Disabled">
-            <ItemsControl ItemsSource="{Binding Rows}">
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <WrapPanel Orientation="Horizontal"
-                                   ItemWidth="880"
-                                   ItemHeight="52" />
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
+            <ItemsControl ItemsSource="{Binding Rows}"
+                          Margin="0,0,0,20">
                 <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="items:SettingRow">
-                        <Border CornerRadius="8"
-                                Padding="16,8"
-                                Margin="4"
-                                Background="Transparent"
-                                BorderThickness="2"
-                                BorderBrush="Transparent"
-                                Classes="setting-row"
-                                Classes.selected="{Binding IsSelected}"
-                                Classes.dirty="{Binding IsDirty}">
-                            <Border.Styles>
-                                <Style Selector="Border.selected">
-                                    <Setter Property="Background"
-                                            Value="{DynamicResource ControlFillColorDefaultBrush}" />
-                                    <Setter Property="BorderBrush"
-                                            Value="{DynamicResource AccentFillColorDefaultBrush}" />
-                                </Style>
-                                <Style Selector="Border.dirty">
-                                    <Setter Property="BorderBrush"
-                                            Value="{DynamicResource SystemFillColorSuccessBrush}" />
-                                </Style>
-                                <Style Selector="Border.selected.dirty">
-                                    <Setter Property="Background"
-                                            Value="{DynamicResource ControlFillColorDefaultBrush}" />
-                                    <Setter Property="BorderBrush"
-                                            Value="{DynamicResource SystemFillColorSuccessBrush}" />
-                                </Style>
-                            </Border.Styles>
-                            <Grid ColumnDefinitions="Auto,*,Auto">
-                                <TextBlock Grid.Column="0"
-                                           Text="{Binding Section}"
-                                           FontSize="12"
-                                           FontWeight="SemiBold"
-                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                                           VerticalAlignment="Center"
-                                           MinWidth="60" />
-                                <TextBlock Grid.Column="1"
-                                           Text="{Binding Label}"
-                                           FontSize="16"
-                                           VerticalAlignment="Center"
-                                           Margin="12,0,0,0" />
-                                <TextBlock Grid.Column="2"
-                                           Text="{Binding DisplayValue}"
-                                           FontSize="16"
-                                           FontWeight="SemiBold"
-                                           VerticalAlignment="Center"
-                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                            </Grid>
-                        </Border>
+                    <DataTemplate DataType="items:XemuConfigRowViewModel">
+                        <StackPanel>
+                            <!-- Section header -->
+                            <TextBlock Text="{Binding SectionTitle}"
+                                       IsVisible="{Binding HasSectionTitle}"
+                                       Classes="settings-section"
+                                       Margin="0,18,0,10" />
+
+                            <!-- Settings card row -->
+                            <Border Classes="settings-card settings-row"
+                                    Classes.selected="{Binding IsSelected}"
+                                    Margin="0,0,0,12">
+                                <DockPanel>
+                                    <!-- TOGGLE -->
+                                    <CheckBox DockPanel.Dock="Right"
+                                              IsChecked="{Binding BoolValue, Mode=TwoWay}"
+                                              IsVisible="{Binding IsToggle}"
+                                              VerticalAlignment="Center" />
+                                    <!-- COMBO BOX -->
+                                    <ComboBox DockPanel.Dock="Right"
+                                              Width="320"
+                                              ItemsSource="{Binding ComboBoxOptions}"
+                                              SelectedIndex="{Binding SelectedIndex, Mode=TwoWay}"
+                                              IsVisible="{Binding IsComboBox}"
+                                              VerticalAlignment="Center" />
+                                    <!-- PATH (browsable) -->
+                                    <StackPanel DockPanel.Dock="Right"
+                                                Orientation="Horizontal"
+                                                Spacing="8"
+                                                IsVisible="{Binding IsPath}"
+                                                VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding PathValue}"
+                                                   FontSize="13"
+                                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   MaxWidth="350"
+                                                   VerticalAlignment="Center" />
+                                        <TextBlock Text="[A] Browse"
+                                                   FontSize="11"
+                                                   Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                                                   VerticalAlignment="Center"
+                                                   IsVisible="{Binding IsSelected}" />
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding Label}"
+                                               Classes="settings-label" />
+                                </DockPanel>
+                            </Border>
+                        </StackPanel>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
         </ScrollViewer>
+
+        <!-- Save notification popup -->
+        <Border Grid.Row="1"
+                IsVisible="{Binding IsSaveNotificationVisible}"
+                Background="#CC2E7D32"
+                CornerRadius="8"
+                Padding="24,12"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Bottom"
+                Margin="0,0,0,80"
+                IsHitTestVisible="False">
+            <TextBlock Text="Settings Saved"
+                       FontSize="18"
+                       FontWeight="SemiBold"
+                       Foreground="White" />
+        </Border>
 
         <StackPanel Grid.Row="2"
                     Classes="hint-bar"
@@ -87,16 +97,10 @@
                             Text="Back" />
             <prim:InputHint Char="A"
                             KeyColour="{DynamicResource HintKeyA}"
+                            Text="Activate" />
+            <prim:InputHint Char="X"
+                            KeyColour="{DynamicResource HintKeyX}"
                             Text="Save" />
-            <prim:InputHint Icon="CaretUp"
-                            KeyColour="{DynamicResource HintKeyUp}"
-                            Text="Navigate" />
-            <prim:InputHint Icon="CaretLeft"
-                            KeyColour="{DynamicResource HintKeyLeft}"
-                            Text="Decrease" />
-            <prim:InputHint Icon="CaretRight"
-                            KeyColour="{DynamicResource HintKeyRight}"
-                            Text="Increase" />
         </StackPanel>
     </Grid>
 </UserControl>
