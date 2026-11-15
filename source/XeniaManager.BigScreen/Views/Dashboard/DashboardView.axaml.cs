@@ -1,5 +1,9 @@
+using System;
+using System.ComponentModel;
 using Avalonia.Controls;
 using XeniaManager.BigScreen.Constants;
+using XeniaManager.BigScreen.ViewModels.Dashboard;
+using XeniaManager.BigScreen.ViewModels.Items;
 using TweenAvalonia;
 
 namespace XeniaManager.BigScreen.Views.Dashboard;
@@ -22,6 +26,27 @@ public partial class DashboardView : UserControl
     public DashboardView()
     {
         InitializeComponent();
+    }
+
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+        if (DataContext is DashboardViewModel vm)
+        {
+            foreach (OptionsCardViewModel card in vm.Options)
+            {
+                card.PropertyChanged += OnOptionPropertyChanged;
+            }
+        }
+    }
+
+    private void OnOptionPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(OptionsCardViewModel.IsSelected) &&
+            sender is OptionsCardViewModel { IsSelected: true } card)
+        {
+            OptionsRow.ScrollIntoView(card);
+        }
     }
 
     /// <summary>

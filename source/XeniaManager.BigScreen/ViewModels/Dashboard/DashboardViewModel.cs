@@ -65,9 +65,6 @@ public partial class DashboardViewModel : ViewModelBase
 
     private Tween _focusedTween;
     private Tween _focusAmountTween;
-    private Tween _optionsOffsetTween;
-
-    [ObservableProperty] private double _optionsOffset;
 
     [ObservableProperty] public partial double CardSpacing { get; set; } = LayoutConstants.DashboardCardSpacing;
 
@@ -112,10 +109,6 @@ public partial class DashboardViewModel : ViewModelBase
     public DashboardViewModel(IBackgroundService backgroundService)
     {
         _backgroundService = backgroundService;
-        foreach (OptionsCardViewModel card in Options)
-        {
-            card.PropertyChanged += OnOptionCardPropertyChanged;
-        }
 
         RecentGames.CollectionChanged += (_, args) =>
         {
@@ -143,26 +136,16 @@ public partial class DashboardViewModel : ViewModelBase
         };
     }
 
-    private void OnOptionCardPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(OptionsCardViewModel.IsSelected))
-        {
-            UpdateOptionsOffset();
-        }
-    }
-
     private void OnGameCardPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(GameCardViewModel.IsSelected) && sender is GameCardViewModel vm && vm.IsSelected)
         {
             SyncFocusedIndexToSelection();
-            UpdateOptionsOffset();
         }
         else if (e.PropertyName == nameof(GameCardViewModel.IsSelected) &&
                  Utilities.SelectionHelper.IndexOfSelected(RecentGames) < 0)
         {
             SyncFocusedIndexToSelection();
-            UpdateOptionsOffset();
         }
     }
 
@@ -196,49 +179,6 @@ public partial class DashboardViewModel : ViewModelBase
         }
 
         AnimateFocusAmount(IsGameRowFocused ? 1.0 : 0.0);
-    }
-
-    public void UpdateOptionsOffset()
-    {
-        if (Options.Count == 0)
-        {
-            AnimateOptionsOffset(0);
-            return;
-        }
-
-        int idx = Utilities.SelectionHelper.IndexOfSelected(Options);
-        if (idx < 0)
-        {
-            idx = 0;
-        }
-
-        const double cardWidth = 180;
-        double spacing = LayoutConstants.DashboardOptionSpacing;
-        double step = cardWidth + spacing;
-        double screenCenter = 960;
-        double cardCenter = idx * step + cardWidth / 2;
-        double target = screenCenter - cardCenter;
-
-        double totalRowWidth = Options.Count * step - spacing;
-        double usableWidth = 1920 - LayoutConstants.DashboardInsetX * 2;
-        double maxOffset = Math.Max(0, usableWidth - totalRowWidth) / 2;
-        target = Math.Clamp(target, -((totalRowWidth - usableWidth) / 2), maxOffset);
-
-        AnimateOptionsOffset(target);
-    }
-
-    private void AnimateOptionsOffset(double target)
-    {
-        _optionsOffsetTween.Stop();
-        if (Math.Abs(OptionsOffset - target) < 0.5)
-        {
-            OptionsOffset = target;
-            return;
-        }
-
-        _optionsOffsetTween = Tween.Custom(this, OptionsOffset, target,
-            static (vm, v) => vm.OptionsOffset = v,
-            TimingConstants.CardRowAnimationDuration);
     }
 
     private void AnimateFocusedIndex(int targetIndex)
@@ -284,10 +224,6 @@ public partial class DashboardViewModel : ViewModelBase
     {
         UpdateCardSpacing(value);
         SyncFocusedIndexToSelection();
-        if (!value)
-        {
-            UpdateOptionsOffset();
-        }
     }
 
     /// <summary>

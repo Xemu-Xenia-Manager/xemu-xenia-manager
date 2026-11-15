@@ -55,21 +55,24 @@
             </ItemsControl>
         </Grid>
 
-        <ItemsControl x:Name="OptionsRow"
+        <ScrollViewer x:Name="SvOptions"
                       Grid.Row="2"
-                      ItemsSource="{Binding Options}"
+                      HorizontalScrollBarVisibility="Hidden"
+                      VerticalScrollBarVisibility="Disabled"
                       VerticalAlignment="Bottom">
-            <ItemsControl.RenderTransform>
-                <TranslateTransform X="{Binding OptionsOffset}" />
-            </ItemsControl.RenderTransform>
-            <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <StackPanel Orientation="Horizontal"
-                                Spacing="{x:Static const:LayoutConstants.DashboardOptionSpacing}"
-                                VerticalAlignment="Bottom" />
-                </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-        </ItemsControl>
+            <ItemsControl x:Name="OptionsRow"
+                          ItemsSource="{Binding Options}"
+                          VerticalAlignment="Bottom"
+                          HorizontalAlignment="Center">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal"
+                                    Spacing="{x:Static const:LayoutConstants.DashboardOptionSpacing}"
+                                    VerticalAlignment="Bottom" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
+        </ScrollViewer>
 
     </Grid>
 </UserControl>
