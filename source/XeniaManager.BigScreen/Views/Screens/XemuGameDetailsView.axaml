@@ -1,0 +1,71 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:XeniaManager.BigScreen.ViewModels.Screens"
+             xmlns:prim="using:XeniaManager.BigScreen.Controls.Primitives"
+             mc:Ignorable="d"
+             d:DesignWidth="1920"
+             d:DesignHeight="1080"
+             x:Class="XeniaManager.BigScreen.Views.Screens.XemuGameDetailsView"
+             x:DataType="vm:XemuGameDetailsViewModel"
+             Background="{Binding ScreenBackground}">
+    <Grid RowDefinitions="Auto, *, Auto"
+          Margin="60">
+        <TextBlock Grid.Row="0"
+                   Text="Game Details"
+                   Classes="screen-title"
+                   Margin="0,20,0,30" />
+
+        <Grid Grid.Row="1"
+              ColumnDefinitions="250, *"
+              ColumnSpacing="40"
+              Margin="0,20">
+            <!-- LEFT: Tab buttons -->
+            <StackPanel Grid.Column="0"
+                        Spacing="16"
+                        VerticalAlignment="Top">
+                <Border Padding="16,12"
+                        CornerRadius="8"
+                        Background="{DynamicResource CardBackground}"
+                        BorderBrush="{DynamicResource CardBorder}"
+                        BorderThickness="2">
+                    <TextBlock Text="Game Info"
+                               FontSize="18"
+                               FontWeight="SemiBold" />
+                </Border>
+                <Border Padding="16,12"
+                        CornerRadius="8"
+                        Background="{DynamicResource CardBackground}"
+                        BorderBrush="{DynamicResource CardBorder}"
+                        BorderThickness="2">
+                    <TextBlock Text="Per-Game Settings"
+                               FontSize="18"
+                               FontWeight="SemiBold" />
+                </Border>
+            </StackPanel>
+
+            <!-- RIGHT: Content area (placeholder for now) -->
+            <Grid Grid.Column="1">
+                <TextBlock Text="Details content here"
+                           FontSize="24"
+                           VerticalAlignment="Top"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            </Grid>
+        </Grid>
+
+        <StackPanel Grid.Row="2"
+                    Classes="hint-bar"
+                    IsVisible="{Binding IsHintBarVisible}">
+            <prim:InputHint Char="B"
+                            KeyColour="{DynamicResource HintKeyB}"
+                            Text="Back" />
+            <prim:InputHint Char="A"
+                            KeyColour="{DynamicResource HintKeyA}"
+                            Text="Select" />
+            <prim:InputHint Char="X"
+                            KeyColour="{DynamicResource HintKeyX}"
+                            Text="Save" />
+        </StackPanel>
+    </Grid>
+</UserControl>

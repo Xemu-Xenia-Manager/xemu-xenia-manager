@@ -119,6 +119,17 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     /// <summary>
+    /// Whether the Xemu Game Details overlay is open.
+    /// </summary>
+    public bool IsXemuGameDetailsScreen
+    {
+        get
+        {
+            return CurrentScreen == XemuGameDetails;
+        }
+    }
+
+    /// <summary>
     /// Whether the library has games with nothing selected yet (first open).
     /// </summary>
     private bool LibraryHasUnselectedGames
@@ -238,6 +249,11 @@ public partial class MainWindowViewModel : ViewModelBase
     public XemuSettingsViewModel XemuSettings { get; }
 
     /// <summary>
+    /// Xemu Game Details screen state.
+    /// </summary>
+    public XemuGameDetailsViewModel XemuGameDetails { get; }
+
+    /// <summary>
     /// Reports a stage, runs its work and holds it for the stage dwell.
     /// </summary>
     private static async Task StageAsync(
@@ -331,6 +347,7 @@ public partial class MainWindowViewModel : ViewModelBase
             OverlayScreen.Settings => Settings,
             OverlayScreen.XemuLibrary => XemuLibrary,
             OverlayScreen.XemuSettings => XemuSettings,
+            OverlayScreen.XemuGameDetails => XemuGameDetails,
             _ => null
         };
     }
@@ -368,6 +385,15 @@ public partial class MainWindowViewModel : ViewModelBase
             EventManager.Instance.EnableWindow();
             await RefreshXemuLibrary();
         }
+    }
+
+    /// <summary>
+    /// Opens the Xemu game details overlay for the given card.
+    /// </summary>
+    public void OpenXemuGameDetails(XemuCardViewModel card)
+    {
+        XemuGameDetails.SetCard(card);
+        OpenScreen(OverlayScreen.XemuGameDetails);
     }
 
     private async Task RefreshXemuLibrary()
@@ -637,6 +663,7 @@ public partial class MainWindowViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsSettingsScreen));
         OnPropertyChanged(nameof(IsXemuLibraryScreen));
         OnPropertyChanged(nameof(IsXemuSettingsScreen));
+        OnPropertyChanged(nameof(IsXemuGameDetailsScreen));
 
         if (value == Gallery)
         {
@@ -802,6 +829,7 @@ public partial class MainWindowViewModel : ViewModelBase
         Gallery = new GalleryViewModel(Settings, screenshotLibraryService, modalService);
         XemuLibrary = new XemuLibraryViewModel(Settings, modalService, xemuLibraryService);
         XemuSettings = new XemuSettingsViewModel(Settings, modalService, xemuBackend);
+        XemuGameDetails = new XemuGameDetailsViewModel(Settings, modalService, xemuLibraryService, xemuBackend);
         Dashboard = new DashboardViewModel(backgroundService);
         Settings.AppearanceChanged += () => Dashboard.UpdateBackground(_lastSelectedGame?.BackgroundArt);
         Settings.CardImageChanged += () =>

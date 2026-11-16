@@ -33,5 +33,10 @@ public enum OverlayScreen
     /// <summary>
     /// Xemu settings screen.
     /// </summary>
-    XemuSettings
+    XemuSettings,
+
+    /// <summary>
+    /// Xemu game details screen (Y on a card).
+    /// </summary>
+    XemuGameDetails
 }

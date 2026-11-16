@@ -42,7 +42,19 @@ public partial class XemuLibraryViewModel : ScreenViewModel
 
     [ObservableProperty] private bool _isListView;
 
+    [ObservableProperty] private bool _isGridView;
+
     [ObservableProperty] private XemuCardViewModel? _selectedCard;
+
+    [ObservableProperty] private int _gridColumns = 5;
+
+    public bool IsCarouselView
+    {
+        get
+        {
+            return !IsListView && !IsGridView;
+        }
+    }
 
     public bool ShowEmptyStub
     {
@@ -61,8 +73,6 @@ public partial class XemuLibraryViewModel : ScreenViewModel
         _settings = settings;
         _libraryService = libraryService;
         Games.CollectionChanged += OnGamesCollectionChanged;
-        _settings.LibraryViewModeChanged += () => IsListView = _settings.LibraryViewMode == LibraryViewMode.List;
-        IsListView = _settings.LibraryViewMode == LibraryViewMode.List;
     }
 
     /// <summary>
@@ -85,7 +95,6 @@ public partial class XemuLibraryViewModel : ScreenViewModel
             target.IsSelected = true;
         }
 
-        // Pre-load art for the first batch (covers visible carousel area)
         foreach (XemuCardViewModel card in Games)
         {
             card.EnsureBackgroundLoaded();
@@ -113,16 +122,35 @@ public partial class XemuLibraryViewModel : ScreenViewModel
 
     public void CycleSort() => Sort = EnumCycleHelper.Next(Sort, 1);
 
-    public void ToggleView() =>
-        _settings.LibraryViewMode = _settings.LibraryViewMode == LibraryViewMode.List
-            ? LibraryViewMode.Carousel
-            : LibraryViewMode.List;
+    /// <summary>
+    /// Cycles view mode: Carousel → Grid → List → Carousel.
+    /// </summary>
+    public void ToggleView()
+    {
+        if (IsGridView)
+        {
+            IsGridView = false;
+            IsListView = true;
+        }
+        else if (IsListView)
+        {
+            IsListView = false;
+        }
+        else
+        {
+            IsGridView = true;
+        }
+    }
 
     partial void OnSortChanged(LibrarySort value)
     {
         ApplySort();
         OnPropertyChanged(nameof(SortText));
     }
+
+    partial void OnIsListViewChanged(bool value) => OnPropertyChanged(nameof(IsCarouselView));
+
+    partial void OnIsGridViewChanged(bool value) => OnPropertyChanged(nameof(IsCarouselView));
 
     partial void OnSelectedCardChanged(XemuCardViewModel? value) { }
 

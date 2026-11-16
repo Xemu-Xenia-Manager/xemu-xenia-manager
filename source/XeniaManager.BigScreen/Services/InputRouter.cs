@@ -137,6 +137,18 @@ public class InputRouter(DashboardNavigationController navigation, IModalService
     }
 
     /// <summary>
+    /// Xemu Y button Details Page.
+    /// </summary>
+    private static void OpenXemuGameDetailsForSelected(MainWindowViewModel vm)
+    {
+        XemuCardViewModel? card = vm.XemuLibrary.Games.FirstOrDefault(g => g.IsSelected);
+        if (card != null)
+        {
+            vm.OpenXemuGameDetails(card);
+        }
+    }
+
+    /// <summary>
     /// Commands while the library screen is open.
     /// </summary>
     private void HandleLibrary(MainWindowViewModel vm, NavigationCommand command)
@@ -224,12 +236,32 @@ public class InputRouter(DashboardNavigationController navigation, IModalService
         switch (command)
         {
             case NavigationCommand.MoveLeft:
-            case NavigationCommand.MoveUp:
                 navigation.MoveXemuGameSelection(vm.XemuLibrary, -1);
                 break;
             case NavigationCommand.MoveRight:
-            case NavigationCommand.MoveDown:
                 navigation.MoveXemuGameSelection(vm.XemuLibrary, 1);
+                break;
+            case NavigationCommand.MoveUp:
+                if (vm.XemuLibrary.IsGridView)
+                {
+                    navigation.MoveXemuGameSelection(vm.XemuLibrary, -vm.XemuLibrary.GridColumns);
+                }
+                else
+                {
+                    navigation.MoveXemuGameSelection(vm.XemuLibrary, -1);
+                }
+
+                break;
+            case NavigationCommand.MoveDown:
+                if (vm.XemuLibrary.IsGridView)
+                {
+                    navigation.MoveXemuGameSelection(vm.XemuLibrary, vm.XemuLibrary.GridColumns);
+                }
+                else
+                {
+                    navigation.MoveXemuGameSelection(vm.XemuLibrary, 1);
+                }
+
                 break;
             case NavigationCommand.CycleSort:
                 vm.XemuLibrary.CycleSort();
@@ -242,6 +274,9 @@ public class InputRouter(DashboardNavigationController navigation, IModalService
                 break;
             case NavigationCommand.ToggleView:
                 vm.XemuLibrary.ToggleView();
+                break;
+            case NavigationCommand.Details:
+                OpenXemuGameDetailsForSelected(vm);
                 break;
         }
     }
@@ -257,6 +292,16 @@ public class InputRouter(DashboardNavigationController navigation, IModalService
         if (fromGamepad)
         {
             vm.XemuSettings.HandleInput(command);
+        }
+    }
+
+    private void HandleXemuGameDetails(MainWindowViewModel vm, NavigationCommand command)
+    {
+        switch (command)
+        {
+            case NavigationCommand.Back:
+                vm.OpenScreen(OverlayScreen.XemuLibrary);
+                break;
         }
     }
 
@@ -283,6 +328,10 @@ public class InputRouter(DashboardNavigationController navigation, IModalService
         else if (vm.IsGalleryScreen)
         {
             HandleGallery(vm, command);
+        }
+        else if (vm.IsXemuGameDetailsScreen)
+        {
+            HandleXemuGameDetails(vm, command);
         }
         else if (vm.IsXemuSettingsScreen)
         {

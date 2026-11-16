@@ -34,7 +34,7 @@
         <Grid Grid.Row="1"
               Margin="0,20">
             <!-- CAROUSEL VIEW -->
-            <Grid IsVisible="{Binding !IsListView}">
+            <Grid IsVisible="{Binding IsCarouselView}">
                 <ScrollViewer x:Name="SvCarousel"
                               HorizontalScrollBarVisibility="Hidden"
                               VerticalScrollBarVisibility="Disabled">
@@ -51,6 +51,38 @@
                             <ItemsPanelTemplate>
                                 <StackPanel Orientation="Horizontal"
                                             Spacing="20" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <prim:EmptyState IsVisible="{Binding ShowEmptyStub}"
+                                 Symbol="XboxController"
+                                 Text="No Xemu games found"
+                                 SymbolSize="72"
+                                 TextSize="24"
+                                 Width="320"
+                                 Height="200"
+                                 HorizontalAlignment="Center"
+                                 VerticalAlignment="Center" />
+            </Grid>
+
+            <!-- GRID VIEW -->
+            <Grid IsVisible="{Binding IsGridView}">
+                <ScrollViewer x:Name="SvGrid"
+                              HorizontalScrollBarVisibility="Disabled"
+                              VerticalScrollBarVisibility="Hidden">
+                    <ItemsControl x:Name="GamesGrid"
+                                  ItemsSource="{Binding Games}"
+                                  Margin="0,20">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="items:XemuCardViewModel">
+                                <card:XemuLibraryCard />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal" />
                             </ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
                     </ItemsControl>

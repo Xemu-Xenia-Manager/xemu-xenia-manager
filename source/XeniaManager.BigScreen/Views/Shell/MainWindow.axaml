@@ -120,6 +120,9 @@
                         <Grid IsVisible="{Binding IsXemuSettingsScreen}">
                             <views:XemuSettingsView DataContext="{Binding XemuSettings}" />
                         </Grid>
+                        <Grid IsVisible="{Binding IsXemuGameDetailsScreen}">
+                            <views:XemuGameDetailsView DataContext="{Binding XemuGameDetails}" />
+                        </Grid>
                         <Grid IsVisible="{Binding IsSettingsScreen}">
                             <views:SettingsView DataContext="{Binding Settings}" />
                         </Grid>
