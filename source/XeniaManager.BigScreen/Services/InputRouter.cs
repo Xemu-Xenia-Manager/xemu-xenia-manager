@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.VisualTree;
 using XeniaManager.BigScreen.Models;
+using XeniaManager.BigScreen.Services;
 using XeniaManager.BigScreen.ViewModels.Items;
 using XeniaManager.BigScreen.Views.Screens;
 using XeniaManager.BigScreen.ViewModels.Shell;
@@ -300,7 +301,53 @@ public class InputRouter(DashboardNavigationController navigation, IModalService
         switch (command)
         {
             case NavigationCommand.Back:
-                vm.OpenScreen(OverlayScreen.XemuLibrary);
+                if (vm.XemuGameDetails.IsPerGameTab)
+                {
+                    vm.XemuGameDetails.GoBackTab();
+                }
+                else
+                {
+                    vm.OpenScreen(OverlayScreen.XemuLibrary);
+                }
+
+                break;
+            case NavigationCommand.MoveUp:
+            case NavigationCommand.MoveDown:
+                if (vm.XemuGameDetails.IsPerGameTab)
+                {
+                    vm.XemuGameDetails.HandlePerGameInput(command);
+                }
+                else
+                {
+                    vm.XemuGameDetails.SwitchTab();
+                }
+
+                break;
+            case NavigationCommand.MoveLeft:
+            case NavigationCommand.MoveRight:
+                if (vm.XemuGameDetails.IsPerGameTab)
+                {
+                    vm.XemuGameDetails.HandlePerGameInput(command);
+                }
+
+                break;
+            case NavigationCommand.Activate:
+                if (vm.XemuGameDetails.IsPerGameTab)
+                {
+                    vm.XemuGameDetails.HandlePerGameInput(command);
+                }
+                else
+                {
+                    vm.XemuGameDetails.SwitchTab();
+                }
+
+                break;
+            case NavigationCommand.CycleSort:
+                if (vm.XemuGameDetails.IsPerGameTab)
+                {
+                    vm.XemuGameDetails.HandlePerGameInput(command);
+                }
+
                 break;
         }
     }
@@ -451,6 +498,11 @@ public class InputRouter(DashboardNavigationController navigation, IModalService
     /// </summary>
     public void HandleKey(MainWindowViewModel vm, KeyEventArgs e, IFocusManager? focusManager)
     {
+        if (VirtualMouseService.IsActive)
+        {
+            return;
+        }
+
         if (IsTypingInTextEntry(focusManager) && e.Key != Key.Escape)
         {
             return;
@@ -474,6 +526,11 @@ public class InputRouter(DashboardNavigationController navigation, IModalService
     /// </summary>
     public void HandleGamepad(MainWindowViewModel vm, GamepadButton button)
     {
+        if (VirtualMouseService.IsActive)
+        {
+            return;
+        }
+
         NavigationCommand? command = ToCommand(button);
         if (command == null)
         {

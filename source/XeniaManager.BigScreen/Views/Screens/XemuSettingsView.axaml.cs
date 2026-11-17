@@ -5,6 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
 using Avalonia.VisualTree;
+using XeniaManager.BigScreen.Services;
 using XeniaManager.BigScreen.ViewModels.Items;
 using XeniaManager.BigScreen.ViewModels.Screens;
 using XeniaManager.Logging;
@@ -51,6 +52,10 @@ public partial class XemuSettingsView : UserControl
                 return;
             }
 
+            XemuSettingsViewModel vm = (XemuSettingsViewModel?)DataContext ?? throw new InvalidOperationException("DataContext not set");
+            VirtualMouseService mouse = vm.VirtualMouse;
+            mouse.Start();
+
             IReadOnlyList<IStorageFile> files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
             {
                 Title = $"Select {row.Label}",
@@ -66,6 +71,8 @@ public partial class XemuSettingsView : UserControl
                     }
                 }
             });
+
+            mouse.Stop();
 
             if (files.Count > 0)
             {

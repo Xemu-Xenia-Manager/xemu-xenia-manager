@@ -49,6 +49,8 @@ public partial class XemuConfigRowViewModel : ObservableObject, ISelectable
         }
     }
 
+    [ObservableProperty] private bool _isEditing;
+
     [ObservableProperty] private bool _isSelected;
 
     [ObservableProperty] private bool _boolValue;
@@ -181,10 +183,16 @@ public partial class XemuConfigRowViewModel : ObservableObject, ISelectable
         return "";
     }
 
-    public void StartEdit() => _editorValue = GetCurrentValue();
+    public void StartEdit()
+    {
+        IsEditing = true;
+        _editorValue = GetCurrentValue();
+    }
 
     public void CancelEdit()
     {
+        IsEditing = false;
+
         if (_editorValue == null)
         {
             return;
@@ -211,6 +219,7 @@ public partial class XemuConfigRowViewModel : ObservableObject, ISelectable
 
     public void MarkAsSaved()
     {
+        IsEditing = false;
         _savedValue = GetCurrentValue();
         OnPropertyChanged(nameof(IsDirty));
     }

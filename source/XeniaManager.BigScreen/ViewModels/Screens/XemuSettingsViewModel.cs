@@ -4,10 +4,12 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Microsoft.Extensions.DependencyInjection;
 using XeniaManager.BigScreen.Models;
 using XeniaManager.BigScreen.Services;
 using XeniaManager.BigScreen.Utilities;
 using XeniaManager.BigScreen.ViewModels.Items;
+using XeniaManager.Core.Services;
 using XeniaManager.Logging;
 using XeniaManager.Xemu;
 
@@ -19,6 +21,8 @@ public partial class XemuSettingsViewModel : ScreenViewModel
     private XemuConfigRowViewModel? _editorRow;
 
     public ObservableCollection<XemuConfigRowViewModel> Rows { get; } = [];
+
+    public VirtualMouseService VirtualMouse { get; }
 
     [ObservableProperty] private string _statusMessage = "";
 
@@ -35,6 +39,7 @@ public partial class XemuSettingsViewModel : ScreenViewModel
         : base(settings, modalService)
     {
         _backend = backend;
+        VirtualMouse = new VirtualMouseService(App.Services.GetRequiredService<IGamepadInputService>());
         _ = LoadSettingsAsync();
     }
 
@@ -118,11 +123,11 @@ public partial class XemuSettingsViewModel : ScreenViewModel
                 GetBool("display.ui.hide_cursor", true)));
 
             // System
-            Rows.Add(new XemuConfigRowViewModel("sys.files.bootrom_path", "Boot ROM - Keyboard & Mouse Required For Changing File!", "System",
+            Rows.Add(new XemuConfigRowViewModel("sys.files.bootrom_path", "Boot ROM", "System",
                 GetStr("sys.files.bootrom_path", "")));
-            Rows.Add(new XemuConfigRowViewModel("sys.files.flashrom_path", "BIOS - Keyboard & Mouse Required For Changing File!", null,
+            Rows.Add(new XemuConfigRowViewModel("sys.files.flashrom_path", "BIOS", null,
                 GetStr("sys.files.flashrom_path", "")));
-            Rows.Add(new XemuConfigRowViewModel("sys.files.hdd_path", "HDD Image - Keyboard & Mouse Required For Changing File!", null,
+            Rows.Add(new XemuConfigRowViewModel("sys.files.hdd_path", "HDD Image", null,
                 GetStr("sys.files.hdd_path", "")));
             Rows.Add(new XemuConfigRowViewModel("sys.mem_limit", "Mem Limit", null,
                 new[]
