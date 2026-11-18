@@ -24,11 +24,32 @@ public partial class ModalHost : UserControl
         IReadOnlyList<ModalViewModelBase> stack = _modalService.Stack;
         for (int i = 0; i < stack.Count; i++)
         {
-            StackHost.Children.Add(new ContentControl
+            ContentControl cc = new ContentControl
             {
-                Content = stack[i],
                 IsHitTestVisible = i == stack.Count - 1
-            });
+            };
+
+            // [XEMU-ADD] Direct view instantiation for Xemu modals
+            if (stack[i] is VirtualKeyboardViewModel kbVm)
+            {
+                cc.Content = new VirtualKeyboardView
+                {
+                    DataContext = kbVm
+                };
+            }
+            else if (stack[i] is ConfirmDialogViewModel cdVm)
+            {
+                cc.Content = new ConfirmDialogView
+                {
+                    DataContext = cdVm
+                };
+            }
+            else
+            {
+                cc.Content = stack[i];
+            }
+
+            StackHost.Children.Add(cc);
         }
     }
 

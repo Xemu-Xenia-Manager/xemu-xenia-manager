@@ -149,6 +149,18 @@
                                    FontSize="12"
                                    Foreground="{DynamicResource TextFillColorTertiaryBrush}"
                                    TextTrimming="CharacterEllipsis" />
+                        <!-- Change File Name (only visible when no metadata) -->
+                        <Border IsVisible="{Binding CanRename}"
+                                Padding="16,12"
+                                CornerRadius="8"
+                                Background="{DynamicResource CardBackground}"
+                                BorderBrush="{DynamicResource AccentFillColorDefaultBrush}"
+                                BorderThickness="2">
+                            <TextBlock Text="[A] Change File Name"
+                                       FontSize="16"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                        </Border>
                     </StackPanel>
                 </ScrollViewer>
 

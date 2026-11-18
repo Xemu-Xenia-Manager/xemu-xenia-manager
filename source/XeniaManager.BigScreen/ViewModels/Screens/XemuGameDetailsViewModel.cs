@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -10,6 +11,7 @@ using XeniaManager.BigScreen.Models.Settings;
 using XeniaManager.BigScreen.Services;
 using XeniaManager.BigScreen.Utilities;
 using XeniaManager.BigScreen.ViewModels.Items;
+using XeniaManager.BigScreen.ViewModels.Modals;
 using XeniaManager.Core.Services;
 using XeniaManager.Logging;
 using XeniaManager.Xemu;
@@ -62,6 +64,7 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
         IsGameInfoTab = true;
         IsPerGameTab = false;
         card.EnsureBackCoverLoaded();
+        OnPropertyChanged(nameof(CanRename));
     }
 
     partial void OnIsGameInfoTabChanged(bool value) => IsPerGameTab = !value;
@@ -321,6 +324,109 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
         if (row.IsPath)
         {
             BrowseRequested?.Invoke(row);
+        }
+    }
+
+    public bool CanRename
+    {
+        get
+        {
+            if (SelectedCard == null)
+            {
+                return false;
+            }
+
+            return string.IsNullOrEmpty(SelectedCard.Game.BackCoverUrl);
+        }
+    }
+
+    public async Task RenameGameAsync()
+    {
+        if (SelectedCard == null)
+        {
+            return;
+        }
+
+        IModalService modalService = App.Services.GetRequiredService<IModalService>();
+        GameEntry game = SelectedCard.Game;
+
+        // Step 1: Open virtual keyboard
+        string? newName = await modalService.ShowAsync<string?>(
+            new VirtualKeyboardViewModel("Enter Correct Game Name", game.Name, 60,
+                c => char.IsLetterOrDigit(c) || c == ' ' || c == '.' || c == '-'));
+
+        if (string.IsNullOrWhiteSpace(newName))
+        {
+            return;
+        }
+
+        // Step 2: Lookup in metadata
+        (string? name, string? rating, string? titleId)? lookup = _libraryService.Metadata.Lookup(newName);
+        if (lookup == null)
+        {
+            await modalService.ShowAsync<string?>(
+                new VirtualKeyboardViewModel("No match found. Try again.", "", 60,
+                    c => char.IsLetterOrDigit(c) || c == ' ' || c == '.' || c == '-'));
+            return;
+        }
+
+        // Step 3: Confirm
+        bool confirmed = await modalService.ShowAsync<bool>(
+            new ConfirmDialogViewModel("Do You Want To Change The File Name?"));
+
+        if (!confirmed)
+        {
+            return;
+        }
+
+        // Step 4: File.Move + re-enrich
+        try
+        {
+            string dir = Path.GetDirectoryName(game.FilePath)!;
+            string extension = Path.GetExtension(game.FilePath);
+            string newPath = Path.Combine(dir, newName + extension);
+
+            if (File.Exists(newPath))
+            {
+                StatusMessage = "File already exists!";
+                return;
+            }
+
+            File.Move(game.FilePath, newPath);
+
+            // Update in memory
+            game.Name = newName;
+            game.FilePath = newPath;
+
+            // Re-enrich
+            (string? rating, string? titleId) = _libraryService.Metadata.GetCompatibility(newName);
+            game.CompatibilityStatus = rating;
+            game.TitleId = titleId;
+            if (titleId != null)
+            {
+                game.Tag = _libraryService.Metadata.GetTagFromTitleId(titleId);
+            }
+
+            game.BoxArtPath = _libraryService.Metadata.GetBoxArtPath(newName);
+
+            // Download cover if not local
+            if (game.BoxArtPath == null)
+            {
+                _ = _libraryService.Metadata.DownloadBoxArtAsync(newName);
+            }
+
+            // Refresh card
+            SelectedCard.Title = newName;
+            SelectedCard.EnsureBackgroundLoaded();
+            OnPropertyChanged(nameof(CanRename));
+
+            Logger.Info<XemuGameDetailsViewModel>($"Renamed '{game.Name}' → metadata: {titleId}, {rating}");
+        }
+        catch (Exception ex)
+        {
+            Logger.Error<XemuGameDetailsViewModel>("File rename failed");
+            Logger.LogExceptionDetails<XemuGameDetailsViewModel>(ex);
+            StatusMessage = "Rename failed!";
         }
     }
 

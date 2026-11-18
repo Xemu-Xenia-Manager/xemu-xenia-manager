@@ -1,0 +1,196 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:XeniaManager.BigScreen.ViewModels.Modals"
+             xmlns:items="using:XeniaManager.BigScreen.ViewModels.Items"
+             xmlns:prim="using:XeniaManager.BigScreen.Controls.Primitives"
+             mc:Ignorable="d"
+             d:DesignWidth="1920"
+             d:DesignHeight="1080"
+             x:Class="XeniaManager.BigScreen.Controls.Modals.VirtualKeyboardView"
+             x:DataType="vm:VirtualKeyboardViewModel">
+    <Border Background="#E01A1A2E"
+            CornerRadius="16"
+            Padding="32"
+            Width="640"
+            VerticalAlignment="Center">
+        <StackPanel Spacing="20">
+            <!-- Title -->
+            <TextBlock Text="{Binding Title}"
+                       FontSize="20"
+                       FontWeight="SemiBold"
+                       HorizontalAlignment="Center"
+                       Foreground="{DynamicResource TextPrimary}" />
+
+            <!-- Input preview -->
+            <Border Background="{DynamicResource CardBackground}"
+                    CornerRadius="8"
+                    Padding="12,8"
+                    BorderBrush="{DynamicResource CardBorder}"
+                    BorderThickness="1">
+                <TextBlock Text="{Binding CursorText}"
+                           FontSize="18"
+                           FontFamily="Consolas"
+                           Foreground="{DynamicResource TextPrimary}"
+                           TextAlignment="Center" />
+            </Border>
+
+            <!-- Row 0: Q W E R T Y U I O P -->
+            <ItemsControl ItemsSource="{Binding Row0Keys}"
+                          HorizontalAlignment="Center">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal"
+                                    Spacing="6" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="items:KeyItem">
+                        <Grid>
+                            <!-- Normal state -->
+                            <Border Width="48"
+                                    Height="48"
+                                    CornerRadius="6"
+                                    Background="{DynamicResource CardBackground}"
+                                    BorderBrush="{DynamicResource CardBorder}"
+                                    BorderThickness="2"
+                                    IsVisible="{Binding IsFocused, Converter={x:Static BoolConverters.Not}}">
+                                <TextBlock Text="{Binding Character}"
+                                           FontSize="16"
+                                           FontWeight="SemiBold"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           Foreground="{DynamicResource TextPrimary}" />
+                            </Border>
+                            <!-- Focused state -->
+                            <Border Width="48"
+                                    Height="48"
+                                    CornerRadius="6"
+                                    Background="{DynamicResource AccentFillColorDefaultBrush}"
+                                    BorderBrush="{DynamicResource AccentFillColorDefaultBrush}"
+                                    BorderThickness="3"
+                                    IsVisible="{Binding IsFocused}">
+                                <TextBlock Text="{Binding Character}"
+                                           FontSize="16"
+                                           FontWeight="SemiBold"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           Foreground="White" />
+                            </Border>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Row 1: A S D F G H J K L -->
+            <ItemsControl ItemsSource="{Binding Row1Keys}"
+                          HorizontalAlignment="Center">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal"
+                                    Spacing="6" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="items:KeyItem">
+                        <Grid>
+                            <Border Width="48"
+                                    Height="48"
+                                    CornerRadius="6"
+                                    Background="{DynamicResource CardBackground}"
+                                    BorderBrush="{DynamicResource CardBorder}"
+                                    BorderThickness="2"
+                                    IsVisible="{Binding IsFocused, Converter={x:Static BoolConverters.Not}}">
+                                <TextBlock Text="{Binding Character}"
+                                           FontSize="16"
+                                           FontWeight="SemiBold"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           Foreground="{DynamicResource TextPrimary}" />
+                            </Border>
+                            <Border Width="48"
+                                    Height="48"
+                                    CornerRadius="6"
+                                    Background="{DynamicResource AccentFillColorDefaultBrush}"
+                                    BorderBrush="{DynamicResource AccentFillColorDefaultBrush}"
+                                    BorderThickness="3"
+                                    IsVisible="{Binding IsFocused}">
+                                <TextBlock Text="{Binding Character}"
+                                           FontSize="16"
+                                           FontWeight="SemiBold"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           Foreground="White" />
+                            </Border>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Row 2: Z X C V B N M -->
+            <ItemsControl ItemsSource="{Binding Row2Keys}"
+                          HorizontalAlignment="Center">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal"
+                                    Spacing="6" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="items:KeyItem">
+                        <Grid>
+                            <Border Width="48"
+                                    Height="48"
+                                    CornerRadius="6"
+                                    Background="{DynamicResource CardBackground}"
+                                    BorderBrush="{DynamicResource CardBorder}"
+                                    BorderThickness="2"
+                                    IsVisible="{Binding IsFocused, Converter={x:Static BoolConverters.Not}}">
+                                <TextBlock Text="{Binding Character}"
+                                           FontSize="16"
+                                           FontWeight="SemiBold"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           Foreground="{DynamicResource TextPrimary}" />
+                            </Border>
+                            <Border Width="48"
+                                    Height="48"
+                                    CornerRadius="6"
+                                    Background="{DynamicResource AccentFillColorDefaultBrush}"
+                                    BorderBrush="{DynamicResource AccentFillColorDefaultBrush}"
+                                    BorderThickness="3"
+                                    IsVisible="{Binding IsFocused}">
+                                <TextBlock Text="{Binding Character}"
+                                           FontSize="16"
+                                           FontWeight="SemiBold"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           Foreground="White" />
+                            </Border>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Hint bar -->
+            <StackPanel Orientation="Horizontal"
+                        Spacing="16"
+                        HorizontalAlignment="Center"
+                        Margin="0,8,0,0">
+                <prim:InputHint Char="Y"
+                                KeyColour="{DynamicResource HintKeyY}"
+                                Text="Delete" />
+                <prim:InputHint Char="A"
+                                KeyColour="{DynamicResource HintKeyA}"
+                                Text="Type" />
+                <prim:InputHint Char="X"
+                                KeyColour="{DynamicResource HintKeyX}"
+                                Text="Confirm" />
+                <prim:InputHint Char="B"
+                                KeyColour="{DynamicResource HintKeyB}"
+                                Text="Cancel" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

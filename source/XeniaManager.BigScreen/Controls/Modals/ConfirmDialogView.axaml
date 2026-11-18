@@ -1,0 +1,57 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:XeniaManager.BigScreen.ViewModels.Modals"
+             xmlns:prim="using:XeniaManager.BigScreen.Controls.Primitives"
+             x:Class="XeniaManager.BigScreen.Controls.Modals.ConfirmDialogView"
+             x:DataType="vm:ConfirmDialogViewModel">
+    <Border Background="#E01A1A2E"
+            CornerRadius="16"
+            Padding="40"
+            Width="480"
+            VerticalAlignment="Center">
+        <StackPanel Spacing="24">
+            <TextBlock Text="{Binding Message}"
+                       FontSize="22"
+                       FontWeight="SemiBold"
+                       TextAlignment="Center"
+                       TextWrapping="Wrap"
+                       Foreground="{DynamicResource TextPrimary}" />
+
+            <StackPanel Orientation="Horizontal"
+                        Spacing="24"
+                        HorizontalAlignment="Center">
+                <Border Padding="24,12"
+                        CornerRadius="8"
+                        Background="{DynamicResource AccentFillColorDefaultBrush}"
+                        BorderThickness="0">
+                    <TextBlock Text="[A] Yes"
+                               FontSize="18"
+                               FontWeight="SemiBold"
+                               Foreground="White" />
+                </Border>
+                <Border Padding="24,12"
+                        CornerRadius="8"
+                        Background="{DynamicResource CardBackground}"
+                        BorderBrush="{DynamicResource CardBorder}"
+                        BorderThickness="2">
+                    <TextBlock Text="[B] No"
+                               FontSize="18"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextPrimary}" />
+                </Border>
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal"
+                        Spacing="16"
+                        HorizontalAlignment="Center"
+                        Margin="0,8,0,0">
+                <prim:InputHint Char="A"
+                                KeyColour="{DynamicResource HintKeyA}"
+                                Text="Yes" />
+                <prim:InputHint Char="B"
+                                KeyColour="{DynamicResource HintKeyB}"
+                                Text="No" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

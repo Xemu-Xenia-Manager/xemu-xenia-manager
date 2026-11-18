@@ -336,6 +336,10 @@ public class InputRouter(DashboardNavigationController navigation, IModalService
                 {
                     vm.XemuGameDetails.HandlePerGameInput(command);
                 }
+                else if (vm.XemuGameDetails.CanRename)
+                {
+                    _ = vm.XemuGameDetails.RenameGameAsync();
+                }
                 else
                 {
                     vm.XemuGameDetails.SwitchTab();
