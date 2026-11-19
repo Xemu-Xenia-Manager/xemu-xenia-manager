@@ -36,56 +36,63 @@
         <Grid Grid.Row="2"
               ColumnDefinitions="250, *"
               ColumnSpacing="40">
-            <!-- LEFT: Tab buttons -->
+            <!-- LEFT: Tab buttons (always both visible, accent follows highlight) -->
             <StackPanel Grid.Column="0"
                         Spacing="16"
                         VerticalAlignment="Top">
-                <Border Padding="16,12"
-                        CornerRadius="8"
-                        Background="{DynamicResource CardBackground}"
-                        BorderBrush="{DynamicResource AccentFillColorDefaultBrush}"
-                        BorderThickness="2"
-                        IsVisible="{Binding IsGameInfoTab}">
-                    <TextBlock Text="Game Info"
-                               FontSize="18"
-                               FontWeight="SemiBold" />
-                </Border>
-                <Border Padding="16,12"
-                        CornerRadius="8"
-                        Background="{DynamicResource CardBackground}"
-                        BorderBrush="{DynamicResource CardBorder}"
-                        BorderThickness="2"
-                        IsVisible="{Binding IsPerGameTab}">
-                    <TextBlock Text="Game Info"
-                               FontSize="18"
-                               FontWeight="SemiBold" />
-                </Border>
-                <Border Padding="16,12"
-                        CornerRadius="8"
-                        Background="{DynamicResource CardBackground}"
-                        BorderBrush="{DynamicResource CardBorder}"
-                        BorderThickness="2"
-                        IsVisible="{Binding IsPerGameTab}">
-                    <TextBlock Text="Per-Game Settings"
-                               FontSize="18"
-                               FontWeight="SemiBold" />
-                </Border>
-                <Border Padding="16,12"
-                        CornerRadius="8"
-                        Background="{DynamicResource CardBackground}"
-                        BorderBrush="{DynamicResource AccentFillColorDefaultBrush}"
-                        BorderThickness="2"
-                        IsVisible="{Binding IsGameInfoTab}">
-                    <TextBlock Text="Per-Game Settings"
-                               FontSize="18"
-                               FontWeight="SemiBold" />
-                </Border>
+                <!-- Game Info tab -->
+                <Grid>
+                    <Border Padding="16,12"
+                            CornerRadius="8"
+                            Background="{DynamicResource CardBackground}"
+                            BorderBrush="{DynamicResource CardBorder}"
+                            BorderThickness="2"
+                            IsVisible="{Binding IsGameInfoHighlighted, Converter={x:Static conv:BoolConverters.Not}}">
+                        <TextBlock Text="Game Info"
+                                   FontSize="18"
+                                   FontWeight="SemiBold" />
+                    </Border>
+                    <Border Padding="16,12"
+                            CornerRadius="8"
+                            Background="{DynamicResource CardBackground}"
+                            BorderBrush="{DynamicResource AccentFillColorDefaultBrush}"
+                            BorderThickness="2"
+                            IsVisible="{Binding IsGameInfoHighlighted}">
+                        <TextBlock Text="Game Info"
+                                   FontSize="18"
+                                   FontWeight="SemiBold" />
+                    </Border>
+                </Grid>
+                <!-- Per-Game Settings tab -->
+                <Grid>
+                    <Border Padding="16,12"
+                            CornerRadius="8"
+                            Background="{DynamicResource CardBackground}"
+                            BorderBrush="{DynamicResource CardBorder}"
+                            BorderThickness="2"
+                            IsVisible="{Binding IsPerGameHighlighted, Converter={x:Static conv:BoolConverters.Not}}">
+                        <TextBlock Text="Per-Game Settings"
+                                   FontSize="18"
+                                   FontWeight="SemiBold" />
+                    </Border>
+                    <Border Padding="16,12"
+                            CornerRadius="8"
+                            Background="{DynamicResource CardBackground}"
+                            BorderBrush="{DynamicResource AccentFillColorDefaultBrush}"
+                            BorderThickness="2"
+                            IsVisible="{Binding IsPerGameHighlighted}">
+                        <TextBlock Text="Per-Game Settings"
+                                   FontSize="18"
+                                   FontWeight="SemiBold" />
+                    </Border>
+                </Grid>
             </StackPanel>
 
             <!-- RIGHT: Content area -->
             <Grid Grid.Column="1">
                 <!-- GAME INFO TAB -->
-                <ScrollViewer IsVisible="{Binding IsGameInfoTab}"
+                <ScrollViewer x:Name="SvGameInfo"
+                              IsVisible="{Binding IsGameInfoTab}"
                               VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Spacing="24">
@@ -149,18 +156,37 @@
                                    FontSize="12"
                                    Foreground="{DynamicResource TextFillColorTertiaryBrush}"
                                    TextTrimming="CharacterEllipsis" />
-                        <!-- Change File Name (only visible when no metadata) -->
-                        <Border IsVisible="{Binding CanRename}"
-                                Padding="16,12"
-                                CornerRadius="8"
-                                Background="{DynamicResource CardBackground}"
-                                BorderBrush="{DynamicResource AccentFillColorDefaultBrush}"
-                                BorderThickness="2">
-                            <TextBlock Text="[A] Change File Name"
-                                       FontSize="16"
-                                       FontWeight="SemiBold"
-                                       Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
-                        </Border>
+                        <!-- Find Info button (only visible when no metadata) -->
+                        <StackPanel IsVisible="{Binding CanRename}"
+                                    Orientation="Horizontal"
+                                    HorizontalAlignment="Left"
+                                    Spacing="12">
+                            <Border Padding="24,12"
+                                    CornerRadius="8"
+                                    Background="{DynamicResource AccentFillColorDefaultBrush}"
+                                    BorderThickness="0">
+                                <StackPanel Orientation="Horizontal"
+                                            Spacing="10">
+                                    <Border Width="28"
+                                            Height="28"
+                                            CornerRadius="14"
+                                            Background="#33FFFFFF"
+                                            VerticalAlignment="Center">
+                                        <TextBlock Text="A"
+                                                   FontSize="14"
+                                                   FontWeight="Bold"
+                                                   Foreground="White"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+                                    </Border>
+                                    <TextBlock Text="Find Info"
+                                               FontSize="18"
+                                               FontWeight="SemiBold"
+                                               Foreground="White"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
                     </StackPanel>
                 </ScrollViewer>
 

@@ -298,6 +298,19 @@ public class InputRouter(DashboardNavigationController navigation, IModalService
 
     private void HandleXemuGameDetails(MainWindowViewModel vm, NavigationCommand command)
     {
+        // Tab selection mode: Up/Down picks tab, A enters, B closes
+        if (vm.XemuGameDetails.IsTabSelecting)
+        {
+            if (vm.XemuGameDetails.HandleTabSelectInput(command))
+            {
+                return;
+            }
+
+            // B falls through to close
+            vm.OpenScreen(OverlayScreen.XemuLibrary);
+            return;
+        }
+
         switch (command)
         {
             case NavigationCommand.Back:
@@ -319,7 +332,7 @@ public class InputRouter(DashboardNavigationController navigation, IModalService
                 }
                 else
                 {
-                    vm.XemuGameDetails.SwitchTab();
+                    vm.XemuGameDetails.ScrollGameInfo(command == NavigationCommand.MoveDown ? 1 : -1);
                 }
 
                 break;

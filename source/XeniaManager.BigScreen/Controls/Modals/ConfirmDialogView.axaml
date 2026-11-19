@@ -9,7 +9,24 @@
             Padding="40"
             Width="480"
             VerticalAlignment="Center">
-        <StackPanel Spacing="24">
+        <StackPanel Spacing="20">
+            <!-- Icon (visible when provided) -->
+            <Image Source="{Binding Icon}"
+                   Width="80"
+                   Height="80"
+                   Stretch="Uniform"
+                   HorizontalAlignment="Center"
+                   IsVisible="{Binding HasIcon}" />
+
+            <!-- Subtitle: game identity lines (visible when provided) -->
+            <TextBlock Text="{Binding Subtitle}"
+                       FontSize="16"
+                       TextAlignment="Center"
+                       TextWrapping="Wrap"
+                       Foreground="{DynamicResource TextSecondary}"
+                       IsVisible="{Binding HasSubtitle}" />
+
+            <!-- Main message -->
             <TextBlock Text="{Binding Message}"
                        FontSize="22"
                        FontWeight="SemiBold"
@@ -17,6 +34,7 @@
                        TextWrapping="Wrap"
                        Foreground="{DynamicResource TextPrimary}" />
 
+            <!-- Yes / No buttons -->
             <StackPanel Orientation="Horizontal"
                         Spacing="24"
                         HorizontalAlignment="Center">
@@ -41,6 +59,7 @@
                 </Border>
             </StackPanel>
 
+            <!-- Hint bar -->
             <StackPanel Orientation="Horizontal"
                         Spacing="16"
                         HorizontalAlignment="Center"

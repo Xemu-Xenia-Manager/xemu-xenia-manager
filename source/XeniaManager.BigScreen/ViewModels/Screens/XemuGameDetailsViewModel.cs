@@ -41,6 +41,25 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
 
     [ObservableProperty] private bool _isSaveNotificationVisible;
 
+    [ObservableProperty] private bool _isTabSelecting = true;
+    [ObservableProperty] private int _selectedTabIndex;
+
+    public bool IsGameInfoHighlighted
+    {
+        get
+        {
+            return (IsTabSelecting && SelectedTabIndex == 0) || (!IsTabSelecting && IsGameInfoTab);
+        }
+    }
+
+    public bool IsPerGameHighlighted
+    {
+        get
+        {
+            return (IsTabSelecting && SelectedTabIndex == 1) || (!IsTabSelecting && IsPerGameTab);
+        }
+    }
+
     public event Action<XemuConfigRowViewModel>? RowSelectionChanged;
     public event Action<XemuConfigRowViewModel>? EditorOpened;
     public event Action? EditorClosed;
@@ -65,6 +84,41 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
         IsPerGameTab = false;
         card.EnsureBackCoverLoaded();
         OnPropertyChanged(nameof(CanRename));
+        IsTabSelecting = true;
+        SelectedTabIndex = 0;
+        OnPropertyChanged(nameof(IsGameInfoHighlighted));
+        OnPropertyChanged(nameof(IsPerGameHighlighted));
+    }
+
+    public bool HandleTabSelectInput(NavigationCommand command)
+    {
+        switch (command)
+        {
+            case NavigationCommand.MoveUp:
+            case NavigationCommand.MoveDown:
+                SelectedTabIndex = 1 - SelectedTabIndex;
+                OnPropertyChanged(nameof(IsGameInfoHighlighted));
+                OnPropertyChanged(nameof(IsPerGameHighlighted));
+                return true;
+            case NavigationCommand.Activate:
+                IsTabSelecting = false;
+                if (SelectedTabIndex == 0)
+                {
+                    IsGameInfoTab = true;
+                }
+                else
+                {
+                    IsPerGameTab = true;
+                }
+
+                OnPropertyChanged(nameof(IsGameInfoHighlighted));
+                OnPropertyChanged(nameof(IsPerGameHighlighted));
+                return true;
+            case NavigationCommand.Back:
+                return false; // let InputRouter close the overlay
+            default:
+                return true;
+        }
     }
 
     partial void OnIsGameInfoTabChanged(bool value) => IsPerGameTab = !value;
@@ -285,12 +339,16 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
 
     public void GoBackTab()
     {
-        if (IsPerGameTab)
-        {
-            OnTabExited();
-            IsPerGameTab = false;
-        }
+        OnTabExited();
+        IsTabSelecting = true;
+        SelectedTabIndex = IsGameInfoTab ? 0 : 1;
+        OnPropertyChanged(nameof(IsGameInfoHighlighted));
+        OnPropertyChanged(nameof(IsPerGameHighlighted));
     }
+
+    public event Action<int>? GameInfoScrollRequested;
+
+    public void ScrollGameInfo(int delta) => GameInfoScrollRequested?.Invoke(delta);
 
     private void MoveSelection(int delta)
     {
@@ -350,9 +408,9 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
         IModalService modalService = App.Services.GetRequiredService<IModalService>();
         GameEntry game = SelectedCard.Game;
 
-        // Step 1: Open virtual keyboard
+        // Step 1: Open keyboard (no confirm before)
         string? newName = await modalService.ShowAsync<string?>(
-            new VirtualKeyboardViewModel("Enter Correct Game Name", game.Name, 60,
+            new VirtualKeyboardViewModel("Enter Game Name", game.Name, 60,
                 c => char.IsLetterOrDigit(c) || c == ' ' || c == '.' || c == '-'));
 
         if (string.IsNullOrWhiteSpace(newName))
@@ -362,17 +420,33 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
 
         // Step 2: Lookup in metadata
         (string? name, string? rating, string? titleId)? lookup = _libraryService.Metadata.Lookup(newName);
+
         if (lookup == null)
         {
-            await modalService.ShowAsync<string?>(
-                new VirtualKeyboardViewModel("No match found. Try again.", "", 60,
+            // Not found → retry keyboard
+            string? retry = await modalService.ShowAsync<string?>(
+                new VirtualKeyboardViewModel("No match found. Try again.", newName, 60,
                     c => char.IsLetterOrDigit(c) || c == ' ' || c == '.' || c == '-'));
-            return;
+
+            if (string.IsNullOrWhiteSpace(retry))
+            {
+                return;
+            }
+
+            lookup = _libraryService.Metadata.Lookup(retry);
+            if (lookup == null)
+            {
+                StatusMessage = "No match found!";
+                return;
+            }
+
+            newName = retry;
         }
 
-        // Step 3: Confirm
+        // Step 3: Confirm with FOUND game identity
+        string? subtitle = BuildIdentitySubtitle(lookup.Value.name, lookup.Value.rating, lookup.Value.titleId);
         bool confirmed = await modalService.ShowAsync<bool>(
-            new ConfirmDialogViewModel("Do You Want To Change The File Name?"));
+            new ConfirmDialogViewModel("Do You Want To Change The File Name?", subtitle));
 
         if (!confirmed)
         {
@@ -394,33 +468,26 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
 
             File.Move(game.FilePath, newPath);
 
-            // Update in memory
             game.Name = newName;
             game.FilePath = newPath;
-
-            // Re-enrich
-            (string? rating, string? titleId) = _libraryService.Metadata.GetCompatibility(newName);
-            game.CompatibilityStatus = rating;
-            game.TitleId = titleId;
-            if (titleId != null)
+            game.CompatibilityStatus = lookup.Value.rating;
+            game.TitleId = lookup.Value.titleId;
+            if (lookup.Value.titleId != null)
             {
-                game.Tag = _libraryService.Metadata.GetTagFromTitleId(titleId);
+                game.Tag = _libraryService.Metadata.GetTagFromTitleId(lookup.Value.titleId);
             }
 
             game.BoxArtPath = _libraryService.Metadata.GetBoxArtPath(newName);
-
-            // Download cover if not local
             if (game.BoxArtPath == null)
             {
                 _ = _libraryService.Metadata.DownloadBoxArtAsync(newName);
             }
 
-            // Refresh card
             SelectedCard.Title = newName;
             SelectedCard.EnsureBackgroundLoaded();
             OnPropertyChanged(nameof(CanRename));
 
-            Logger.Info<XemuGameDetailsViewModel>($"Renamed '{game.Name}' → metadata: {titleId}, {rating}");
+            Logger.Info<XemuGameDetailsViewModel>($"Renamed to '{newName}' → {lookup.Value.titleId}, {lookup.Value.rating}");
         }
         catch (Exception ex)
         {
@@ -428,6 +495,27 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
             Logger.LogExceptionDetails<XemuGameDetailsViewModel>(ex);
             StatusMessage = "Rename failed!";
         }
+    }
+
+    private static string? BuildIdentitySubtitle(string? name, string? rating, string? titleId)
+    {
+        List<string> lines = new List<string>();
+        if (!string.IsNullOrEmpty(name))
+        {
+            lines.Add($"Game Name: {name}");
+        }
+
+        if (!string.IsNullOrEmpty(rating))
+        {
+            lines.Add($"Comp: {rating}");
+        }
+
+        if (!string.IsNullOrEmpty(titleId))
+        {
+            lines.Add($"TitleID: {titleId}");
+        }
+
+        return lines.Count > 0 ? string.Join("\n", lines) : null;
     }
 
     private void CycleSelectedCombo(int delta)

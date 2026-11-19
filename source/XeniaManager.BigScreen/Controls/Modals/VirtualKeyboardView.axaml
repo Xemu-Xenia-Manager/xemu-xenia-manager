@@ -13,15 +13,36 @@
     <Border Background="#E01A1A2E"
             CornerRadius="16"
             Padding="32"
-            Width="640"
+            Width="720"
             VerticalAlignment="Center">
-        <StackPanel Spacing="20">
-            <!-- Title -->
-            <TextBlock Text="{Binding Title}"
-                       FontSize="20"
-                       FontWeight="SemiBold"
-                       HorizontalAlignment="Center"
-                       Foreground="{DynamicResource TextPrimary}" />
+        <StackPanel Spacing="12">
+            <!-- Title + status indicators -->
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Center"
+                        Spacing="16">
+                <TextBlock Text="{Binding Title}"
+                           FontSize="20"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextPrimary}" />
+                <Border Padding="8,2"
+                        CornerRadius="4"
+                        Background="{DynamicResource AccentFillColorDefaultBrush}"
+                        IsVisible="{Binding IsShifted}">
+                    <TextBlock Text="SHIFT"
+                               FontSize="12"
+                               FontWeight="Bold"
+                               Foreground="White" />
+                </Border>
+                <Border Padding="8,2"
+                        CornerRadius="4"
+                        Background="{DynamicResource AccentFillColorDefaultBrush}"
+                        IsVisible="{Binding IsCapsLock}">
+                    <TextBlock Text="CAPS"
+                               FontSize="12"
+                               FontWeight="Bold"
+                               Foreground="White" />
+                </Border>
+            </StackPanel>
 
             <!-- Input preview -->
             <Border Background="{DynamicResource CardBackground}"
@@ -36,43 +57,41 @@
                            TextAlignment="Center" />
             </Border>
 
-            <!-- Row 0: Q W E R T Y U I O P -->
+            <!-- Row 0: ` 1 2 3 4 5 6 7 8 9 0 - = -->
             <ItemsControl ItemsSource="{Binding Row0Keys}"
                           HorizontalAlignment="Center">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <StackPanel Orientation="Horizontal"
-                                    Spacing="6" />
+                                    Spacing="4" />
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="items:KeyItem">
                         <Grid>
-                            <!-- Normal state -->
-                            <Border Width="48"
-                                    Height="48"
-                                    CornerRadius="6"
+                            <Border Width="44"
+                                    Height="44"
+                                    CornerRadius="5"
                                     Background="{DynamicResource CardBackground}"
                                     BorderBrush="{DynamicResource CardBorder}"
                                     BorderThickness="2"
                                     IsVisible="{Binding IsFocused, Converter={x:Static BoolConverters.Not}}">
-                                <TextBlock Text="{Binding Character}"
-                                           FontSize="16"
+                                <TextBlock Text="{Binding DisplayText}"
+                                           FontSize="14"
                                            FontWeight="SemiBold"
                                            HorizontalAlignment="Center"
                                            VerticalAlignment="Center"
                                            Foreground="{DynamicResource TextPrimary}" />
                             </Border>
-                            <!-- Focused state -->
-                            <Border Width="48"
-                                    Height="48"
-                                    CornerRadius="6"
+                            <Border Width="44"
+                                    Height="44"
+                                    CornerRadius="5"
                                     Background="{DynamicResource AccentFillColorDefaultBrush}"
                                     BorderBrush="{DynamicResource AccentFillColorDefaultBrush}"
                                     BorderThickness="3"
                                     IsVisible="{Binding IsFocused}">
-                                <TextBlock Text="{Binding Character}"
-                                           FontSize="16"
+                                <TextBlock Text="{Binding DisplayText}"
+                                           FontSize="14"
                                            FontWeight="SemiBold"
                                            HorizontalAlignment="Center"
                                            VerticalAlignment="Center"
@@ -83,41 +102,41 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
 
-            <!-- Row 1: A S D F G H J K L -->
+            <!-- Row 1: Q W E R T Y U I O P [ ] \ -->
             <ItemsControl ItemsSource="{Binding Row1Keys}"
                           HorizontalAlignment="Center">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <StackPanel Orientation="Horizontal"
-                                    Spacing="6" />
+                                    Spacing="4" />
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="items:KeyItem">
                         <Grid>
-                            <Border Width="48"
-                                    Height="48"
-                                    CornerRadius="6"
+                            <Border Width="44"
+                                    Height="44"
+                                    CornerRadius="5"
                                     Background="{DynamicResource CardBackground}"
                                     BorderBrush="{DynamicResource CardBorder}"
                                     BorderThickness="2"
                                     IsVisible="{Binding IsFocused, Converter={x:Static BoolConverters.Not}}">
-                                <TextBlock Text="{Binding Character}"
-                                           FontSize="16"
+                                <TextBlock Text="{Binding DisplayText}"
+                                           FontSize="14"
                                            FontWeight="SemiBold"
                                            HorizontalAlignment="Center"
                                            VerticalAlignment="Center"
                                            Foreground="{DynamicResource TextPrimary}" />
                             </Border>
-                            <Border Width="48"
-                                    Height="48"
-                                    CornerRadius="6"
+                            <Border Width="44"
+                                    Height="44"
+                                    CornerRadius="5"
                                     Background="{DynamicResource AccentFillColorDefaultBrush}"
                                     BorderBrush="{DynamicResource AccentFillColorDefaultBrush}"
                                     BorderThickness="3"
                                     IsVisible="{Binding IsFocused}">
-                                <TextBlock Text="{Binding Character}"
-                                           FontSize="16"
+                                <TextBlock Text="{Binding DisplayText}"
+                                           FontSize="14"
                                            FontWeight="SemiBold"
                                            HorizontalAlignment="Center"
                                            VerticalAlignment="Center"
@@ -128,41 +147,131 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
 
-            <!-- Row 2: Z X C V B N M -->
+            <!-- Row 2: A S D F G H J K L ; ' -->
             <ItemsControl ItemsSource="{Binding Row2Keys}"
                           HorizontalAlignment="Center">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <StackPanel Orientation="Horizontal"
-                                    Spacing="6" />
+                                    Spacing="4" />
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="items:KeyItem">
                         <Grid>
-                            <Border Width="48"
-                                    Height="48"
-                                    CornerRadius="6"
+                            <Border Width="44"
+                                    Height="44"
+                                    CornerRadius="5"
                                     Background="{DynamicResource CardBackground}"
                                     BorderBrush="{DynamicResource CardBorder}"
                                     BorderThickness="2"
                                     IsVisible="{Binding IsFocused, Converter={x:Static BoolConverters.Not}}">
-                                <TextBlock Text="{Binding Character}"
-                                           FontSize="16"
+                                <TextBlock Text="{Binding DisplayText}"
+                                           FontSize="14"
                                            FontWeight="SemiBold"
                                            HorizontalAlignment="Center"
                                            VerticalAlignment="Center"
                                            Foreground="{DynamicResource TextPrimary}" />
                             </Border>
-                            <Border Width="48"
-                                    Height="48"
-                                    CornerRadius="6"
+                            <Border Width="44"
+                                    Height="44"
+                                    CornerRadius="5"
                                     Background="{DynamicResource AccentFillColorDefaultBrush}"
                                     BorderBrush="{DynamicResource AccentFillColorDefaultBrush}"
                                     BorderThickness="3"
                                     IsVisible="{Binding IsFocused}">
-                                <TextBlock Text="{Binding Character}"
-                                           FontSize="16"
+                                <TextBlock Text="{Binding DisplayText}"
+                                           FontSize="14"
+                                           FontWeight="SemiBold"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           Foreground="White" />
+                            </Border>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Row 3: Z X C V B N M , . / -->
+            <ItemsControl ItemsSource="{Binding Row3Keys}"
+                          HorizontalAlignment="Center">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal"
+                                    Spacing="4" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="items:KeyItem">
+                        <Grid>
+                            <Border Width="44"
+                                    Height="44"
+                                    CornerRadius="5"
+                                    Background="{DynamicResource CardBackground}"
+                                    BorderBrush="{DynamicResource CardBorder}"
+                                    BorderThickness="2"
+                                    IsVisible="{Binding IsFocused, Converter={x:Static BoolConverters.Not}}">
+                                <TextBlock Text="{Binding DisplayText}"
+                                           FontSize="14"
+                                           FontWeight="SemiBold"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           Foreground="{DynamicResource TextPrimary}" />
+                            </Border>
+                            <Border Width="44"
+                                    Height="44"
+                                    CornerRadius="5"
+                                    Background="{DynamicResource AccentFillColorDefaultBrush}"
+                                    BorderBrush="{DynamicResource AccentFillColorDefaultBrush}"
+                                    BorderThickness="3"
+                                    IsVisible="{Binding IsFocused}">
+                                <TextBlock Text="{Binding DisplayText}"
+                                           FontSize="14"
+                                           FontWeight="SemiBold"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           Foreground="White" />
+                            </Border>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Row 4: SHIFT TAB ◀ SPACE ▶ ⌫ CAPS -->
+            <ItemsControl ItemsSource="{Binding Row4Keys}"
+                          HorizontalAlignment="Center">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal"
+                                    Spacing="4" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="items:KeyItem">
+                        <Grid>
+                            <Border Width="{Binding KeyWidth}"
+                                    Height="44"
+                                    CornerRadius="5"
+                                    Background="{DynamicResource CardBackground}"
+                                    BorderBrush="{DynamicResource CardBorder}"
+                                    BorderThickness="2"
+                                    IsVisible="{Binding IsFocused, Converter={x:Static BoolConverters.Not}}">
+                                <TextBlock Text="{Binding DisplayText}"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           Foreground="{DynamicResource TextPrimary}" />
+                            </Border>
+                            <Border Width="{Binding KeyWidth}"
+                                    Height="44"
+                                    CornerRadius="5"
+                                    Background="{DynamicResource AccentFillColorDefaultBrush}"
+                                    BorderBrush="{DynamicResource AccentFillColorDefaultBrush}"
+                                    BorderThickness="3"
+                                    IsVisible="{Binding IsFocused}">
+                                <TextBlock Text="{Binding DisplayText}"
+                                           FontSize="12"
                                            FontWeight="SemiBold"
                                            HorizontalAlignment="Center"
                                            VerticalAlignment="Center"
@@ -177,13 +286,13 @@
             <StackPanel Orientation="Horizontal"
                         Spacing="16"
                         HorizontalAlignment="Center"
-                        Margin="0,8,0,0">
-                <prim:InputHint Char="Y"
-                                KeyColour="{DynamicResource HintKeyY}"
-                                Text="Delete" />
+                        Margin="0,4,0,0">
                 <prim:InputHint Char="A"
                                 KeyColour="{DynamicResource HintKeyA}"
                                 Text="Type" />
+                <prim:InputHint Char="Y"
+                                KeyColour="{DynamicResource HintKeyY}"
+                                Text="Delete" />
                 <prim:InputHint Char="X"
                                 KeyColour="{DynamicResource HintKeyX}"
                                 Text="Confirm" />

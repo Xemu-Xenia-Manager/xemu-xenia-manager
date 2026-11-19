@@ -8,29 +8,24 @@ using XeniaManager.Logging;
 namespace XeniaManager.BigScreen.ViewModels.Modals;
 
 /// <summary>
-/// On-screen QWERTY keyboard modal for controller-driven text input.
-/// Arrow keys move the cursor, A types, Y deletes, X confirms, B cancels.
+/// Full QWERTY keyboard modal with shift, caps lock, tab, space, backspace,
+/// and text cursor movement.
 /// </summary>
 public class VirtualKeyboardViewModel : ModalViewModelBase<string?>
 {
-    private readonly char[,] _keys;
-    private readonly int _rows;
-    private readonly int _cols;
+    private List<List<KeyItem>> _rows = new List<List<KeyItem>>();
     private readonly int _maxLen;
     private readonly Func<char, bool> _validator;
 
     private int _cursorRow;
     private int _cursorCol;
     private string _buffer = "";
+    private int _textCursor;
+    private bool _isShifted;
+    private bool _isCapsLock;
 
-    /// <summary>
-    /// The title shown at the top of the keyboard.
-    /// </summary>
     public string Title { get; }
 
-    /// <summary>
-    /// The current input buffer (live-updated as the user types).
-    /// </summary>
     public string Buffer
     {
         get
@@ -45,31 +40,48 @@ public class VirtualKeyboardViewModel : ModalViewModelBase<string?>
         }
     }
 
-    /// <summary>
-    /// The text shown in the input preview (buffer + cursor block).
-    /// </summary>
     public string CursorText
     {
         get
         {
-            return _buffer + "█";
+            int pos = Math.Min(_textCursor, _buffer.Length);
+            return _buffer[..pos] + "█" + _buffer[pos..];
         }
     }
 
-    /// <summary>
-    /// Keys for row 0 (QWERTYUIOP).
-    /// </summary>
-    public List<KeyItem> Row0Keys { get; }
+    public bool IsShifted
+    {
+        get
+        {
+            return _isShifted;
+        }
+        private set
+        {
+            _isShifted = value;
+            OnPropertyChanged(nameof(IsShifted));
+            UpdateDisplayTexts();
+        }
+    }
 
-    /// <summary>
-    /// Keys for row 1 (ASDFGHJKL).
-    /// </summary>
-    public List<KeyItem> Row1Keys { get; }
+    public bool IsCapsLock
+    {
+        get
+        {
+            return _isCapsLock;
+        }
+        private set
+        {
+            _isCapsLock = value;
+            OnPropertyChanged(nameof(IsCapsLock));
+            UpdateDisplayTexts();
+        }
+    }
 
-    /// <summary>
-    /// Keys for row 2 (ZXCVBNM).
-    /// </summary>
-    public List<KeyItem> Row2Keys { get; }
+    public List<KeyItem> Row0Keys { get; private set; } = new List<KeyItem>();
+    public List<KeyItem> Row1Keys { get; private set; } = new List<KeyItem>();
+    public List<KeyItem> Row2Keys { get; private set; } = new List<KeyItem>();
+    public List<KeyItem> Row3Keys { get; private set; } = new List<KeyItem>();
+    public List<KeyItem> Row4Keys { get; private set; } = new List<KeyItem>();
 
     public VirtualKeyboardViewModel(
         string title,
@@ -80,47 +92,80 @@ public class VirtualKeyboardViewModel : ModalViewModelBase<string?>
         Title = title;
         _maxLen = maxLength;
         _validator = validator ?? (_ => true);
-        Buffer = initialValue;
+        _buffer = initialValue;
+        _textCursor = _buffer.Length;
 
-        // QWERTY layout (3 rows)
-        string[] rows =
-        {
-            "QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"
-        };
+        BuildLayout();
+        UpdateDisplayTexts();
 
-        _rows = rows.Length;
-        _cols = rows[0].Length; // 10 (row 0 is longest)
-        _keys = new char[_rows, _cols];
-
-        Row0Keys = new List<KeyItem>();
-        Row1Keys = new List<KeyItem>();
-        Row2Keys = new List<KeyItem>();
-
-        for (int r = 0; r < _rows; r++)
-        {
-            for (int c = 0; c < _cols; c++)
-            {
-                if (c < rows[r].Length)
-                {
-                    _keys[r, c] = rows[r][c];
-                    KeyItem item = new KeyItem(rows[r][c], r, c);
-                    switch (r)
-                    {
-                        case 0: Row0Keys.Add(item); break;
-                        case 1: Row1Keys.Add(item); break;
-                        case 2: Row2Keys.Add(item); break;
-                    }
-                }
-                else
-                {
-                    _keys[r, c] = ' ';
-                }
-            }
-        }
-
-        _cursorRow = 0;
+        _cursorRow = 1;
         _cursorCol = 0;
         UpdateKeyStates();
+    }
+
+    private void BuildLayout()
+    {
+        _rows = new List<List<KeyItem>>();
+
+        // Row 0: ` 1 2 3 4 5 6 7 8 9 0 - =
+        string row0 = "`1234567890-=";
+        string row0Shift = "~!@#$%^&*()_+";
+        Row0Keys = new List<KeyItem>();
+        for (int i = 0; i < row0.Length; i++)
+        {
+            Row0Keys.Add(new KeyItem(row0[i], row0Shift[i], false, KeyAction.Type, 0, i));
+        }
+
+        _rows.Add(Row0Keys);
+
+        // Row 1: Q W E R T Y U I O P [ ] \
+        string row1 = "qwertyuiop[]\\";
+        string row1Shift = "QWERTYUIOP{}|";
+        Row1Keys = new List<KeyItem>();
+        for (int i = 0; i < row1.Length; i++)
+        {
+            bool isLetter = i < 10;
+            Row1Keys.Add(new KeyItem(row1[i], row1Shift[i], isLetter, KeyAction.Type, 1, i));
+        }
+
+        _rows.Add(Row1Keys);
+
+        // Row 2: A S D F G H J K L ; '
+        string row2 = "asdfghjkl;'";
+        string row2Shift = "ASDFGHJKL:\"";
+        Row2Keys = new List<KeyItem>();
+        for (int i = 0; i < row2.Length; i++)
+        {
+            bool isLetter = i < 9;
+            Row2Keys.Add(new KeyItem(row2[i], row2Shift[i], isLetter, KeyAction.Type, 2, i));
+        }
+
+        _rows.Add(Row2Keys);
+
+        // Row 3: Z X C V B N M , . /
+        string row3 = "zxcvbnm,./";
+        string row3Shift = "ZXCVBNM<>?";
+        Row3Keys = new List<KeyItem>();
+        for (int i = 0; i < row3.Length; i++)
+        {
+            bool isLetter = i < 7;
+            Row3Keys.Add(new KeyItem(row3[i], row3Shift[i], isLetter, KeyAction.Type, 3, i));
+        }
+
+        _rows.Add(Row3Keys);
+
+        // Row 4: SHIFT TAB ◀ SPACE ▶ ⌫ CAPS
+        Row4Keys = new List<KeyItem>
+        {
+            new KeyItem('⇧', '⇧', false, KeyAction.Shift, 4, 0, 72),
+            new KeyItem('\t', '\t', false, KeyAction.Tab, 4, 1, 56),
+            new KeyItem('<', '<', false, KeyAction.CursorLeft, 4, 2, 44),
+            new KeyItem(' ', ' ', false, KeyAction.Space, 4, 3, 120),
+            new KeyItem('>', '>', false, KeyAction.CursorRight, 4, 4, 44),
+            new KeyItem('⌫', '⌫', false, KeyAction.Backspace, 4, 5, 56),
+            new KeyItem('C', 'C', false, KeyAction.CapsLock, 4, 6, 72)
+        };
+        _rows.Add(Row4Keys);
     }
 
     public override bool HandleInput(NavigationCommand command)
@@ -140,16 +185,23 @@ public class VirtualKeyboardViewModel : ModalViewModelBase<string?>
                 MoveCursor(1, 0);
                 return true;
             case NavigationCommand.Activate:
-                TypeChar();
+                ActivateKey();
                 return true;
-            case NavigationCommand.Details: // Y
+            case NavigationCommand.Details:
                 DeleteChar();
                 return true;
-            case NavigationCommand.CycleSort: // X
+            case NavigationCommand.CycleSort:
                 Confirm();
                 return true;
             case NavigationCommand.Back:
                 Close(null);
+                return true;
+            case NavigationCommand.Start:
+                IsCapsLock = !IsCapsLock;
+                Logger.Debug<VirtualKeyboardViewModel>($"Caps Lock: {IsCapsLock}");
+                return true;
+            case NavigationCommand.ToggleView:
+                InsertChar('\t');
                 return true;
             default:
                 return false;
@@ -158,13 +210,17 @@ public class VirtualKeyboardViewModel : ModalViewModelBase<string?>
 
     private void MoveCursor(int dCol, int dRow)
     {
-        int newRow = Math.Clamp(_cursorRow + dRow, 0, _rows - 1);
-        int newCol = Math.Clamp(_cursorCol + dCol, 0, _cols - 1);
+        int newRow = Math.Clamp(_cursorRow + dRow, 0, _rows.Count - 1);
+        int maxCol = _rows[newRow].Count - 1;
+        int newCol;
 
-        // Skip padding spaces (rows shorter than 10)
-        if (_keys[newRow, newCol] == ' ')
+        if (newRow != _cursorRow)
         {
-            return;
+            newCol = Math.Clamp(_cursorCol, 0, maxCol);
+        }
+        else
+        {
+            newCol = Math.Clamp(_cursorCol + dCol, 0, maxCol);
         }
 
         _cursorRow = newRow;
@@ -172,21 +228,87 @@ public class VirtualKeyboardViewModel : ModalViewModelBase<string?>
         UpdateKeyStates();
     }
 
-    private void TypeChar()
+    private void ActivateKey()
+    {
+        KeyItem key = _rows[_cursorRow][_cursorCol];
+
+        switch (key.Action)
+        {
+            case KeyAction.Type:
+                char c = GetTypedChar(key);
+                if (_validator(c))
+                {
+                    InsertChar(c);
+                    if (key.IsLetter && _isShifted && !_isCapsLock)
+                    {
+                        IsShifted = false;
+                    }
+                }
+
+                break;
+            case KeyAction.Shift:
+                IsShifted = !IsShifted;
+                Logger.Debug<VirtualKeyboardViewModel>($"Shift: {IsShifted}");
+                break;
+            case KeyAction.Tab:
+                InsertChar('\t');
+                break;
+            case KeyAction.Space:
+                InsertChar(' ');
+                break;
+            case KeyAction.Backspace:
+                DeleteChar();
+                break;
+            case KeyAction.CapsLock:
+                IsCapsLock = !IsCapsLock;
+                Logger.Debug<VirtualKeyboardViewModel>($"Caps Lock: {IsCapsLock}");
+                break;
+            case KeyAction.CursorLeft:
+                if (_textCursor > 0)
+                {
+                    _textCursor--;
+                    OnPropertyChanged(nameof(CursorText));
+                }
+
+                break;
+            case KeyAction.CursorRight:
+                if (_textCursor < _buffer.Length)
+                {
+                    _textCursor++;
+                    OnPropertyChanged(nameof(CursorText));
+                }
+
+                break;
+        }
+    }
+
+    private char GetTypedChar(KeyItem key)
+    {
+        if (key.IsLetter)
+        {
+            if (_isCapsLock != _isShifted)
+            {
+                return key.ShiftedCharacter;
+            }
+
+            return key.Character;
+        }
+
+        return _isShifted ? key.ShiftedCharacter : key.Character;
+    }
+
+    private void InsertChar(char c)
     {
         if (_buffer.Length >= _maxLen)
         {
             return;
         }
 
-        char c = _keys[_cursorRow, _cursorCol];
-        if (c == ' ' || !_validator(c))
-        {
-            return;
-        }
-
-        Buffer = _buffer + c;
-        Logger.Debug<VirtualKeyboardViewModel>($"Typed '{c}', buffer='{_buffer}'");
+        int pos = Math.Min(_textCursor, _buffer.Length);
+        _buffer = _buffer[..pos] + c + _buffer[pos..];
+        _textCursor = pos + 1;
+        Buffer = _buffer;
+        Logger.Debug<VirtualKeyboardViewModel>($"Typed '{c}', buffer='{_buffer}', cursor={_textCursor}");
     }
 
     private void DeleteChar()
@@ -196,7 +318,13 @@ public class VirtualKeyboardViewModel : ModalViewModelBase<string?>
             return;
         }
 
-        Buffer = _buffer[..^1];
+        int pos = Math.Min(_textCursor, _buffer.Length);
+        if (pos > 0)
+        {
+            _buffer = _buffer[..(pos - 1)] + _buffer[pos..];
+            _textCursor = pos - 1;
+            Buffer = _buffer;
+        }
     }
 
     private void Confirm()
@@ -207,40 +335,61 @@ public class VirtualKeyboardViewModel : ModalViewModelBase<string?>
 
     private void UpdateKeyStates()
     {
-        // Unfocus all, focus the current
-        foreach (KeyItem k in Row0Keys)
+        foreach (List<KeyItem> row in _rows)
+        foreach (KeyItem k in row)
         {
             k.IsFocused = false;
         }
 
-        foreach (KeyItem k in Row1Keys)
+        if (_cursorRow < _rows.Count && _cursorCol < _rows[_cursorRow].Count)
         {
-            k.IsFocused = false;
+            _rows[_cursorRow][_cursorCol].IsFocused = true;
         }
+    }
 
-        foreach (KeyItem k in Row2Keys)
+    private void UpdateDisplayTexts()
+    {
+        foreach (List<KeyItem> row in _rows)
         {
-            k.IsFocused = false;
-        }
+            foreach (KeyItem key in row)
+            {
+                switch (key.Action)
+                {
+                    case KeyAction.Type:
+                        if (key.IsLetter)
+                        {
+                            bool showUpper = _isCapsLock != _isShifted;
+                            key.DisplayText = (showUpper ? key.ShiftedCharacter : key.Character).ToString();
+                        }
+                        else
+                        {
+                            key.DisplayText = (_isShifted ? key.ShiftedCharacter : key.Character).ToString();
+                        }
 
-        // Find the focused key
-        KeyItem? target = null;
-        if (_cursorRow == 0)
-        {
-            target = Row0Keys.FirstOrDefault(k => k.Col == _cursorCol);
-        }
-        else if (_cursorRow == 1)
-        {
-            target = Row1Keys.FirstOrDefault(k => k.Col == _cursorCol);
-        }
-        else if (_cursorRow == 2)
-        {
-            target = Row2Keys.FirstOrDefault(k => k.Col == _cursorCol);
-        }
-
-        if (target != null)
-        {
-            target.IsFocused = true;
+                        break;
+                    case KeyAction.Shift:
+                        key.DisplayText = _isShifted ? "SHIFT✓" : "SHIFT";
+                        break;
+                    case KeyAction.CapsLock:
+                        key.DisplayText = _isCapsLock ? "CAPS✓" : "CAPS";
+                        break;
+                    case KeyAction.Space:
+                        key.DisplayText = "SPACE";
+                        break;
+                    case KeyAction.Tab:
+                        key.DisplayText = "TAB";
+                        break;
+                    case KeyAction.Backspace:
+                        key.DisplayText = "⌫";
+                        break;
+                    case KeyAction.CursorLeft:
+                        key.DisplayText = "◀";
+                        break;
+                    case KeyAction.CursorRight:
+                        key.DisplayText = "▶";
+                        break;
+                }
+            }
         }
     }
 }

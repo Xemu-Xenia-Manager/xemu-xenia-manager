@@ -24,10 +24,23 @@ public partial class XemuGameDetailsView : UserControl
         {
             vm.RowSelectionChanged += OnRowSelectionChanged;
             vm.BrowseRequested += OnBrowseRequested;
+            vm.GameInfoScrollRequested += OnGameInfoScroll;
         }
     }
 
     private void OnRowSelectionChanged(XemuConfigRowViewModel row) => PerGameList.ScrollIntoView(row);
+
+    private void OnGameInfoScroll(int delta)
+    {
+        if (delta > 0)
+        {
+            SvGameInfo.LineDown();
+        }
+        else
+        {
+            SvGameInfo.LineUp();
+        }
+    }
 
     private async void OnBrowseRequested(XemuConfigRowViewModel row)
     {

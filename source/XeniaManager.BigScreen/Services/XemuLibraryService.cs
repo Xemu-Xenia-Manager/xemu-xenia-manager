@@ -74,7 +74,7 @@ public class XemuLibraryService
         {
             if (game.BoxArtPath == null && toDownload < 20)
             {
-                _metadata.DownloadBoxArtAsync(game.Name);
+                _ = _metadata.DownloadBoxArtAsync(game.Name);
                 toDownload++;
             }
         }
