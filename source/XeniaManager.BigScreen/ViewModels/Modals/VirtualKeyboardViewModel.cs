@@ -236,16 +236,14 @@ public class VirtualKeyboardViewModel : ModalViewModelBase<string?>
         {
             case KeyAction.Type:
                 char c = GetTypedChar(key);
-                if (_validator(c))
+                InsertChar(c);
+                if (key.IsLetter && _isShifted && !_isCapsLock)
                 {
-                    InsertChar(c);
-                    if (key.IsLetter && _isShifted && !_isCapsLock)
-                    {
-                        IsShifted = false;
-                    }
+                    IsShifted = false;
                 }
 
                 break;
+
             case KeyAction.Shift:
                 IsShifted = !IsShifted;
                 Logger.Debug<VirtualKeyboardViewModel>($"Shift: {IsShifted}");
