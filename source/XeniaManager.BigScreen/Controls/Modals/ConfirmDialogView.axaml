@@ -10,6 +10,14 @@
             Width="480"
             VerticalAlignment="Center">
         <StackPanel Spacing="20">
+            <!-- Main message (top) -->
+            <TextBlock Text="{Binding Message}"
+                       FontSize="22"
+                       FontWeight="SemiBold"
+                       TextAlignment="Center"
+                       TextWrapping="Wrap"
+                       Foreground="{DynamicResource TextPrimary}" />
+
             <!-- Icon (visible when provided) -->
             <Image Source="{Binding Icon}"
                    Width="80"
@@ -26,40 +34,7 @@
                        Foreground="{DynamicResource TextSecondary}"
                        IsVisible="{Binding HasSubtitle}" />
 
-            <!-- Main message -->
-            <TextBlock Text="{Binding Message}"
-                       FontSize="22"
-                       FontWeight="SemiBold"
-                       TextAlignment="Center"
-                       TextWrapping="Wrap"
-                       Foreground="{DynamicResource TextPrimary}" />
-
-            <!-- Yes / No buttons -->
-            <StackPanel Orientation="Horizontal"
-                        Spacing="24"
-                        HorizontalAlignment="Center">
-                <Border Padding="24,12"
-                        CornerRadius="8"
-                        Background="{DynamicResource AccentFillColorDefaultBrush}"
-                        BorderThickness="0">
-                    <TextBlock Text="[A] Yes"
-                               FontSize="18"
-                               FontWeight="SemiBold"
-                               Foreground="White" />
-                </Border>
-                <Border Padding="24,12"
-                        CornerRadius="8"
-                        Background="{DynamicResource CardBackground}"
-                        BorderBrush="{DynamicResource CardBorder}"
-                        BorderThickness="2">
-                    <TextBlock Text="[B] No"
-                               FontSize="18"
-                               FontWeight="SemiBold"
-                               Foreground="{DynamicResource TextPrimary}" />
-                </Border>
-            </StackPanel>
-
-            <!-- Hint bar -->
+            <!-- Hint bar (bottom) -->
             <StackPanel Orientation="Horizontal"
                         Spacing="16"
                         HorizontalAlignment="Center"
