@@ -214,6 +214,17 @@ public partial class XemuCardViewModel : ObservableObject, ISelectable
         }
     }
 
+    public void RefreshArt()
+    {
+        BoxArt = null;
+        BackgroundArt = null;
+        BackCoverArt = null;
+        _backgroundLoadInFlight = false;
+        _backCoverLoadInFlight = false;
+        EnsureBackgroundLoaded();
+        EnsureBackCoverLoaded();
+    }
+
     public void EnsureBackCoverLoaded()
     {
         if (BackCoverArt == null && !_backCoverLoadInFlight && !string.IsNullOrEmpty(_game.BackCoverUrl))

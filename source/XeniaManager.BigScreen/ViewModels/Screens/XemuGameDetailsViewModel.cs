@@ -484,7 +484,7 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
             }
 
             SelectedCard.Title = newName;
-            SelectedCard.EnsureBackgroundLoaded();
+            SelectedCard.RefreshArt();
             OnPropertyChanged(nameof(CanRename));
 
             Logger.Info<XemuGameDetailsViewModel>($"Renamed to '{newName}' → {lookup.Value.titleId}, {lookup.Value.rating}");
