@@ -103,9 +103,9 @@ public partial class XemuPerGameSettingsPageViewModel : ObservableObject
         ShowMenubar = GetBool(perGame, "display.ui.show_menubar") ?? GetBool(global, "display.ui.show_menubar") ?? ShowMenubar;
         HideCursor = GetBool(perGame, "display.ui.hide_cursor") ?? GetBool(global, "display.ui.hide_cursor") ?? HideCursor;
         HardFpu = GetBool(perGame, "sys.hard_fpu") ?? GetBool(global, "sys.hard_fpu") ?? HardFpu;
-        BootRomPath = GetStr(perGame, "sys.files.bootrom_path") ?? GetStr(global, "sys.files.bootrom_path") ?? BootRomPath;
-        BiosPath = GetStr(perGame, "sys.files.flashrom_path") ?? GetStr(global, "sys.files.flashrom_path") ?? BiosPath;
-        HddPath = GetStr(perGame, "sys.files.hdd_path") ?? GetStr(global, "sys.files.hdd_path") ?? HddPath;
+        BootRomPath = GetNonEmptyStr(perGame, "sys.files.bootrom_path") ?? GetNonEmptyStr(global, "sys.files.bootrom_path") ?? BootRomPath;
+        BiosPath = GetNonEmptyStr(perGame, "sys.files.flashrom_path") ?? GetNonEmptyStr(global, "sys.files.flashrom_path") ?? BiosPath;
+        HddPath = GetNonEmptyStr(perGame, "sys.files.hdd_path") ?? GetNonEmptyStr(global, "sys.files.hdd_path") ?? HddPath;
         UseDsp = GetBool(perGame, "audio.use_dsp") ?? GetBool(global, "audio.use_dsp") ?? UseDsp;
         Hrtf = GetBool(perGame, "audio.hrtf") ?? GetBool(global, "audio.hrtf") ?? Hrtf;
         VolumeLimit = GetStr(perGame, "audio.volume_limit") ?? GetStr(global, "audio.volume_limit") ?? VolumeLimit;
@@ -123,6 +123,9 @@ public partial class XemuPerGameSettingsPageViewModel : ObservableObject
 
     private static string? GetStr(Dictionary<string, object>? config, string key)
         => config != null && config.TryGetValue(key, out object? val) && val != null ? val.ToString() : null;
+
+    private static string? GetNonEmptyStr(Dictionary<string, object>? config, string key)
+        => GetStr(config, key) is { Length: > 0 } value ? value : null;
 
     private static bool? GetBool(Dictionary<string, object>? config, string key)
         => config != null && config.TryGetValue(key, out object? val) && val is bool b ? b : (bool?)null;
@@ -148,9 +151,9 @@ public partial class XemuPerGameSettingsPageViewModel : ObservableObject
             ["sys.files.hdd_path"] = HddPath,
             ["audio.use_dsp"] = UseDsp,
             ["audio.hrtf"] = Hrtf,
-            ["audio.volume_limit"] = float.Parse(VolumeLimit, System.Globalization.CultureInfo.InvariantCulture),
+            ["audio.volume_limit"] = VolumeLimit,
             ["perf.cache_shaders"] = CacheShaders,
-            ["sys.mem_limit"] = int.Parse(MemLimit),
+            ["sys.mem_limit"] = MemLimit,
             ["sys.avpack"] = Avpack,
             ["general.skip_boot_anim"] = SkipBootAnim,
             ["general.show_welcome"] = ShowWelcome,

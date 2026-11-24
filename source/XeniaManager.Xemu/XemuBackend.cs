@@ -1,6 +1,8 @@
 using System.Diagnostics;
 using System.IO.Compression;
 using System.Text.Json;
+using Tomlyn;
+using Tomlyn.Model;
 
 namespace XeniaManager.Xemu;
 
@@ -14,19 +16,37 @@ public class XemuBackend : IEmulatorBackend
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "Xemu-Xenia-manager", "xemu");
 
+    private readonly string _installDir;
+
     private static string VersionFilePath => Path.Combine(InstallDir, VersionFileName);
-    private static string ConfigPath => Path.Combine(InstallDir, "xemu.toml");
-    private static string PerGameDir => Path.Combine(InstallDir, "per-game");
+    private string ConfigPath => Path.Combine(_installDir, "xemu.toml");
+    private string PerGameDir => Path.Combine(_installDir, "per-game");
     private static string PlaytimePath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "Xemu-Xenia-manager", "playtime.json");
+
+    private readonly string[] _profilePaths;
+
+    public XemuBackend() : this(InstallDir, GetProfilePaths(InstallDir))
+    {
+    }
+
+    internal XemuBackend(string installDir) : this(installDir, Array.Empty<string>())
+    {
+    }
+
+    internal XemuBackend(string installDir, string[] profilePaths)
+    {
+        _installDir = installDir;
+        _profilePaths = profilePaths;
+    }
 
     public string Name => "xemu";
     public string DisplayName => "Xemu (Original Xbox)";
     public bool RequiresSetup => true;
 
     public string GetExecutablePath()
-        => Path.Combine(InstallDir, "xemu.exe");
+        => Path.Combine(_installDir, "xemu.exe");
 
     public Task<bool> IsInstalledAsync()
         => Task.FromResult(File.Exists(GetExecutablePath()));
@@ -35,7 +55,6 @@ public class XemuBackend : IEmulatorBackend
     {
         var (downloadUrl, version) = await GetLatestReleaseAsync();
         await DownloadAndExtractAsync(downloadUrl, version);
-        await CacheEepromAsync();
     }
 
     public async Task UpdateAsync()
@@ -172,211 +191,53 @@ public class XemuBackend : IEmulatorBackend
     };
 
     // --- Global config ---
-    public Task<Dictionary<string, object>?> ReadGlobalConfigAsync()
+    public async Task<Dictionary<string, object>?> ReadGlobalConfigAsync()
     {
-        if (!File.Exists(ConfigPath))
-            return Task.FromResult<Dictionary<string, object>?>(null);
-
-        var toml = File.ReadAllText(ConfigPath);
-        var result = new Dictionary<string, object>();
-
-        string? currentSection = null;
-        foreach (var line in toml.Split('\n'))
-        {
-            var trimmed = line.Trim();
-            if (trimmed.StartsWith("[") && trimmed.EndsWith("]"))
-            {
-                currentSection = trimmed.Trim('[', ']').Trim();
-                continue;
-            }
-            if (trimmed.Contains('=') && currentSection != null)
-            {
-                var parts = trimmed.Split('=', 2);
-                var key = parts[0].Trim();
-                var rawValue = parts[1].Trim();
-
-                object value;
-                if (rawValue == "true") value = true;
-                else if (rawValue == "false") value = false;
-                else if (int.TryParse(rawValue, out var i)) value = i;
-                else if (float.TryParse(rawValue, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var f)) value = f;
-                else if (rawValue.StartsWith("'") && rawValue.EndsWith("'") && rawValue.Length >= 2)
-                    value = rawValue[1..^1];
-                else if (rawValue.StartsWith("\"") && rawValue.EndsWith("\"") && rawValue.Length >= 2)
-                    value = rawValue[1..^1];
-                else
-                    value = rawValue;
-
-                result[$"{currentSection}.{key}"] = value;
-            }
-        }
-
-        return Task.FromResult<Dictionary<string, object>?>(result);
+        TomlTable config = await LoadGlobalConfigAsync();
+        var settings = FlattenToml(config);
+        return settings.Count == 0 ? null : settings;
     }
 
     public async Task WriteGlobalConfigAsync(Dictionary<string, object> settings)
     {
-        Directory.CreateDirectory(InstallDir);
-
-        var sections = new Dictionary<string, List<(string key, object value)>>();
-        foreach (var (fullKey, value) in settings)
-        {
-            int lastDot = fullKey.LastIndexOf('.');
-            if (lastDot <= 0) continue;
-
-            var section = fullKey[..lastDot];
-            var key = fullKey[(lastDot + 1)..];
-
-            if (!sections.ContainsKey(section))
-                sections[section] = new List<(string, object)>();
-            sections[section].Add((key, value));
-        }
-
-        var sb = new System.Text.StringBuilder();
-        foreach (var (section, pairs) in sections)
-        {
-            sb.AppendLine($"[{section}]");
-            foreach (var (key, value) in pairs)
-            {
-                var formatted = value is bool b ? (b ? "true" : "false")
-                    : value is int i ? i.ToString()
-                    : value is float f ? f.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)
-                    : value is double d ? d.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)
-                    : $"'{value.ToString()?.Replace("'", "''")}'";
-                sb.AppendLine($"{key} = {formatted}");
-            }
-            sb.AppendLine();
-        }
-
-        await File.WriteAllTextAsync(ConfigPath, sb.ToString());
+        Directory.CreateDirectory(_installDir);
+        TomlTable config = await LoadGlobalConfigAsync();
+        ApplySettings(config, settings);
+        await File.WriteAllTextAsync(ConfigPath, Toml.FromModel(config));
     }
 
     // --- Per-game config ---
-    private static string PerGamePath(string gameId)
+    private string PerGamePath(string gameId)
         => Path.Combine(PerGameDir, $"{SanitizeId(gameId)}.toml");
 
     public async Task WritePerGameConfigAsync(GameEntry game, Dictionary<string, object> settings)
     {
         Directory.CreateDirectory(PerGameDir);
 
-        if (File.Exists(ConfigPath))
+        TomlTable config = await LoadGlobalConfigAsync();
+        string path = PerGamePath(game.Id);
+        if (File.Exists(path))
         {
-            var globalConfig = await ReadGlobalConfigAsync();
-            if (globalConfig != null)
-            {
-                var fileKeys = new[] { "sys.files.bootrom_path", "sys.files.flashrom_path", "sys.files.hdd_path" };
-                foreach (var key in fileKeys)
-                {
-                    if (globalConfig.TryGetValue(key, out var val) && val != null && !string.IsNullOrEmpty(val.ToString()))
-                    {
-                        if (!settings.ContainsKey(key))
-                            settings[key] = val;
-                    }
-                }
-            }
+            MergeToml(config, Toml.ToModel<TomlTable>(await File.ReadAllTextAsync(path)));
         }
 
-        var sections = new Dictionary<string, List<(string key, object value)>>();
-        foreach (var (fullKey, value) in settings)
-        {
-            int lastDot = fullKey.LastIndexOf('.');
-            if (lastDot <= 0) continue;
-
-            var section = fullKey[..lastDot];
-            var key = fullKey[(lastDot + 1)..];
-
-            if (!sections.ContainsKey(section))
-                sections[section] = new List<(string, object)>();
-            sections[section].Add((key, value));
-        }
-
-        var sb = new System.Text.StringBuilder();
-        foreach (var (section, pairs) in sections)
-        {
-            sb.AppendLine($"[{section}]");
-            foreach (var (key, value) in pairs)
-            {
-                var formatted = value is bool b ? (b ? "true" : "false")
-                    : value is int i ? i.ToString()
-                    : value is float f ? f.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)
-                    : value is double d ? d.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)
-                    : $"'{value.ToString()?.Replace("'", "''")}'";
-                sb.AppendLine($"{key} = {formatted}");
-            }
-            sb.AppendLine();
-        }
-
-        await File.WriteAllTextAsync(PerGamePath(game.Id), sb.ToString());
+        ApplySettings(config, settings);
+        await File.WriteAllTextAsync(path, Toml.FromModel(config));
     }
 
-    public Task<Dictionary<string, object>> ReadPerGameConfigAsync(GameEntry game)
+    public async Task<Dictionary<string, object>> ReadPerGameConfigAsync(GameEntry game)
     {
         var path = PerGamePath(game.Id);
-        var result = new Dictionary<string, object>();
-
         if (!File.Exists(path))
-            return Task.FromResult(result);
+            return new Dictionary<string, object>();
 
-        var toml = File.ReadAllText(path);
-        string? currentSection = null;
-
-        foreach (var line in toml.Split('\n'))
-        {
-            var trimmed = line.Trim();
-            if (trimmed.StartsWith("[") && trimmed.EndsWith("]"))
-            {
-                currentSection = trimmed.Trim('[', ']').Trim();
-                continue;
-            }
-            if (trimmed.Contains('=') && currentSection != null)
-            {
-                var parts = trimmed.Split('=', 2);
-                var key = parts[0].Trim();
-                var rawValue = parts[1].Trim();
-
-                object value;
-                if (rawValue == "true") value = true;
-                else if (rawValue == "false") value = false;
-                else if (int.TryParse(rawValue, out var i)) value = i;
-                else if (float.TryParse(rawValue, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var f)) value = f;
-                else if (rawValue.StartsWith("'") && rawValue.EndsWith("'") && rawValue.Length >= 2)
-                    value = rawValue[1..^1];
-                else if (rawValue.StartsWith("\"") && rawValue.EndsWith("\"") && rawValue.Length >= 2)
-                    value = rawValue[1..^1];
-                else
-                    value = rawValue;
-
-                result[$"{currentSection}.{key}"] = value;
-            }
-        }
-
-        return Task.FromResult(result);
+        return FlattenToml(Toml.ToModel<TomlTable>(await File.ReadAllTextAsync(path)));
     }
 
     // --- Launch (with playtime tracking) ---
     public async Task LaunchGameAsync(GameEntry game, Dictionary<string, object>? perGameSettings = null)
     {
-        var psi = new ProcessStartInfo(GetExecutablePath())
-        {
-            UseShellExecute = false,
-            CreateNoWindow = false
-        };
-
-        var perGamePath = PerGamePath(game.Id);
-
-        if (File.Exists(perGamePath))
-        {
-            var content = File.ReadAllText(perGamePath);
-            if (content.Trim().Length > 0)
-            {
-                psi.ArgumentList.Add("-config_path");
-                psi.ArgumentList.Add(perGamePath);
-            }
-        }
-
-        psi.ArgumentList.Add("-dvd_path");
-        psi.ArgumentList.Add(game.FilePath);
-
+        var psi = await BuildLaunchStartInfoAsync(game);
         var startTime = DateTime.Now;
         var process = Process.Start(psi);
         if (process == null) return;
@@ -405,6 +266,28 @@ public class XemuBackend : IEmulatorBackend
         // Update the game entry in memory
         game.LastPlayed = startTime;
         game.TimePlayed += elapsed;
+    }
+
+    internal async Task<ProcessStartInfo> BuildLaunchStartInfoAsync(GameEntry game)
+    {
+        var perGamePath = PerGamePath(game.Id);
+        Directory.CreateDirectory(_installDir);
+        TomlTable globalConfig = await LoadGlobalConfigAsync();
+        await File.WriteAllTextAsync(ConfigPath, Toml.FromModel(globalConfig));
+
+        var configPath = File.Exists(perGamePath) && new FileInfo(perGamePath).Length > 0
+            ? await EnsurePerGameConfigAsync(perGamePath, globalConfig)
+            : ConfigPath;
+        var psi = new ProcessStartInfo(GetExecutablePath())
+        {
+            UseShellExecute = true
+        };
+
+        psi.ArgumentList.Add("-config_path");
+        psi.ArgumentList.Add(configPath);
+        psi.ArgumentList.Add("-dvd_path");
+        psi.ArgumentList.Add(game.FilePath);
+        return psi;
     }
 
     public Task<SetupCheckResult> GetSetupStatusAsync()
@@ -457,41 +340,172 @@ public class XemuBackend : IEmulatorBackend
 		}
     }
 
-    private static async Task CacheEepromAsync()
-    {
-        var flagPath = Path.Combine(InstallDir, "eeprom_cached.flag");
-        if (File.Exists(flagPath)) return;
-
-        var xemuPath = Path.Combine(InstallDir, "xemu.exe");
-        if (!File.Exists(xemuPath)) return;
-
-        try
-        {
-            var psi = new ProcessStartInfo
-            {
-                FileName = xemuPath,
-                UseShellExecute = false,
-                CreateNoWindow = true
-            };
-
-            using var process = Process.Start(psi);
-            if (process == null) return;
-
-            await Task.Delay(5000);
-
-            if (!process.HasExited)
-            {
-                process.Kill();
-                process.WaitForExit();
-            }
-        }
-        catch { }
-
-        File.WriteAllText(flagPath, DateTime.Now.ToString("o"));
-    }
-
     private static string SanitizeId(string id)
         => string.Join("_", id.Split(Path.GetInvalidFileNameChars()));
+
+    private async Task<TomlTable> LoadGlobalConfigAsync()
+    {
+        var config = new TomlTable();
+        string? profileEepromPath = null;
+
+        foreach (string profilePath in _profilePaths)
+        {
+            if (!File.Exists(profilePath))
+                continue;
+
+            var profile = Toml.ToModel<TomlTable>(await File.ReadAllTextAsync(profilePath));
+            MergeToml(config, profile);
+            profileEepromPath = GetTomlValue(config, "sys.files.eeprom_path")?.ToString();
+        }
+
+        if (File.Exists(ConfigPath))
+        {
+            var managerConfig = Toml.ToModel<TomlTable>(await File.ReadAllTextAsync(ConfigPath));
+            MergeToml(config, managerConfig);
+
+            string? managerEepromPath = GetTomlValue(config, "sys.files.eeprom_path")?.ToString();
+            string generatedEepromPath = Path.Combine(_installDir, "eeprom.bin");
+            if (!string.IsNullOrWhiteSpace(profileEepromPath)
+                && !string.IsNullOrWhiteSpace(managerEepromPath)
+                && PathsEqual(managerEepromPath, generatedEepromPath))
+            {
+                SetTomlValue(config, "sys.files.eeprom_path", profileEepromPath);
+            }
+        }
+
+        return config;
+    }
+
+    private static string[] GetProfilePaths(string installDir)
+    {
+        string? parentDirectory = Directory.GetParent(installDir)?.FullName;
+        string backupPath = parentDirectory == null
+            ? Path.Combine(installDir, "xemu.toml")
+            : Path.Combine(parentDirectory, "xemu.toml");
+        string roamingPath = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            "xemu", "xemu", "xemu.toml");
+
+        return new[] { backupPath, roamingPath }
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+    }
+
+    private async Task<string> EnsurePerGameConfigAsync(string path, TomlTable globalConfig)
+    {
+        var config = Toml.ToModel<TomlTable>(Toml.FromModel(globalConfig));
+        var perGameConfig = Toml.ToModel<TomlTable>(await File.ReadAllTextAsync(path));
+        MergeToml(config, perGameConfig);
+        await File.WriteAllTextAsync(path, Toml.FromModel(config));
+        return path;
+    }
+
+    private static void MergeToml(TomlTable destination, TomlTable source)
+    {
+        foreach (var entry in source)
+        {
+            if (entry.Value is TomlTable sourceTable)
+            {
+                if (!destination.TryGetValue(entry.Key, out var existing)
+                    || existing is not TomlTable destinationTable)
+                {
+                    destinationTable = new TomlTable();
+                    destination[entry.Key] = destinationTable;
+                }
+
+                MergeToml(destinationTable, sourceTable);
+            }
+            else
+            {
+                destination[entry.Key] = entry.Value;
+            }
+        }
+    }
+
+    private static Dictionary<string, object> FlattenToml(TomlTable table, string prefix = "")
+    {
+        var result = new Dictionary<string, object>();
+        foreach (var entry in table)
+        {
+            string key = prefix.Length == 0 ? entry.Key : $"{prefix}.{entry.Key}";
+            if (entry.Value is TomlTable nestedTable)
+            {
+                foreach (var nestedEntry in FlattenToml(nestedTable, key))
+                    result[nestedEntry.Key] = nestedEntry.Value;
+            }
+            else if (entry.Value != null)
+            {
+                result[key] = entry.Value;
+            }
+        }
+
+        return result;
+    }
+
+    private static void ApplySettings(TomlTable config, Dictionary<string, object> settings)
+    {
+        foreach (var (fullKey, value) in settings)
+        {
+            if (value is null)
+                throw new ArgumentException($"Config value for '{fullKey}' cannot be null.", nameof(settings));
+
+            object? existingValue = GetTomlValue(config, fullKey);
+            bool isPathSetting = fullKey.EndsWith("_path", StringComparison.Ordinal)
+                || fullKey.EndsWith("_dir", StringComparison.Ordinal);
+            if (isPathSetting
+                && value is string path
+                && string.IsNullOrWhiteSpace(path)
+                && existingValue is string existingPath
+                && !string.IsNullOrWhiteSpace(existingPath))
+            {
+                continue;
+            }
+
+            SetTomlValue(config, fullKey, value);
+        }
+    }
+
+    private static object? GetTomlValue(TomlTable config, string fullKey)
+    {
+        string[] segments = fullKey.Split('.');
+        TomlTable current = config;
+        for (int index = 0; index < segments.Length - 1; index++)
+        {
+            if (!current.TryGetValue(segments[index], out var child) || child is not TomlTable childTable)
+                return null;
+
+            current = childTable;
+        }
+
+        return current.TryGetValue(segments[^1], out var value) ? value : null;
+    }
+
+    private static void SetTomlValue(TomlTable config, string fullKey, object value)
+    {
+        string[] segments = fullKey.Split('.');
+        if (segments.Length < 2 || segments.Any(string.IsNullOrWhiteSpace))
+            throw new ArgumentException($"Config key '{fullKey}' must be a dotted TOML key.", nameof(fullKey));
+
+        TomlTable current = config;
+        for (int index = 0; index < segments.Length - 1; index++)
+        {
+            if (!current.TryGetValue(segments[index], out var child) || child is not TomlTable childTable)
+            {
+                childTable = new TomlTable();
+                current[segments[index]] = childTable;
+            }
+
+            current = childTable;
+        }
+
+        current[segments[^1]] = value;
+    }
+
+    private static bool PathsEqual(string first, string second)
+        => string.Equals(
+            Path.GetFullPath(first),
+            Path.GetFullPath(second),
+            StringComparison.OrdinalIgnoreCase);
 }
 
 // --- Playtime data model ---
