@@ -14,7 +14,7 @@ Usage:
 
 Examples:
     python generate_translation_progress.py
-    python generate_translation_progress.py --directory "E:\Development\Xenia Manager\Avalonia\source\XeniaManager\Resources\Language"
+    python generate_translation_progress.py --directory "source\XeniaManager\Resources\Language"
     python generate_translation_progress.py --verbose
     python generate_translation_progress.py --json
 """

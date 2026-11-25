@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Microsoft.Extensions.DependencyInjection;
 using XeniaManager.BigScreen.Services;
 using XeniaManager.BigScreen.ViewModels.Modals;
+using XeniaManager.BigScreen.Views.Modals;
 
 namespace XeniaManager.BigScreen.Controls.Modals;
 
@@ -42,6 +43,13 @@ public partial class ModalHost : UserControl
                 cc.Content = new ConfirmDialogView
                 {
                     DataContext = cdVm
+                };
+            }
+            else if (stack[i] is XboxDescriptionPickerViewModel descriptionVm)
+            {
+                cc.Content = new XboxDescriptionPickerView
+                {
+                    DataContext = descriptionVm
                 };
             }
             else

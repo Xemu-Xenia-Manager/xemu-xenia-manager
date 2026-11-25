@@ -23,7 +23,9 @@ public class XemuBackendConfigTests
     {
         string testRoot = Directory.GetParent(_installDirectory)!.FullName;
         if (Directory.Exists(testRoot))
-            Directory.Delete(testRoot, recursive: true);
+        {
+            Directory.Delete(testRoot, true);
+        }
     }
 
     [Test]
@@ -41,12 +43,12 @@ public class XemuBackendConfigTests
             ["general.covers_dir"] = coversDirectory
         });
 
-        var toml = await File.ReadAllTextAsync(Path.Combine(_installDirectory, "xemu.toml"));
+        string toml = await File.ReadAllTextAsync(Path.Combine(_installDirectory, "xemu.toml"));
         Assert.That(toml, Does.Contain("[sys.files]"));
         Assert.That(toml, Does.Contain("bootrom_path ="));
         Assert.That(toml, Does.Contain("[display.window]"));
 
-        var settings = await _backend.ReadGlobalConfigAsync();
+        Dictionary<string, object>? settings = await _backend.ReadGlobalConfigAsync();
         Assert.That(settings, Is.Not.Null);
         Assert.That(settings!["sys.files.bootrom_path"], Is.EqualTo(bootRomPath));
         Assert.That(settings["sys.mem_limit"], Is.EqualTo("64"));
@@ -62,39 +64,42 @@ public class XemuBackendConfigTests
         string profileEepromPath = Path.Combine(Directory.GetParent(_installDirectory)!.FullName, "profile-eeprom.bin");
         string profileBootromPath = Path.Combine(Directory.GetParent(_installDirectory)!.FullName, "profile-bootrom.bin");
         string profileToml = $$"""
-            [general]
-            games_dir = 'D:\Test Games'
+                               [general]
+                               games_dir = 'D:\Test Games'
 
-            [input]
-            gamepad_mappings = [{ gamepad_id = 'test-controller' }]
+                               [input]
+                               gamepad_mappings = [{ gamepad_id = 'test-controller' }]
 
-            [input.bindings]
-            port1 = 'test-controller'
+                               [input.bindings]
+                               port1 = 'test-controller'
 
-            [display]
-            renderer = 'VULKAN'
+                               [display]
+                               renderer = 'VULKAN'
 
-            [display.vulkan]
-            preferred_physical_device = 'test-gpu'
+                               [display.vulkan]
+                               preferred_physical_device = 'test-gpu'
 
-            [display.window]
-            startup_size = '3840x2160'
-            vsync = false
+                               [display.window]
+                               startup_size = '3840x2160'
+                               vsync = false
 
-            [sys.files]
-            bootrom_path = '{{profileBootromPath}}'
-            eeprom_path = '{{profileEepromPath}}'
-            """;
+                               [sys.files]
+                               bootrom_path = '{{profileBootromPath}}'
+                               eeprom_path = '{{profileEepromPath}}'
+                               """;
         await File.WriteAllTextAsync(profilePath, profileToml);
 
-        var backendWithProfile = new XemuBackend(_installDirectory, new[] { profilePath });
+        XemuBackend backendWithProfile = new XemuBackend(_installDirectory, new[]
+        {
+            profilePath
+        });
         await backendWithProfile.WriteGlobalConfigAsync(new Dictionary<string, object>
         {
             ["display.window.startup_size"] = "1280x720",
             ["sys.files.bootrom_path"] = string.Empty
         });
 
-        var settings = await backendWithProfile.ReadGlobalConfigAsync();
+        Dictionary<string, object>? settings = await backendWithProfile.ReadGlobalConfigAsync();
         Assert.That(settings, Is.Not.Null);
         Assert.That(settings!["general.games_dir"], Is.EqualTo(@"D:\Test Games"));
         Assert.That(settings["input.gamepad_mappings"], Is.Not.Null);
@@ -113,7 +118,11 @@ public class XemuBackendConfigTests
     [Test]
     public async Task WritePerGameConfig_IncludesGlobalSystemFilePaths()
     {
-        var game = new GameEntry { Id = "game", FilePath = "game.iso" };
+        GameEntry game = new GameEntry
+        {
+            Id = "game",
+            FilePath = "game.iso"
+        };
         await _backend.WriteGlobalConfigAsync(new Dictionary<string, object>
         {
             ["sys.files.bootrom_path"] = @"C:\Xbox\bootrom.bin",
@@ -126,7 +135,7 @@ public class XemuBackendConfigTests
             ["display.window.vsync"] = false
         });
 
-        var settings = await _backend.ReadPerGameConfigAsync(game);
+        Dictionary<string, object> settings = await _backend.ReadPerGameConfigAsync(game);
         Assert.That(settings["sys.files.bootrom_path"], Is.EqualTo(@"C:\Xbox\bootrom.bin"));
         Assert.That(settings["sys.files.flashrom_path"], Is.EqualTo(@"C:\Xbox\bios.bin"));
         Assert.That(settings["sys.files.hdd_path"], Is.EqualTo(@"C:\Xbox\hdd.qcow2"));
@@ -136,7 +145,11 @@ public class XemuBackendConfigTests
     [Test]
     public async Task BuildLaunchStartInfo_UsesGlobalDefaultAndOptionalPerGameConfig()
     {
-        var game = new GameEntry { Id = "game", FilePath = @"C:\Games\game disc.iso" };
+        GameEntry game = new GameEntry
+        {
+            Id = "game",
+            FilePath = @"C:\Games\game disc.iso"
+        };
 
         await _backend.WriteGlobalConfigAsync(new Dictionary<string, object>
         {
@@ -147,16 +160,15 @@ public class XemuBackendConfigTests
         Assert.That(globalStartInfo.UseShellExecute, Is.True);
         Assert.That(globalStartInfo.ArgumentList, Is.EqualTo(new[]
         {
-            "-config_path", Path.Combine(_installDirectory, "xemu.toml"),
-            "-dvd_path", game.FilePath
+            "-config_path", Path.Combine(_installDirectory, "xemu.toml"), "-dvd_path", game.FilePath
         }));
 
         await _backend.WritePerGameConfigAsync(game, new Dictionary<string, object>
         {
             ["display.window.vsync"] = false
         });
-        var perGamePath = Path.Combine(_installDirectory, "per-game", "game.toml");
-        var originalPerGameToml = await File.ReadAllTextAsync(perGamePath);
+        string perGamePath = Path.Combine(_installDirectory, "per-game", "game.toml");
+        string originalPerGameToml = await File.ReadAllTextAsync(perGamePath);
 
         ProcessStartInfo perGameStartInfo = await _backend.BuildLaunchStartInfoAsync(game);
         Assert.That(perGameStartInfo.ArgumentList, Is.EqualTo(new[]
@@ -169,11 +181,15 @@ public class XemuBackendConfigTests
     [Test]
     public async Task BuildLaunchStartInfo_UsesEmptyGlobalConfigWhenNoPerGameConfigExists()
     {
-        var game = new GameEntry { Id = "game", FilePath = "game.iso" };
-        var perGameDirectory = Path.Combine(_installDirectory, "per-game");
+        GameEntry game = new GameEntry
+        {
+            Id = "game",
+            FilePath = "game.iso"
+        };
+        string perGameDirectory = Path.Combine(_installDirectory, "per-game");
         Directory.CreateDirectory(perGameDirectory);
         await File.WriteAllTextAsync(Path.Combine(perGameDirectory, "game.toml"), string.Empty);
-        var globalConfigPath = Path.Combine(_installDirectory, "xemu.toml");
+        string globalConfigPath = Path.Combine(_installDirectory, "xemu.toml");
 
         ProcessStartInfo startInfo = await _backend.BuildLaunchStartInfoAsync(game);
 
@@ -191,31 +207,38 @@ public class XemuBackendConfigTests
         string profilePath = Path.Combine(Directory.GetParent(_installDirectory)!.FullName, "xemu.toml");
         string profileEepromPath = Path.Combine(Directory.GetParent(_installDirectory)!.FullName, "profile-eeprom.bin");
         await File.WriteAllTextAsync(profilePath, $$"""
-            [general]
-            games_dir = 'D:\Test Games'
+                                                    [general]
+                                                    games_dir = 'D:\Test Games'
 
-            [display]
-            renderer = 'VULKAN'
+                                                    [display]
+                                                    renderer = 'VULKAN'
 
-            [display.window]
-            vsync = true
+                                                    [display.window]
+                                                    vsync = true
 
-            [sys.files]
-            eeprom_path = '{{profileEepromPath}}'
-            """);
+                                                    [sys.files]
+                                                    eeprom_path = '{{profileEepromPath}}'
+                                                    """);
 
-        var backendWithProfile = new XemuBackend(_installDirectory, new[] { profilePath });
-        var game = new GameEntry { Id = "game", FilePath = "game.iso" };
-        var perGameDirectory = Path.Combine(_installDirectory, "per-game");
+        XemuBackend backendWithProfile = new XemuBackend(_installDirectory, new[]
+        {
+            profilePath
+        });
+        GameEntry game = new GameEntry
+        {
+            Id = "game",
+            FilePath = "game.iso"
+        };
+        string perGameDirectory = Path.Combine(_installDirectory, "per-game");
         Directory.CreateDirectory(perGameDirectory);
-        var perGamePath = Path.Combine(perGameDirectory, "game.toml");
+        string perGamePath = Path.Combine(perGameDirectory, "game.toml");
         await File.WriteAllTextAsync(perGamePath, """
-            [display.window]
-            vsync = false
-            """);
+                                                  [display.window]
+                                                  vsync = false
+                                                  """);
 
         ProcessStartInfo startInfo = await backendWithProfile.BuildLaunchStartInfoAsync(game);
-        var settings = await backendWithProfile.ReadPerGameConfigAsync(game);
+        Dictionary<string, object> settings = await backendWithProfile.ReadPerGameConfigAsync(game);
 
         Assert.That(startInfo.ArgumentList, Is.EqualTo(new[]
         {

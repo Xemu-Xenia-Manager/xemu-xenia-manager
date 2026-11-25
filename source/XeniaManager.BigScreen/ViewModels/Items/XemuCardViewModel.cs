@@ -381,4 +381,6 @@ public partial class XemuCardViewModel : ObservableObject, ISelectable
             return string.Join("  ·  ", parts);
         }
     }
+
+    public void RefreshInfoLine() => OnPropertyChanged(nameof(InfoLine));
 }

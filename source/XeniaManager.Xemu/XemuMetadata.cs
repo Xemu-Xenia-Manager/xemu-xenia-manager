@@ -258,6 +258,15 @@ public class XemuMetadata
         if (string.IsNullOrEmpty(input)) return null;
         input = input.Trim();
 
+        if (input.StartsWith("titleid:", StringComparison.OrdinalIgnoreCase))
+        {
+            input = input["titleid:".Length..].Trim();
+        }
+        else if (input.StartsWith("tag:", StringComparison.OrdinalIgnoreCase))
+        {
+            input = input["tag:".Length..].Trim();
+        }
+
         // Title ID (8 hex)
         if (input.Length == 8 && IsHex(input))
         {
