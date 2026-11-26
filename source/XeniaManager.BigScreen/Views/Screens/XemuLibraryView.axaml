@@ -142,7 +142,15 @@
 
                     <Border Grid.Column="1"
                             IsVisible="{Binding SelectedCard, Converter={x:Static conv:ObjectConverters.IsNotNull}}">
-                        <card:XemuGameDetailsPanel DataContext="{Binding SelectedCard}" />
+                        <Grid>
+                            <Border IsVisible="{Binding IsListDetailsFocused, Converter={x:Static conv:BoolConverters.Not}}">
+                                <card:XemuGameDetailsPanel DataContext="{Binding SelectedCard}" />
+                            </Border>
+                            <Border IsVisible="{Binding IsListDetailsFocused}">
+                                <card:XemuGameInfoPanel x:Name="GameInfoPanel"
+                                                        DataContext="{Binding GameDetails}" />
+                            </Border>
+                        </Grid>
                     </Border>
 
                     <prim:EmptyState Grid.Column="0"
@@ -167,10 +175,10 @@
                                 Text="Back" />
                 <prim:InputHint Char="A"
                                 KeyColour="{DynamicResource HintKeyA}"
-                                Text="Play" />
+                                Text="{Binding ActivateHintText}" />
                 <prim:InputHint Char="X"
                                 KeyColour="{DynamicResource HintKeyX}"
-                                Text="Sort" />
+                                Text="{Binding XHintText}" />
                 <prim:InputHint Char="Y"
                                 KeyColour="{DynamicResource HintKeyY}"
                                 Text="Details" />

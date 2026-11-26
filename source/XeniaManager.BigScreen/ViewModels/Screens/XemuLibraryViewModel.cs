@@ -25,7 +25,11 @@ public partial class XemuLibraryViewModel : ScreenViewModel
 
     public ObservableCollection<XemuCardViewModel> Games { get; } = [];
 
+    public XemuGameDetailsViewModel GameDetails { get; }
+
     [ObservableProperty] private LibrarySort _sort = LibrarySort.Alphabetical;
+
+    [ObservableProperty] private bool _isListDetailsFocused;
 
     public string SortText
     {
@@ -37,6 +41,24 @@ public partial class XemuLibraryViewModel : ScreenViewModel
                 LibrarySort.LastPlayed => LocalizationHelper.GetText("Library.Sort.LastPlayed"),
                 _ => LocalizationHelper.GetText("Library.Sort.Alphabetical")
             };
+        }
+    }
+
+    public string ActivateHintText
+    {
+        get
+        {
+            return IsListView && !IsListDetailsFocused ? "Select" : "Play";
+        }
+    }
+
+    public string XHintText
+    {
+        get
+        {
+            return IsListView && IsListDetailsFocused
+                ? GameDetails.IsMoreInfoExpanded ? "Less Info" : "More Info"
+                : "Sort";
         }
     }
 
@@ -67,12 +89,15 @@ public partial class XemuLibraryViewModel : ScreenViewModel
     public XemuLibraryViewModel(
         SettingsViewModel settings,
         IModalService modalService,
-        XemuLibraryService libraryService)
+        XemuLibraryService libraryService,
+        XemuGameDetailsViewModel gameDetails)
         : base(settings, modalService)
     {
         _settings = settings;
         _libraryService = libraryService;
+        GameDetails = gameDetails;
         Games.CollectionChanged += OnGamesCollectionChanged;
+        GameDetails.PropertyChanged += OnGameDetailsPropertyChanged;
     }
 
     /// <summary>
@@ -81,6 +106,7 @@ public partial class XemuLibraryViewModel : ScreenViewModel
     public void Populate()
     {
         string? selectedId = Games.FirstOrDefault(g => g.IsSelected)?.Game.FilePath;
+        IsListDetailsFocused = false;
 
         foreach (XemuCardViewModel card in Games)
         {
@@ -133,6 +159,8 @@ public partial class XemuLibraryViewModel : ScreenViewModel
     /// </summary>
     public void ToggleView()
     {
+        IsListDetailsFocused = false;
+
         if (IsGridView)
         {
             IsGridView = false;
@@ -154,11 +182,43 @@ public partial class XemuLibraryViewModel : ScreenViewModel
         OnPropertyChanged(nameof(SortText));
     }
 
-    partial void OnIsListViewChanged(bool value) => OnPropertyChanged(nameof(IsCarouselView));
+    partial void OnIsListViewChanged(bool value)
+    {
+        OnPropertyChanged(nameof(IsCarouselView));
+        NotifyListHints();
+    }
 
     partial void OnIsGridViewChanged(bool value) => OnPropertyChanged(nameof(IsCarouselView));
 
+    partial void OnIsListDetailsFocusedChanged(bool value) => NotifyListHints();
+
     partial void OnSelectedCardChanged(XemuCardViewModel? value) => value?.EnsureBackCoverLoaded();
+
+    public void FocusListDetails()
+    {
+        if (SelectedCard == null)
+        {
+            return;
+        }
+
+        GameDetails.SetCard(SelectedCard);
+        IsListDetailsFocused = true;
+    }
+
+    public bool ReturnToListSelection()
+    {
+        if (!IsListDetailsFocused)
+        {
+            return false;
+        }
+
+        IsListDetailsFocused = false;
+        return true;
+    }
+
+    public event Action<int>? ListDetailsScrollRequested;
+
+    public void ScrollListDetails(int delta) => ListDetailsScrollRequested?.Invoke(delta);
 
     private void OnGamesCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
@@ -196,5 +256,19 @@ public partial class XemuLibraryViewModel : ScreenViewModel
         {
             SelectedCard = card;
         }
+    }
+
+    private void OnGameDetailsPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(XemuGameDetailsViewModel.IsMoreInfoExpanded))
+        {
+            OnPropertyChanged(nameof(XHintText));
+        }
+    }
+
+    private void NotifyListHints()
+    {
+        OnPropertyChanged(nameof(ActivateHintText));
+        OnPropertyChanged(nameof(XHintText));
     }
 }

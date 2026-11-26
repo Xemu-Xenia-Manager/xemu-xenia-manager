@@ -827,9 +827,9 @@ public partial class MainWindowViewModel : ViewModelBase
         Settings = new SettingsViewModel(backgroundService, profileService, gamepadService, modalService);
         Library = new LibraryViewModel(Settings, modalService);
         Gallery = new GalleryViewModel(Settings, screenshotLibraryService, modalService);
-        XemuLibrary = new XemuLibraryViewModel(Settings, modalService, xemuLibraryService);
         XemuSettings = new XemuSettingsViewModel(Settings, modalService, xemuBackend);
         XemuGameDetails = new XemuGameDetailsViewModel(Settings, modalService, xemuLibraryService, xemuBackend);
+        XemuLibrary = new XemuLibraryViewModel(Settings, modalService, xemuLibraryService, XemuGameDetails);
         Dashboard = new DashboardViewModel(backgroundService);
         Settings.AppearanceChanged += () => Dashboard.UpdateBackground(_lastSelectedGame?.BackgroundArt);
         Settings.CardImageChanged += () =>

@@ -9,6 +9,8 @@ namespace XeniaManager.BigScreen.Views.Screens;
 
 public partial class XemuLibraryView : UserControl
 {
+    private XemuLibraryViewModel? _viewModel;
+
     public XemuLibraryView()
     {
         InitializeComponent();
@@ -18,9 +20,18 @@ public partial class XemuLibraryView : UserControl
     protected override void OnDataContextChanged(EventArgs e)
     {
         base.OnDataContextChanged(e);
-        if (DataContext is XemuLibraryViewModel vm)
+
+        if (_viewModel != null)
         {
-            vm.PropertyChanged += OnViewModelPropertyChanged;
+            _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
+            _viewModel.ListDetailsScrollRequested -= OnListDetailsScrollRequested;
+        }
+
+        _viewModel = DataContext as XemuLibraryViewModel;
+        if (_viewModel != null)
+        {
+            _viewModel.PropertyChanged += OnViewModelPropertyChanged;
+            _viewModel.ListDetailsScrollRequested += OnListDetailsScrollRequested;
         }
     }
 
@@ -74,4 +85,6 @@ public partial class XemuLibraryView : UserControl
             GamesRow.ScrollIntoView(card);
         }
     }
+
+    private void OnListDetailsScrollRequested(int delta) => GameInfoPanel.ScrollLine(delta);
 }

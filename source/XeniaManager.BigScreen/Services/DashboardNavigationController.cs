@@ -390,8 +390,8 @@ public class DashboardNavigationController
     }
 
     /// <summary>
-    /// Xemu
-    /// <summary>
+    /// Moves the Xemu library selection by the given step, wrapping at both ends.
+    /// </summary>
     public void MoveXemuGameSelection(XemuLibraryViewModel library, int delta)
     {
         if (library.Games.Count == 0)
@@ -399,7 +399,7 @@ public class DashboardNavigationController
             return;
         }
 
-        SelectionHelper.MoveSelection(library.Games, delta);
+        SelectionHelper.MoveSelectionWrapped(library.Games, delta);
         ScrollXemuLibraryRequested?.Invoke();
     }
 

@@ -98,6 +98,33 @@ public static class SelectionHelper
     }
 
     /// <summary>
+    /// Moves the selection by the given step, wrapping at both ends. When
+    /// nothing is selected yet, the first card is selected instead.
+    /// </summary>
+    public static int MoveSelectionWrapped<T>(IList<T> items, int delta) where T : ISelectable
+    {
+        if (items.Count == 0)
+        {
+            return -1;
+        }
+
+        int index = IndexOfSelected(items);
+        if (index < 0)
+        {
+            SelectOnlyAt(items, 0);
+            return 0;
+        }
+
+        int target = (index + delta % items.Count + items.Count) % items.Count;
+        if (target != index)
+        {
+            SelectOnlyAt(items, target);
+        }
+
+        return target;
+    }
+
+    /// <summary>
     /// Replaces a collection with the given sorted items, keeping the selection on
     /// the same index so the viewport stays put (no fly-across). Clears the
     /// collection when the sorted list is empty.

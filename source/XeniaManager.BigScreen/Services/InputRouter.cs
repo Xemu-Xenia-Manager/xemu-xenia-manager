@@ -237,13 +237,25 @@ public class InputRouter(DashboardNavigationController navigation, IModalService
         switch (command)
         {
             case NavigationCommand.MoveLeft:
-                navigation.MoveXemuGameSelection(vm.XemuLibrary, -1);
+                if (!vm.XemuLibrary.IsListView)
+                {
+                    navigation.MoveXemuGameSelection(vm.XemuLibrary, -1);
+                }
+
                 break;
             case NavigationCommand.MoveRight:
-                navigation.MoveXemuGameSelection(vm.XemuLibrary, 1);
+                if (!vm.XemuLibrary.IsListView)
+                {
+                    navigation.MoveXemuGameSelection(vm.XemuLibrary, 1);
+                }
+
                 break;
             case NavigationCommand.MoveUp:
-                if (vm.XemuLibrary.IsGridView)
+                if (vm.XemuLibrary.IsListView && vm.XemuLibrary.IsListDetailsFocused)
+                {
+                    vm.XemuLibrary.ScrollListDetails(-1);
+                }
+                else if (vm.XemuLibrary.IsGridView)
                 {
                     navigation.MoveXemuGameSelection(vm.XemuLibrary, -vm.XemuLibrary.GridColumns);
                 }
@@ -254,7 +266,11 @@ public class InputRouter(DashboardNavigationController navigation, IModalService
 
                 break;
             case NavigationCommand.MoveDown:
-                if (vm.XemuLibrary.IsGridView)
+                if (vm.XemuLibrary.IsListView && vm.XemuLibrary.IsListDetailsFocused)
+                {
+                    vm.XemuLibrary.ScrollListDetails(1);
+                }
+                else if (vm.XemuLibrary.IsGridView)
                 {
                     navigation.MoveXemuGameSelection(vm.XemuLibrary, vm.XemuLibrary.GridColumns);
                 }
@@ -265,13 +281,33 @@ public class InputRouter(DashboardNavigationController navigation, IModalService
 
                 break;
             case NavigationCommand.CycleSort:
-                vm.XemuLibrary.CycleSort();
+                if (vm.XemuLibrary.IsListView && vm.XemuLibrary.IsListDetailsFocused)
+                {
+                    vm.XemuGameDetails.ToggleMoreInfo();
+                }
+                else
+                {
+                    vm.XemuLibrary.CycleSort();
+                }
+
                 break;
             case NavigationCommand.Activate:
-                DashboardNavigationController.LaunchXemuGame(vm);
+                if (vm.XemuLibrary.IsListView && !vm.XemuLibrary.IsListDetailsFocused)
+                {
+                    vm.XemuLibrary.FocusListDetails();
+                }
+                else
+                {
+                    DashboardNavigationController.LaunchXemuGame(vm);
+                }
+
                 break;
             case NavigationCommand.Back:
-                CloseOverlay(vm);
+                if (!vm.XemuLibrary.ReturnToListSelection())
+                {
+                    CloseOverlay(vm);
+                }
+
                 break;
             case NavigationCommand.ToggleView:
                 vm.XemuLibrary.ToggleView();
