@@ -5,6 +5,7 @@
              xmlns:vm="using:XeniaManager.BigScreen.ViewModels.Modals"
              xmlns:items="using:XeniaManager.BigScreen.ViewModels.Items"
              xmlns:modal="using:XeniaManager.BigScreen.Controls.Modals"
+             xmlns:views="using:XeniaManager.BigScreen.Views.Modals"
              xmlns:prof="using:XeniaManager.BigScreen.Controls.Profiles"
              xmlns:card="using:XeniaManager.BigScreen.Controls.Cards"
              xmlns:style="using:FluentAvalonia.Styling"
@@ -19,6 +20,9 @@
         </DataTemplate>
         <DataTemplate DataType="vm:AchievementFetchViewModel">
             <modal:AchievementFetchModal />
+        </DataTemplate>
+        <DataTemplate DataType="vm:FileBrowserViewModel">
+            <views:FileBrowserView />
         </DataTemplate>
         <DataTemplate DataType="items:ProfileItemViewModel">
             <prof:ProfileRow />

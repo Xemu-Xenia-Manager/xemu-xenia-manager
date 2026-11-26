@@ -264,6 +264,17 @@
     <sys:String x:Key="DiscSelection.Hint.Back">Natrag</sys:String>
     <sys:String x:Key="DiscSelection.Hint.Select">Odaberi</sys:String>
 
+    <!-- Xemu settings file browser -->
+    <sys:String x:Key="FileBrowser.Title">Odaberite datoteku za {0}</sys:String>
+    <sys:String x:Key="FileBrowser.ThisPC">Ovo računalo</sys:String>
+    <sys:String x:Key="FileBrowser.StartLocationMissing">Konfigurirana lokacija nije pronađena: {0}</sys:String>
+    <sys:String x:Key="FileBrowser.LoadFailed">Nije moguće pročitati ovu lokaciju: {0}</sys:String>
+    <sys:String x:Key="FileBrowser.Loading">Učitavanje...</sys:String>
+    <sys:String x:Key="FileBrowser.Empty">Ova lokacija je prazna.</sys:String>
+    <sys:String x:Key="FileBrowser.Hint.Back">Gore / Odustani</sys:String>
+    <sys:String x:Key="FileBrowser.Hint.OpenSelect">Otvori / Odaberi</sys:String>
+    <sys:String x:Key="FileBrowser.OpenFailed">Nije moguće otvoriti preglednik datoteka: {0}</sys:String>
+
     <!-- Config editor keys (ConfigUiSettings from Core) -->
     <sys:String x:Key="ConfigUiSettings.Section.APU">Zvuk</sys:String>
     <sys:String x:Key="ConfigUiSettings.Section.Content">Sadržaj</sys:String>

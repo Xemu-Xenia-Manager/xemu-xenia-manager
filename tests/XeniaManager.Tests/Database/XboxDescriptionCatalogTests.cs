@@ -124,4 +124,14 @@ public class XboxDescriptionCatalogTests
             }
         }
     }
+
+    [Test]
+    public void SourceFileUpdater_FindsDevelopmentCatalogFromBuildOutput()
+    {
+        XboxDescriptionSourceFileUpdater updater = new XboxDescriptionSourceFileUpdater();
+
+        Assert.That(updater.SourceFilePath, Is.Not.Null);
+        Assert.That(Path.GetFileName(updater.SourceFilePath), Is.EqualTo("xbox_descriptions.json"));
+        Assert.That(File.Exists(updater.SourceFilePath), Is.True);
+    }
 }

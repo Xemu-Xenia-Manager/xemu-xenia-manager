@@ -4,12 +4,13 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
-using Microsoft.Extensions.DependencyInjection;
 using XeniaManager.BigScreen.Models;
 using XeniaManager.BigScreen.Services;
 using XeniaManager.BigScreen.Utilities;
 using XeniaManager.BigScreen.ViewModels.Items;
+using XeniaManager.BigScreen.ViewModels.Modals;
 using XeniaManager.Core.Services;
+using XeniaManager.Core.Utilities;
 using XeniaManager.Logging;
 using XeniaManager.Xemu;
 
@@ -18,15 +19,22 @@ namespace XeniaManager.BigScreen.ViewModels.Screens;
 public partial class XemuSettingsViewModel : ScreenViewModel
 {
     private readonly IEmulatorBackend _backend;
+    private readonly IModalService _modalService;
     private XemuConfigRowViewModel? _editorRow;
 
     public ObservableCollection<XemuConfigRowViewModel> Rows { get; } = [];
 
-    public VirtualMouseService VirtualMouse { get; }
-
     [ObservableProperty] private string _statusMessage = "";
 
     [ObservableProperty] private bool _isSaveNotificationVisible;
+
+    public bool HasStatusMessage
+    {
+        get
+        {
+            return !string.IsNullOrWhiteSpace(StatusMessage);
+        }
+    }
 
     public event Action<XemuConfigRowViewModel>? RowSelectionChanged;
     public event Action<XemuConfigRowViewModel>? EditorOpened;
@@ -39,7 +47,7 @@ public partial class XemuSettingsViewModel : ScreenViewModel
         : base(settings, modalService)
     {
         _backend = backend;
-        VirtualMouse = new VirtualMouseService(App.Services.GetRequiredService<IGamepadInputService>());
+        _modalService = modalService;
         _ = LoadSettingsAsync();
     }
 
@@ -212,10 +220,7 @@ public partial class XemuSettingsViewModel : ScreenViewModel
                 MoveSelection(1);
                 return true;
             case NavigationCommand.MoveLeft:
-                CycleSelectedCombo(-1);
-                return true;
             case NavigationCommand.MoveRight:
-                CycleSelectedCombo(1);
                 return true;
             case NavigationCommand.Activate:
                 ActivateSelectedRow();
@@ -239,11 +244,6 @@ public partial class XemuSettingsViewModel : ScreenViewModel
         }
     }
 
-    /// <summary>
-    /// Raised when a path row's browse is activated, so the view can open the file picker.
-    /// </summary>
-    public event Action<XemuConfigRowViewModel>? BrowseRequested;
-
     private void ActivateSelectedRow()
     {
         XemuConfigRowViewModel? row = Rows.FirstOrDefault(r => r.IsSelected);
@@ -266,26 +266,31 @@ public partial class XemuSettingsViewModel : ScreenViewModel
 
         if (row.IsPath)
         {
-            BrowseRequested?.Invoke(row);
+            _ = BrowsePathAsync(row);
         }
     }
 
-    private void CycleSelectedCombo(int delta)
+    private async Task BrowsePathAsync(XemuConfigRowViewModel row)
     {
-        XemuConfigRowViewModel? row = Rows.FirstOrDefault(r => r.IsSelected);
-        if (row is not { IsComboBox: true })
+        StatusMessage = string.Empty;
+        try
         {
-            return;
+            string? path = await _modalService.ShowAsync(new FileBrowserViewModel(row.Label, row.PathValue));
+            if (path != null)
+            {
+                row.SetPath(path);
+                Logger.Info<XemuSettingsViewModel>($"{row.Label} set to '{path}'");
+            }
         }
-
-        if (row.ComboBoxOptions == null || row.ComboBoxOptions.Count == 0)
+        catch (Exception ex)
         {
-            return;
+            StatusMessage = string.Format(LocalizationHelper.GetText("FileBrowser.OpenFailed"), ex.Message);
+            Logger.Error<XemuSettingsViewModel>($"File browser failed for '{row.Label}'");
+            Logger.LogExceptionDetails<XemuSettingsViewModel>(ex);
         }
-
-        int current = row.SelectedIndex < 0 ? 0 : row.SelectedIndex;
-        row.SelectedIndex = (current + delta + row.ComboBoxOptions.Count) % row.ComboBoxOptions.Count;
     }
+
+    partial void OnStatusMessageChanged(string value) => OnPropertyChanged(nameof(HasStatusMessage));
 
     private void OpenEditor(XemuConfigRowViewModel row)
     {
@@ -326,6 +331,22 @@ public partial class XemuSettingsViewModel : ScreenViewModel
                 }
 
                 return true;
+            case NavigationCommand.MoveLeft:
+                if (row.IsComboBox && row.ComboBoxOptions != null && row.ComboBoxOptions.Count > 0)
+                {
+                    int current = row.SelectedIndex < 0 ? 0 : row.SelectedIndex;
+                    row.SelectedIndex = (current - 1 + row.ComboBoxOptions.Count) % row.ComboBoxOptions.Count;
+                }
+
+                return true;
+            case NavigationCommand.MoveRight:
+                if (row.IsComboBox && row.ComboBoxOptions != null && row.ComboBoxOptions.Count > 0)
+                {
+                    int current = row.SelectedIndex < 0 ? 0 : row.SelectedIndex;
+                    row.SelectedIndex = (current + 1) % row.ComboBoxOptions.Count;
+                }
+
+                return true;
             case NavigationCommand.Activate:
                 CloseEditor();
                 return true;
@@ -358,6 +379,7 @@ public partial class XemuSettingsViewModel : ScreenViewModel
 
                 await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
                 {
+                    StatusMessage = string.Empty;
                     ShowSaveNotification();
                 });
             }

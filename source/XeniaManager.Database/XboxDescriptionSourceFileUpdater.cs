@@ -13,6 +13,14 @@ public sealed class XboxDescriptionSourceFileUpdater
     {
     }
 
+    public string? SourceFilePath
+    {
+        get
+        {
+            return _filePath;
+        }
+    }
+
     internal XboxDescriptionSourceFileUpdater(string? filePath)
     {
         _filePath = filePath;

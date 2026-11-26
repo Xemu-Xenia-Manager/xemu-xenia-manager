@@ -264,6 +264,17 @@
     <sys:String x:Key="DiscSelection.Hint.Back">Back</sys:String>
     <sys:String x:Key="DiscSelection.Hint.Select">Select</sys:String>
 
+    <!-- Xemu settings file browser -->
+    <sys:String x:Key="FileBrowser.Title">Select a file for {0}</sys:String>
+    <sys:String x:Key="FileBrowser.ThisPC">This PC</sys:String>
+    <sys:String x:Key="FileBrowser.StartLocationMissing">The configured location was not found: {0}</sys:String>
+    <sys:String x:Key="FileBrowser.LoadFailed">Could not read this location: {0}</sys:String>
+    <sys:String x:Key="FileBrowser.Loading">Loading...</sys:String>
+    <sys:String x:Key="FileBrowser.Empty">This location is empty.</sys:String>
+    <sys:String x:Key="FileBrowser.Hint.Back">Up / Cancel</sys:String>
+    <sys:String x:Key="FileBrowser.Hint.OpenSelect">Open / Select</sys:String>
+    <sys:String x:Key="FileBrowser.OpenFailed">Could not open the file browser: {0}</sys:String>
+
     <!-- Config editor keys (ConfigUiSettings from Core) -->
     <sys:String x:Key="ConfigUiSettings.Section.APU">Audio</sys:String>
     <sys:String x:Key="ConfigUiSettings.Section.Content">Content</sys:String>

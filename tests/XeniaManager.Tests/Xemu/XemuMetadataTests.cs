@@ -23,8 +23,11 @@ public class XemuMetadataTests
             await metadata.LoadAsync();
 
             (string? name, _, _) = metadata.Lookup(input)!.Value;
+            (string? rating, string? resolvedTitleId) = metadata.GetCompatibilityByTitleId("55530043");
 
             Assert.That(name, Is.EqualTo("America's Army - Rise of the Soldier"));
+            Assert.That(rating, Is.EqualTo("Playable"));
+            Assert.That(resolvedTitleId, Is.EqualTo("55530043"));
         }
         finally
         {

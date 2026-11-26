@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.IO;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -180,6 +181,15 @@ public partial class XemuCardViewModel : ObservableObject, ISelectable
     {
         _game = game;
         Title = game.Name;
+        _game.PropertyChanged += OnGamePropertyChanged;
+    }
+
+    private void OnGamePropertyChanged(object? sender, PropertyChangedEventArgs eventArgs)
+    {
+        if (eventArgs.PropertyName == nameof(GameEntry.BoxArtPath))
+        {
+            RefreshArt();
+        }
     }
 
     private static Bitmap? _placeholderArt;

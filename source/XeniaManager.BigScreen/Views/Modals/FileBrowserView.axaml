@@ -1,0 +1,118 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:XeniaManager.BigScreen.ViewModels.Modals"
+             xmlns:prim="using:XeniaManager.BigScreen.Controls.Primitives"
+             xmlns:fluent="using:FluentIcons.Avalonia.Fluent"
+             x:Class="XeniaManager.BigScreen.Views.Modals.FileBrowserView"
+             x:DataType="vm:FileBrowserViewModel">
+    <Grid>
+        <Border Background="{DynamicResource ModalCardScrim}" />
+        <Border Classes="modal-card"
+                Width="1120"
+                MaxHeight="860"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center">
+            <Grid RowDefinitions="Auto,Auto,*,Auto"
+                  RowSpacing="18">
+                <TextBlock Text="{Binding Title}"
+                           FontSize="26"
+                           FontWeight="Bold"
+                           Foreground="{DynamicResource TextPrimary}"
+                           TextWrapping="Wrap" />
+
+                <Border Grid.Row="1"
+                        Padding="16,12"
+                        Background="{DynamicResource CardBackground}"
+                        BorderBrush="{DynamicResource CardBorderInner}"
+                        BorderThickness="1"
+                        CornerRadius="8">
+                    <Grid ColumnDefinitions="Auto,*"
+                          ColumnSpacing="12">
+                        <fluent:SymbolIcon Symbol="FolderOpen"
+                                           FontSize="22"
+                                           Foreground="{DynamicResource AccentColor}"
+                                           VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1"
+                                   Text="{Binding LocationDisplay}"
+                                   FontSize="16"
+                                   Foreground="{DynamicResource TextPrimary}"
+                                   TextTrimming="CharacterEllipsis"
+                                   VerticalAlignment="Center" />
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Row="2"
+                      RowDefinitions="Auto,*"
+                      RowSpacing="10">
+                    <TextBlock Text="{Binding ErrorMessage}"
+                               FontSize="14"
+                               Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                               TextWrapping="Wrap"
+                               IsVisible="{Binding HasError}" />
+
+                    <Grid Grid.Row="1">
+                        <ListBox ItemsSource="{Binding Entries}"
+                                 SelectedItem="{Binding SelectedEntry, Mode=TwoWay}"
+                                 SelectionMode="Single"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 IsVisible="{Binding !IsLoading}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:FileBrowserEntryViewModel">
+                                    <Border Classes="settings-card settings-row"
+                                            Classes.selected="{Binding IsSelected}"
+                                            Margin="0,0,0,8">
+                                        <Grid ColumnDefinitions="Auto,*"
+                                              ColumnSpacing="16">
+                                            <fluent:SymbolIcon Symbol="Folder"
+                                                               FontSize="22"
+                                                               Foreground="{DynamicResource AccentColor}"
+                                                               IsVisible="{Binding IsDirectory}"
+                                                               VerticalAlignment="Center" />
+                                            <fluent:SymbolIcon Grid.Column="0"
+                                                               Symbol="Document"
+                                                               FontSize="22"
+                                                               Foreground="{DynamicResource TextSecondary}"
+                                                               IsVisible="{Binding !IsDirectory}"
+                                                               VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{Binding Name}"
+                                                       FontSize="17"
+                                                       Foreground="{DynamicResource TextPrimary}"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <TextBlock Text="{DynamicResource FileBrowser.Loading}"
+                                   FontSize="18"
+                                   Foreground="{DynamicResource TextSecondary}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   IsVisible="{Binding IsLoading}" />
+                        <TextBlock Text="{DynamicResource FileBrowser.Empty}"
+                                   FontSize="18"
+                                   Foreground="{DynamicResource TextSecondary}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   IsVisible="{Binding IsEmpty}" />
+                    </Grid>
+                </Grid>
+
+                <StackPanel Grid.Row="3"
+                            Classes="hint-bar"
+                            IsVisible="{Binding IsHintBarVisible}">
+                    <prim:InputHint Char="B"
+                                    KeyColour="{DynamicResource HintKeyB}"
+                                    Text="{DynamicResource FileBrowser.Hint.Back}" />
+                    <prim:InputHint Char="A"
+                                    KeyColour="{DynamicResource HintKeyA}"
+                                    Text="{DynamicResource FileBrowser.Hint.OpenSelect}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

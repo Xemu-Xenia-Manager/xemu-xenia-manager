@@ -16,6 +16,7 @@ using XeniaManager.BigScreen.ViewModels.Items;
 using XeniaManager.BigScreen.ViewModels.Modals;
 using XeniaManager.Core.Constants;
 using XeniaManager.Core.Services;
+using XeniaManager.Core.Utilities;
 using XeniaManager.Database;
 using XeniaManager.Database.Models.Xbox;
 using XeniaManager.Logging;
@@ -40,8 +41,6 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
 
     public ObservableCollection<XemuConfigRowViewModel> PerGameRows { get; } = [];
     public ObservableCollection<GameInfoRow> MoreInfoRows { get; } = [];
-
-    public VirtualMouseService VirtualMouse { get; }
 
     [ObservableProperty] private XemuCardViewModel? _selectedCard;
 
@@ -88,7 +87,7 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
     {
         get
         {
-            return IsGameInfoTab ? (IsMoreInfoExpanded ? "Less Info" : "More Info") : "Save";
+            return IsGameInfoTab ? IsMoreInfoExpanded ? "Less Info" : "More Info" : "Save";
         }
     }
 
@@ -140,7 +139,6 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
     public event Action<XemuConfigRowViewModel>? RowSelectionChanged;
     public event Action<XemuConfigRowViewModel>? EditorOpened;
     public event Action? EditorClosed;
-    public event Action<XemuConfigRowViewModel>? BrowseRequested;
 
     public XemuGameDetailsViewModel(
         SettingsViewModel settings,
@@ -155,7 +153,6 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
         _descriptionMatchStore = new XboxDescriptionMatchStore(
             Path.Combine(AppPaths.ConfigDirectory, "xbox-description-matches.json"));
         _descriptionSourceFileUpdater = new XboxDescriptionSourceFileUpdater();
-        VirtualMouse = new VirtualMouseService(App.Services.GetRequiredService<IGamepadInputService>());
     }
 
     public void SetCard(XemuCardViewModel card)
@@ -391,10 +388,7 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
                 MoveSelection(1);
                 return true;
             case NavigationCommand.MoveLeft:
-                CycleSelectedCombo(-1);
-                return true;
             case NavigationCommand.MoveRight:
-                CycleSelectedCombo(1);
                 return true;
             case NavigationCommand.Activate:
                 ActivateSelectedRow();
@@ -545,6 +539,7 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
             XboxDescription? savedMatch = catalog.FindById(savedId.Value);
             if (savedMatch != null)
             {
+                await RememberDescriptionMatchAsync(game, savedMatch);
                 return savedMatch;
             }
 
@@ -601,14 +596,11 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
             throw new InvalidDataException($"Selected Xbox description ID {selectedId.Value} was not found.");
         }
 
-        await RememberDescriptionMatchAsync(game, selected, true);
+        await RememberDescriptionMatchAsync(game, selected);
         return selected;
     }
 
-    private async Task RememberDescriptionMatchAsync(
-        GameEntry game,
-        XboxDescription description,
-        bool updateSourceFile = false)
+    private async Task RememberDescriptionMatchAsync(GameEntry game, XboxDescription description)
     {
         string? titleId = GetGameTitleId(game);
         try
@@ -624,11 +616,16 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
             return;
         }
 
-        if (updateSourceFile && !string.IsNullOrWhiteSpace(titleId))
+        if (!string.IsNullOrWhiteSpace(titleId))
         {
             try
             {
-                await _descriptionSourceFileUpdater.AddTitleIdAsync(description.Id, titleId);
+                bool updated = await _descriptionSourceFileUpdater.AddTitleIdAsync(description.Id, titleId);
+                if (updated)
+                {
+                    Logger.Info<XemuGameDetailsViewModel>(
+                        $"Added title ID '{titleId}' to the descriptions source '{_descriptionSourceFileUpdater.SourceFilePath}'");
+                }
             }
             catch (Exception ex)
             {
@@ -637,6 +634,53 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
                 Logger.LogExceptionDetails<XemuGameDetailsViewModel>(ex);
                 MoreInfoMessage = "Match saved locally, but the development descriptions source could not be updated.";
             }
+        }
+    }
+
+    private async Task<bool?> TryUpdateDescriptionForRenamedGameAsync(
+        string titleId,
+        string previousName,
+        string resolvedName)
+    {
+        try
+        {
+            XboxDescriptionCatalog catalog = await XboxDescriptionDatabase.LoadAsync();
+            int? descriptionId = await _descriptionMatchStore.FindAsync(titleId, previousName);
+            descriptionId ??= await _descriptionMatchStore.FindAsync(null, previousName);
+
+            if (!descriptionId.HasValue)
+            {
+                IReadOnlyList<XboxDescription> exactMatches = catalog.FindExactNameMatches(resolvedName);
+                if (exactMatches.Count != 1)
+                {
+                    return false;
+                }
+
+                descriptionId = exactMatches[0].Id;
+            }
+
+            if (catalog.FindById(descriptionId.Value) == null)
+            {
+                return false;
+            }
+
+            await _descriptionMatchStore.SaveAsync(titleId, resolvedName, descriptionId.Value);
+            bool updated = await _descriptionSourceFileUpdater.AddTitleIdAsync(descriptionId.Value, titleId);
+            if (updated)
+            {
+                Logger.Info<XemuGameDetailsViewModel>(
+                    $"Added title ID '{titleId}' to the descriptions source '{_descriptionSourceFileUpdater.SourceFilePath}'");
+            }
+
+            return updated;
+        }
+        catch (Exception ex)
+        {
+            Logger.Warning<XemuGameDetailsViewModel>(
+                $"Could not update the descriptions source after renaming '{previousName}'");
+            Logger.LogExceptionDetails<XemuGameDetailsViewModel>(ex);
+            StatusMessage = "The file was renamed, but its descriptions catalog link could not be updated.";
+            return null;
         }
     }
 
@@ -964,7 +1008,26 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
 
         if (row.IsPath)
         {
-            BrowseRequested?.Invoke(row);
+            _ = BrowsePathAsync(row);
+        }
+    }
+
+    private async Task BrowsePathAsync(XemuConfigRowViewModel row)
+    {
+        try
+        {
+            string? path = await _modalService.ShowAsync(new FileBrowserViewModel(row.Label, row.PathValue));
+            if (path != null)
+            {
+                row.SetPath(path);
+                Logger.Info<XemuGameDetailsViewModel>($"{row.Label} set to '{path}'");
+            }
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = string.Format(LocalizationHelper.GetText("FileBrowser.OpenFailed"), ex.Message);
+            Logger.Error<XemuGameDetailsViewModel>($"File browser failed for '{row.Label}'");
+            Logger.LogExceptionDetails<XemuGameDetailsViewModel>(ex);
         }
     }
 
@@ -983,6 +1046,7 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
             return;
         }
 
+        StatusMessage = string.Empty;
         IModalService modalService = App.Services.GetRequiredService<IModalService>();
         GameEntry game = SelectedCard.Game;
 
@@ -1048,6 +1112,7 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
             return;
         }
 
+        string? resolvedTitleId = lookup.Value.titleId ?? GetGameTitleId(game);
         string safeFileName = XemuGameFileName.FromTitle(newName);
         if (string.IsNullOrWhiteSpace(safeFileName))
         {
@@ -1069,7 +1134,7 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
         string newPath = Path.Combine(dir, targetFileName);
 
         // Step 3: Confirm with FOUND game identity
-        string? subtitle = BuildIdentitySubtitle(newName, lookup.Value.rating, lookup.Value.titleId);
+        string? subtitle = BuildIdentitySubtitle(newName, lookup.Value.rating, resolvedTitleId);
         subtitle = string.IsNullOrWhiteSpace(subtitle)
             ? $"File name: {targetFileName}"
             : $"{subtitle}{Environment.NewLine}File name: {targetFileName}";
@@ -1084,6 +1149,7 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
         // Step 4: File.Move + re-enrich
         try
         {
+            string originalName = game.Name;
             bool isSamePath = string.Equals(
                 sourcePath,
                 Path.GetFullPath(newPath),
@@ -1103,10 +1169,10 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
             game.Name = newName;
             game.FilePath = newPath;
             game.CompatibilityStatus = lookup.Value.rating;
-            game.TitleId = lookup.Value.titleId;
-            if (lookup.Value.titleId != null)
+            game.TitleId = resolvedTitleId;
+            if (resolvedTitleId != null)
             {
-                game.Tag = _libraryService.Metadata.GetTagFromTitleId(lookup.Value.titleId);
+                game.Tag = _libraryService.Metadata.GetTagFromTitleId(resolvedTitleId);
             }
 
             game.BoxArtPath = _libraryService.Metadata.GetBoxArtPath(newName);
@@ -1125,10 +1191,24 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
                 _ = LoadMoreInfoAsync(game);
             }
 
-            Logger.Info<XemuGameDetailsViewModel>($"Renamed to '{newName}' → {lookup.Value.titleId}, {lookup.Value.rating}");
-            StatusMessage = isSamePath
-                ? $"File is already named '{targetFileName}'."
-                : $"Renamed file to '{targetFileName}'.";
+            Logger.Info<XemuGameDetailsViewModel>($"Renamed to '{newName}' → {resolvedTitleId}, {lookup.Value.rating}");
+            bool? descriptionUpdated = string.IsNullOrWhiteSpace(resolvedTitleId)
+                ? false
+                : await TryUpdateDescriptionForRenamedGameAsync(
+                    resolvedTitleId,
+                    originalName,
+                    newName);
+
+            if (descriptionUpdated.HasValue)
+            {
+                StatusMessage = isSamePath
+                    ? $"File is already named '{targetFileName}'."
+                    : $"Renamed file to '{targetFileName}'.";
+                if (descriptionUpdated.Value)
+                {
+                    StatusMessage += " Linked the Xbox title ID in the descriptions catalog.";
+                }
+            }
         }
         catch (Exception ex)
         {
@@ -1162,23 +1242,6 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
     private static bool IsAllowedGameLookupCharacter(char character)
         => char.IsLetterOrDigit(character)
            || character is ' ' or '.' or '-' or ':' or '/' or '_';
-
-    private void CycleSelectedCombo(int delta)
-    {
-        XemuConfigRowViewModel? row = PerGameRows.FirstOrDefault(r => r.IsSelected);
-        if (row is not { IsComboBox: true })
-        {
-            return;
-        }
-
-        if (row.ComboBoxOptions == null || row.ComboBoxOptions.Count == 0)
-        {
-            return;
-        }
-
-        int current = row.SelectedIndex < 0 ? 0 : row.SelectedIndex;
-        row.SelectedIndex = (current + delta + row.ComboBoxOptions.Count) % row.ComboBoxOptions.Count;
-    }
 
     private void OpenEditor(XemuConfigRowViewModel row)
     {
@@ -1217,6 +1280,22 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
 
                 return true;
             case NavigationCommand.MoveDown:
+                if (row.IsComboBox && row.ComboBoxOptions != null && row.ComboBoxOptions.Count > 0)
+                {
+                    int current = row.SelectedIndex < 0 ? 0 : row.SelectedIndex;
+                    row.SelectedIndex = (current + 1) % row.ComboBoxOptions.Count;
+                }
+
+                return true;
+            case NavigationCommand.MoveLeft:
+                if (row.IsComboBox && row.ComboBoxOptions != null && row.ComboBoxOptions.Count > 0)
+                {
+                    int current = row.SelectedIndex < 0 ? 0 : row.SelectedIndex;
+                    row.SelectedIndex = (current - 1 + row.ComboBoxOptions.Count) % row.ComboBoxOptions.Count;
+                }
+
+                return true;
+            case NavigationCommand.MoveRight:
                 if (row.IsComboBox && row.ComboBoxOptions != null && row.ComboBoxOptions.Count > 0)
                 {
                     int current = row.SelectedIndex < 0 ? 0 : row.SelectedIndex;

@@ -234,6 +234,19 @@ public class XemuMetadata
         return (entry.Rating, entry.TitleId);
     }
 
+    public (string? rating, string? titleId) GetCompatibilityByTitleId(string? titleId)
+    {
+        if (string.IsNullOrWhiteSpace(titleId))
+        {
+            return (null, null);
+        }
+
+        string normalizedId = NormalizeTitleId(titleId);
+        TitleEntry? entry = _titles.FirstOrDefault(candidate =>
+            string.Equals(candidate.TitleId, normalizedId, StringComparison.OrdinalIgnoreCase));
+        return entry == null ? (null, null) : (entry.Rating, entry.TitleId);
+    }
+
     public string? ResolveTitleIdFromTag(string tag)
     {
         if (string.IsNullOrEmpty(tag) || !tag.Contains('/'))
