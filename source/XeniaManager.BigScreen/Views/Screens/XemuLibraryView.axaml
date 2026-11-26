@@ -13,160 +13,171 @@
              x:Class="XeniaManager.BigScreen.Views.Screens.XemuLibraryView"
              x:DataType="vm:XemuLibraryViewModel"
              Background="{Binding ScreenBackground}">
-    <Grid RowDefinitions="Auto, *, Auto"
-          Margin="60">
-        <Grid Grid.Row="0"
-              ColumnDefinitions="*, Auto"
-              Margin="0,20,0,30">
-            <TextBlock Grid.Column="0"
-                       Text="Xemu Library"
-                       Classes="screen-title" />
-            <prim:IconStat Grid.Column="1"
-                           Icon="ArrowSort"
-                           Stat="{Binding SortText}"
-                           IconRotation="90"
-                           IconSize="26"
-                           Spacing="16"
-                           VerticalAlignment="Center"
-                           FontSize="24" />
-        </Grid>
+    <Grid>
+        <Image Source="{Binding SelectedCard.BackCoverArt}"
+               Stretch="UniformToFill"
+               Opacity="0.65"
+               IsHitTestVisible="False" />
+        <Border Background="#800A0C10"
+                IsHitTestVisible="False" />
+        <Border Background="{DynamicResource BackgroundVignette}"
+                IsHitTestVisible="False" />
 
-        <Grid Grid.Row="1"
-              Margin="0,20">
-            <!-- CAROUSEL VIEW -->
-            <Grid IsVisible="{Binding IsCarouselView}">
-                <ScrollViewer x:Name="SvCarousel"
-                              HorizontalScrollBarVisibility="Hidden"
-                              VerticalScrollBarVisibility="Disabled">
-                    <ItemsControl x:Name="GamesRow"
-                                  ItemsSource="{Binding Games}"
-                                  Margin="0,40,0,0"
-                                  VerticalAlignment="Top">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate DataType="items:XemuCardViewModel">
-                                <card:XemuLibraryCard />
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <StackPanel Orientation="Horizontal"
-                                            Spacing="20" />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                    </ItemsControl>
-                </ScrollViewer>
-
-                <prim:EmptyState IsVisible="{Binding ShowEmptyStub}"
-                                 Symbol="XboxController"
-                                 Text="No Xemu games found"
-                                 SymbolSize="72"
-                                 TextSize="24"
-                                 Width="320"
-                                 Height="200"
-                                 HorizontalAlignment="Center"
-                                 VerticalAlignment="Center" />
+        <Grid RowDefinitions="Auto, *, Auto"
+              Margin="60">
+            <Grid Grid.Row="0"
+                  ColumnDefinitions="*, Auto"
+                  Margin="0,20,0,30">
+                <TextBlock Grid.Column="0"
+                           Text="Xemu Library"
+                           Classes="screen-title" />
+                <prim:IconStat Grid.Column="1"
+                               Icon="ArrowSort"
+                               Stat="{Binding SortText}"
+                               IconRotation="90"
+                               IconSize="26"
+                               Spacing="16"
+                               VerticalAlignment="Center"
+                               FontSize="24" />
             </Grid>
 
-            <!-- GRID VIEW -->
-            <Grid IsVisible="{Binding IsGridView}">
-                <ScrollViewer x:Name="SvGrid"
-                              HorizontalScrollBarVisibility="Disabled"
-                              VerticalScrollBarVisibility="Hidden">
-                    <ItemsControl x:Name="GamesGrid"
-                                  ItemsSource="{Binding Games}"
-                                  Margin="0,20">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate DataType="items:XemuCardViewModel">
-                                <card:XemuLibraryCard />
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <WrapPanel Orientation="Horizontal" />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                    </ItemsControl>
-                </ScrollViewer>
-
-                <prim:EmptyState IsVisible="{Binding ShowEmptyStub}"
-                                 Symbol="XboxController"
-                                 Text="No Xemu games found"
-                                 SymbolSize="72"
-                                 TextSize="24"
-                                 Width="320"
-                                 Height="200"
-                                 HorizontalAlignment="Center"
-                                 VerticalAlignment="Center" />
-            </Grid>
-
-            <!-- LIST VIEW -->
-            <Grid ColumnDefinitions="3*,4*"
-                  ColumnSpacing="40"
-                  IsVisible="{Binding IsListView}">
-                <Border Grid.Column="0"
-                        Padding="14"
-                        Background="{DynamicResource CardBackground}"
-                        BorderBrush="{DynamicResource CardBorder}"
-                        BorderThickness="4"
-                        BoxShadow="{DynamicResource CardShadow}"
-                        CornerRadius="12">
-                    <ScrollViewer x:Name="SvList"
-                                  HorizontalScrollBarVisibility="Disabled"
-                                  VerticalScrollBarVisibility="Hidden">
-                        <ItemsControl x:Name="GamesList"
-                                      ItemsSource="{Binding Games}">
+            <Grid Grid.Row="1"
+                  Margin="0,20">
+                <!-- CAROUSEL VIEW -->
+                <Grid IsVisible="{Binding IsCarouselView}">
+                    <ScrollViewer x:Name="SvCarousel"
+                                  HorizontalScrollBarVisibility="Hidden"
+                                  VerticalScrollBarVisibility="Disabled">
+                        <ItemsControl x:Name="GamesRow"
+                                      ItemsSource="{Binding Games}"
+                                      Margin="0,40,0,0"
+                                      VerticalAlignment="Top">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="items:XemuCardViewModel">
-                                    <card:XemuLibraryListItem />
+                                    <card:XemuLibraryCard />
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
-                                    <StackPanel Orientation="Vertical"
-                                                Spacing="16" />
+                                    <StackPanel Orientation="Horizontal"
+                                                Spacing="20" />
                                 </ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
                         </ItemsControl>
                     </ScrollViewer>
-                </Border>
 
-                <Border Grid.Column="1"
-                        IsVisible="{Binding SelectedCard, Converter={x:Static conv:ObjectConverters.IsNotNull}}">
-                    <card:XemuGameDetailsPanel DataContext="{Binding SelectedCard}" />
-                </Border>
+                    <prim:EmptyState IsVisible="{Binding ShowEmptyStub}"
+                                     Symbol="XboxController"
+                                     Text="No Xemu games found"
+                                     SymbolSize="72"
+                                     TextSize="24"
+                                     Width="320"
+                                     Height="200"
+                                     HorizontalAlignment="Center"
+                                     VerticalAlignment="Center" />
+                </Grid>
 
-                <prim:EmptyState Grid.Column="0"
-                                 Grid.ColumnSpan="2"
-                                 IsVisible="{Binding ShowEmptyStub}"
-                                 Symbol="XboxController"
-                                 Text="No Xemu games found"
-                                 SymbolSize="72"
-                                 TextSize="24"
-                                 Width="320"
-                                 Height="200"
-                                 HorizontalAlignment="Center"
-                                 VerticalAlignment="Center" />
+                <!-- GRID VIEW -->
+                <Grid IsVisible="{Binding IsGridView}">
+                    <ScrollViewer x:Name="SvGrid"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  VerticalScrollBarVisibility="Hidden">
+                        <ItemsControl x:Name="GamesGrid"
+                                      ItemsSource="{Binding Games}"
+                                      Margin="0,20">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="items:XemuCardViewModel">
+                                    <card:XemuLibraryCard />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <prim:EmptyState IsVisible="{Binding ShowEmptyStub}"
+                                     Symbol="XboxController"
+                                     Text="No Xemu games found"
+                                     SymbolSize="72"
+                                     TextSize="24"
+                                     Width="320"
+                                     Height="200"
+                                     HorizontalAlignment="Center"
+                                     VerticalAlignment="Center" />
+                </Grid>
+
+                <!-- LIST VIEW -->
+                <Grid ColumnDefinitions="3*,4*"
+                      ColumnSpacing="40"
+                      IsVisible="{Binding IsListView}">
+                    <Border Grid.Column="0"
+                            Padding="14"
+                            Background="{DynamicResource CardBackground}"
+                            BorderBrush="{DynamicResource CardBorder}"
+                            BorderThickness="4"
+                            BoxShadow="{DynamicResource CardShadow}"
+                            CornerRadius="12">
+                        <ScrollViewer x:Name="SvList"
+                                      HorizontalScrollBarVisibility="Disabled"
+                                      VerticalScrollBarVisibility="Hidden">
+                            <ItemsControl x:Name="GamesList"
+                                          ItemsSource="{Binding Games}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="items:XemuCardViewModel">
+                                        <card:XemuLibraryListItem />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Vertical"
+                                                    Spacing="16" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Border>
+
+                    <Border Grid.Column="1"
+                            IsVisible="{Binding SelectedCard, Converter={x:Static conv:ObjectConverters.IsNotNull}}">
+                        <card:XemuGameDetailsPanel DataContext="{Binding SelectedCard}" />
+                    </Border>
+
+                    <prim:EmptyState Grid.Column="0"
+                                     Grid.ColumnSpan="2"
+                                     IsVisible="{Binding ShowEmptyStub}"
+                                     Symbol="XboxController"
+                                     Text="No Xemu games found"
+                                     SymbolSize="72"
+                                     TextSize="24"
+                                     Width="320"
+                                     Height="200"
+                                     HorizontalAlignment="Center"
+                                     VerticalAlignment="Center" />
+                </Grid>
             </Grid>
-        </Grid>
 
-        <StackPanel Grid.Row="2"
-                    Classes="hint-bar"
-                    IsVisible="{Binding IsHintBarVisible}">
-            <prim:InputHint Char="B"
-                            KeyColour="{DynamicResource HintKeyB}"
-                            Text="Back" />
-            <prim:InputHint Char="A"
-                            KeyColour="{DynamicResource HintKeyA}"
-                            Text="Play" />
-            <prim:InputHint Char="X"
-                            KeyColour="{DynamicResource HintKeyX}"
-                            Text="Sort" />
-            <prim:InputHint Char="Y"
-                            KeyColour="{DynamicResource HintKeyY}"
-                            Text="Details" />
-            <prim:InputHint Icon="CaretLeft"
-                            KeyColour="{DynamicResource HintKeyBack}"
-                            Text="Swap View" />
-        </StackPanel>
+            <StackPanel Grid.Row="2"
+                        Classes="hint-bar"
+                        IsVisible="{Binding IsHintBarVisible}">
+                <prim:InputHint Char="B"
+                                KeyColour="{DynamicResource HintKeyB}"
+                                Text="Back" />
+                <prim:InputHint Char="A"
+                                KeyColour="{DynamicResource HintKeyA}"
+                                Text="Play" />
+                <prim:InputHint Char="X"
+                                KeyColour="{DynamicResource HintKeyX}"
+                                Text="Sort" />
+                <prim:InputHint Char="Y"
+                                KeyColour="{DynamicResource HintKeyY}"
+                                Text="Details" />
+                <prim:InputHint Icon="CaretLeft"
+                                KeyColour="{DynamicResource HintKeyBack}"
+                                Text="Swap View" />
+            </StackPanel>
+        </Grid>
     </Grid>
 </UserControl>

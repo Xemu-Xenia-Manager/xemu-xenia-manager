@@ -82,6 +82,12 @@ public partial class XemuLibraryViewModel : ScreenViewModel
     {
         string? selectedId = Games.FirstOrDefault(g => g.IsSelected)?.Game.FilePath;
 
+        foreach (XemuCardViewModel card in Games)
+        {
+            card.PropertyChanged -= OnCardPropertyChanged;
+        }
+
+        SelectedCard = null;
         Games.Clear();
         foreach (GameEntry game in _libraryService.Games)
         {
@@ -152,7 +158,7 @@ public partial class XemuLibraryViewModel : ScreenViewModel
 
     partial void OnIsGridViewChanged(bool value) => OnPropertyChanged(nameof(IsCarouselView));
 
-    partial void OnSelectedCardChanged(XemuCardViewModel? value) { }
+    partial void OnSelectedCardChanged(XemuCardViewModel? value) => value?.EnsureBackCoverLoaded();
 
     private void OnGamesCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
@@ -173,6 +179,10 @@ public partial class XemuLibraryViewModel : ScreenViewModel
             foreach (XemuCardViewModel card in e.OldItems.Cast<XemuCardViewModel>())
             {
                 card.PropertyChanged -= OnCardPropertyChanged;
+                if (ReferenceEquals(SelectedCard, card))
+                {
+                    SelectedCard = null;
+                }
             }
         }
 

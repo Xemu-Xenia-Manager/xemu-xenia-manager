@@ -363,6 +363,8 @@ public partial class XemuCardViewModel : ObservableObject, ISelectable
 
     partial void OnBoxArtChanged(Bitmap? value) => OnPropertyChanged(nameof(HasBoxArt));
 
+    partial void OnBackCoverArtChanged(Bitmap? value) => OnPropertyChanged(nameof(HasBackCover));
+
     public string InfoLine
     {
         get
