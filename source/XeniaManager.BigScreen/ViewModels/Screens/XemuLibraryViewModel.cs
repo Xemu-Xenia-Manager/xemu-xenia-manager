@@ -25,7 +25,11 @@ public partial class XemuLibraryViewModel : ScreenViewModel
 
     public ObservableCollection<XemuCardViewModel> Games { get; } = [];
 
+    public ObservableCollection<XemuCompatibilityCountViewModel> CompatibilitySummary { get; } = [];
+
     public XemuGameDetailsViewModel GameDetails { get; }
+
+    [ObservableProperty] private int _totalGameCount;
 
     [ObservableProperty] private LibrarySort _sort = LibrarySort.Alphabetical;
 
@@ -132,6 +136,7 @@ public partial class XemuLibraryViewModel : ScreenViewModel
             card.EnsureBackgroundLoaded();
         }
 
+        UpdateCompatibilitySummary();
         OnPropertyChanged(nameof(ShowEmptyStub));
     }
 
@@ -270,5 +275,34 @@ public partial class XemuLibraryViewModel : ScreenViewModel
     {
         OnPropertyChanged(nameof(ActivateHintText));
         OnPropertyChanged(nameof(XHintText));
+    }
+
+    private void UpdateCompatibilitySummary()
+    {
+        CompatibilitySummary.Clear();
+        TotalGameCount = Games.Count;
+
+        Dictionary<string, int> counts = Games
+            .GroupBy(
+                card => card.Game.CompatibilityStatus?.Trim() ?? string.Empty,
+                StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(group => group.Key, group => group.Count(), StringComparer.OrdinalIgnoreCase);
+
+        string[] knownStatuses = ["Broken", "Intro", "Starts", "Playable", "Perfect"];
+        foreach (string status in knownStatuses)
+        {
+            if (counts.TryGetValue(status, out int count) && count > 0)
+            {
+                CompatibilitySummary.Add(new XemuCompatibilityCountViewModel(status, count));
+            }
+        }
+
+        HashSet<string> knownStatusSet = new HashSet<string>(knownStatuses, StringComparer.OrdinalIgnoreCase);
+        int unknownCount = Games.Count(card =>
+            !knownStatusSet.Contains(card.Game.CompatibilityStatus?.Trim() ?? string.Empty));
+        if (unknownCount > 0)
+        {
+            CompatibilitySummary.Add(new XemuCompatibilityCountViewModel("Unknown", unknownCount));
+        }
     }
 }

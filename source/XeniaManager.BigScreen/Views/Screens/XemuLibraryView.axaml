@@ -28,9 +28,57 @@
             <Grid Grid.Row="0"
                   ColumnDefinitions="*, Auto"
                   Margin="0,20,0,30">
-                <TextBlock Grid.Column="0"
-                           Text="Xemu Library"
-                           Classes="screen-title" />
+                <StackPanel Grid.Column="0"
+                            Orientation="Horizontal"
+                            Spacing="22"
+                            VerticalAlignment="Center">
+                    <TextBlock Text="Xemu Library"
+                               Classes="screen-title" />
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="14"
+                                VerticalAlignment="Center">
+                        <ItemsControl ItemsSource="{Binding CompatibilitySummary}"
+                                      VerticalAlignment="Center">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal"
+                                                Spacing="12" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="items:XemuCompatibilityCountViewModel">
+                                    <StackPanel Orientation="Horizontal"
+                                                Spacing="5"
+                                                VerticalAlignment="Center"
+                                                ToolTip.Tip="{Binding Status}">
+                                        <Ellipse Width="10"
+                                                 Height="10"
+                                                 Fill="{Binding Brush}"
+                                                 VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding Count}"
+                                                   FontSize="17"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextPrimary}"
+                                                   VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <StackPanel Orientation="Horizontal"
+                                    Spacing="5"
+                                    VerticalAlignment="Center">
+                            <TextBlock Text="{Binding TotalGameCount}"
+                                       FontSize="17"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimary}"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Text="Xbox Games"
+                                       FontSize="15"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
                 <prim:IconStat Grid.Column="1"
                                Icon="ArrowSort"
                                Stat="{Binding SortText}"

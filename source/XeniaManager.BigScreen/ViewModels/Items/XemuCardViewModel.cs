@@ -115,16 +115,21 @@ public partial class XemuCardViewModel : ObservableObject, ISelectable
     {
         get
         {
-            return CompatStatus switch
-            {
-                "Perfect" => new SolidColorBrush(Color.Parse("#2196F3")),
-                "Playable" => new SolidColorBrush(Color.Parse("#4CAF50")),
-                "Starts" => new SolidColorBrush(Color.Parse("#FFC107")),
-                "Intro" => new SolidColorBrush(Color.Parse("#FF9800")),
-                "Broken" => new SolidColorBrush(Color.Parse("#F44336")),
-                _ => new SolidColorBrush(Color.Parse("#9E9E9E"))
-            };
+            return CompatibilityBrushFor(CompatStatus);
         }
+    }
+
+    public static IBrush CompatibilityBrushFor(string? status)
+    {
+        return status?.Trim().ToLowerInvariant() switch
+        {
+            "perfect" => new SolidColorBrush(Color.Parse("#2196F3")),
+            "playable" => new SolidColorBrush(Color.Parse("#4CAF50")),
+            "starts" => new SolidColorBrush(Color.Parse("#FFC107")),
+            "intro" => new SolidColorBrush(Color.Parse("#FF9800")),
+            "broken" => new SolidColorBrush(Color.Parse("#F44336")),
+            _ => new SolidColorBrush(Color.Parse("#9E9E9E"))
+        };
     }
 
     public IBrush SelectedBorderBrush
