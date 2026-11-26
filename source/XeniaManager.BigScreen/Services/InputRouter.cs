@@ -4,10 +4,12 @@ using Avalonia.Input;
 using Avalonia.VisualTree;
 using XeniaManager.BigScreen.Models;
 using XeniaManager.BigScreen.Services;
+using XeniaManager.BigScreen.Utilities;
 using XeniaManager.BigScreen.ViewModels.Items;
 using XeniaManager.BigScreen.Views.Screens;
 using XeniaManager.BigScreen.ViewModels.Shell;
 using XeniaManager.Core.Models;
+using ISelectable = XeniaManager.BigScreen.Utilities.ISelectable;
 
 namespace XeniaManager.BigScreen.Services;
 
@@ -56,7 +58,7 @@ public class InputRouter(DashboardNavigationController navigation, IModalService
     /// Activates the focused/selected element: the profile row opens the profile
     /// picker, the option row activates its screen, game cards launch.
     /// </summary>
-    private void Activate(MainWindowViewModel vm, GameCardViewModel? gameCard)
+    private void Activate(MainWindowViewModel vm, ISelectable? gameCard)
     {
         if (navigation.IsOnProfileRow)
         {
@@ -186,12 +188,17 @@ public class InputRouter(DashboardNavigationController navigation, IModalService
     /// Opens the game modal for the given card, or the currently selected
     /// dashboard card when none was passed.
     /// </summary>
-    private static void OpenGameDetails(MainWindowViewModel vm, GameCardViewModel? gameCard)
+    private static void OpenGameDetails(MainWindowViewModel vm, ISelectable? gameCard)
     {
         gameCard ??= vm.Dashboard.RecentGames.FirstOrDefault(g => g.IsSelected);
-        if (gameCard != null)
+        switch (gameCard)
         {
-            vm.OpenGameModal(gameCard.Game);
+            case GameCardViewModel xeniaGame:
+                vm.OpenGameModal(xeniaGame.Game);
+                break;
+            case XemuCardViewModel xemuGame:
+                vm.OpenXemuGameDetails(xemuGame);
+                break;
         }
     }
 
@@ -343,7 +350,7 @@ public class InputRouter(DashboardNavigationController navigation, IModalService
             }
 
             // B falls through to close
-            vm.OpenScreen(OverlayScreen.XemuLibrary);
+            vm.ReturnFromXemuGameDetails();
             return;
         }
 
@@ -356,7 +363,7 @@ public class InputRouter(DashboardNavigationController navigation, IModalService
                 }
                 else
                 {
-                    vm.OpenScreen(OverlayScreen.XemuLibrary);
+                    vm.ReturnFromXemuGameDetails();
                 }
 
                 break;
@@ -447,7 +454,7 @@ public class InputRouter(DashboardNavigationController navigation, IModalService
     /// Commands while the dashboard is showing: row movement, row switching
     /// and activation.
     /// </summary>
-    private void HandleDashboard(MainWindowViewModel vm, NavigationCommand command, GameCardViewModel? gameCard)
+    private void HandleDashboard(MainWindowViewModel vm, NavigationCommand command, ISelectable? gameCard)
     {
         switch (command)
         {
@@ -477,7 +484,7 @@ public class InputRouter(DashboardNavigationController navigation, IModalService
     /// (top modal), an overlay screen, or the dashboard. The source only matters
     /// for the settings screen, where keyboard and gamepad diverge.
     /// </summary>
-    private void Dispatch(MainWindowViewModel vm, NavigationCommand command, GameCardViewModel? gameCard,
+    private void Dispatch(MainWindowViewModel vm, NavigationCommand command, ISelectable? gameCard,
         bool fromGamepad)
     {
         if (modalService.Top is { } modal)
@@ -567,8 +574,8 @@ public class InputRouter(DashboardNavigationController navigation, IModalService
             return;
         }
 
-        GameCardViewModel? gameCard =
-            (focusManager?.GetFocusedElement() as Control)?.DataContext is GameCardViewModel card ? card : null;
+        ISelectable? gameCard =
+            (focusManager?.GetFocusedElement() as Control)?.DataContext is ISelectable card ? card : null;
         Dispatch(vm, command.Value, gameCard, false);
         e.Handled = true;
     }
@@ -590,7 +597,7 @@ public class InputRouter(DashboardNavigationController navigation, IModalService
             return;
         }
 
-        GameCardViewModel? gameCard = !vm.IsOverlayOpen && !navigation.IsOnOptionsRow
+        ISelectable? gameCard = !vm.IsOverlayOpen && !navigation.IsOnOptionsRow
             ? vm.Dashboard.RecentGames.FirstOrDefault(g => g.IsSelected)
             : null;
         Dispatch(vm, command.Value, gameCard, true);

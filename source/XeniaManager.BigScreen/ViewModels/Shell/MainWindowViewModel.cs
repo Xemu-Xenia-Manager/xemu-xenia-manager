@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using XeniaManager.BigScreen.Constants;
 using XeniaManager.BigScreen.Factories;
@@ -43,7 +44,9 @@ public partial class MainWindowViewModel : ViewModelBase
     /// The most recently selected game card (dashboard or library row). Drives the
     /// dynamic background, so selection in either row changes the artwork.
     /// </summary>
-    private GameCardViewModel? _lastSelectedGame;
+    private ISelectable? _lastSelectedGame;
+
+    private const int DashboardRecentGamesPerEmulator = 4;
 
     /// <summary>
     /// The screen that was open when the first modal was pushed, restored when
@@ -51,6 +54,8 @@ public partial class MainWindowViewModel : ViewModelBase
     /// back in the library instead of the dashboard).
     /// </summary>
     private ViewModelBase? _screenBeforeModal;
+
+    private ViewModelBase? _xemuGameDetailsReturnScreen;
 
     /// <summary>
     /// Whether any overlay is currently open.
@@ -278,19 +283,65 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         if (e.PropertyName == nameof(GameCardViewModel.IsSelected))
         {
-            if (sender is GameCardViewModel { IsSelected: true } card)
+            if (sender is ISelectable { IsSelected: true } card)
             {
                 _lastSelectedGame = card;
             }
         }
 
-        if (e.PropertyName is nameof(GameCardViewModel.IsSelected) or nameof(GameCardViewModel.BackgroundArt))
+        if (e.PropertyName is nameof(ISelectable.IsSelected) or nameof(GameCardViewModel.BackgroundArt))
         {
             if (!IsOverlayOpen)
             {
-                Dashboard.UpdateBackground(_lastSelectedGame?.BackgroundArt, true);
+                Dashboard.UpdateBackground(GetBackgroundArt(_lastSelectedGame), true);
             }
         }
+    }
+
+    private static Bitmap? GetBackgroundArt(ISelectable? card)
+    {
+        return card switch
+        {
+            GameCardViewModel gameCard => gameCard.BackgroundArt,
+            XemuCardViewModel xemuCard => xemuCard.BackgroundArt,
+            _ => null
+        };
+    }
+
+    private static string? GetRecentDashboardCardKey(ISelectable? card)
+    {
+        return card switch
+        {
+            GameCardViewModel gameCard => $"xenia:{gameCard.Game.GameId}",
+            XemuCardViewModel xemuCard => $"xemu:{xemuCard.Game.FilePath}",
+            _ => null
+        };
+    }
+
+    private void RebuildRecentDashboardCards(string? selectedCardKey)
+    {
+        Dashboard.RecentGames.Clear();
+
+        foreach (Game game in _gameLibraryService.GetRecentGames(DashboardRecentGamesPerEmulator))
+        {
+            Dashboard.RecentGames.Add(CreateRecentGameCard(game));
+        }
+
+        Dashboard.XemuRecentStartIndex = Dashboard.RecentGames.Count;
+
+        foreach (GameEntry game in _xemuLibraryService.Games
+                     .OrderByDescending(game => game.LastPlayed)
+                     .ThenBy(game => game.Name, StringComparer.OrdinalIgnoreCase)
+                     .Take(DashboardRecentGamesPerEmulator))
+        {
+            Dashboard.RecentGames.Add(CreateRecentXemuGameCard(game));
+        }
+
+        ISelectable? target = selectedCardKey == null
+            ? null
+            : Dashboard.RecentGames.FirstOrDefault(card =>
+                StringComparer.OrdinalIgnoreCase.Equals(GetRecentDashboardCardKey(card), selectedCardKey));
+        (target ?? Dashboard.RecentGames.FirstOrDefault())?.IsSelected = true;
     }
 
     /// <summary>
@@ -328,6 +379,13 @@ public partial class MainWindowViewModel : ViewModelBase
         return card;
     }
 
+    private XemuCardViewModel CreateRecentXemuGameCard(GameEntry game)
+    {
+        XemuCardViewModel card = new XemuCardViewModel(game);
+        card.PropertyChanged += OnGameCardPropertyChanged;
+        return card;
+    }
+
     /// <summary>
     /// Applies the live gamepad connection/battery state from the gamepad service.
     /// </summary>
@@ -359,7 +417,7 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         Logger.Info<MainWindowViewModel>("Closing overlay");
         CurrentScreen = null;
-        Dashboard.UpdateBackground(_lastSelectedGame?.BackgroundArt, true);
+        Dashboard.UpdateBackground(GetBackgroundArt(_lastSelectedGame), true);
     }
 
     /// <summary>
@@ -392,14 +450,24 @@ public partial class MainWindowViewModel : ViewModelBase
     /// </summary>
     public void OpenXemuGameDetails(XemuCardViewModel card)
     {
+        _xemuGameDetailsReturnScreen = CurrentScreen;
         XemuGameDetails.SetCard(card);
         OpenScreen(OverlayScreen.XemuGameDetails);
     }
 
+    public void ReturnFromXemuGameDetails()
+    {
+        CurrentScreen = _xemuGameDetailsReturnScreen;
+        _xemuGameDetailsReturnScreen = null;
+    }
+
     private async Task RefreshXemuLibrary()
     {
+        string? recentSelectedId = GetRecentDashboardCardKey(
+            Dashboard.RecentGames.FirstOrDefault(game => game.IsSelected));
         await _xemuLibraryService.RefreshAsync();
         XemuLibrary.Populate();
+        RebuildRecentDashboardCards(recentSelectedId);
         Logger.Debug<MainWindowViewModel>("Xemu library refreshed");
     }
 
@@ -459,10 +527,10 @@ public partial class MainWindowViewModel : ViewModelBase
     private async Task RebuildCards()
     {
         string? librarySelectedId = Library.Games.FirstOrDefault(g => g.IsSelected)?.Game.GameId;
-        string? recentSelectedId = Dashboard.RecentGames.FirstOrDefault(g => g.IsSelected)?.Game.GameId;
+        string? recentSelectedId = GetRecentDashboardCardKey(
+            Dashboard.RecentGames.FirstOrDefault(game => game.IsSelected));
 
         Library.Games.Clear();
-        Dashboard.RecentGames.Clear();
 
         (Game Game, GameStatInfo? Stats)[] games = await LoadGameStatsAsync();
 
@@ -471,15 +539,10 @@ public partial class MainWindowViewModel : ViewModelBase
             Library.Games.Add(CreateGameCard(game, stats));
         }
 
-        foreach (Game game in _gameLibraryService.GetRecentGames(AppConstants.RecentGamesLimit))
-        {
-            Dashboard.RecentGames.Add(CreateRecentGameCard(game));
-        }
+        RebuildRecentDashboardCards(recentSelectedId);
 
         (Library.Games.FirstOrDefault(g => g.Game.GameId == librarySelectedId) ?? Library.Games.FirstOrDefault())
             ?.IsSelected = true;
-        (Dashboard.RecentGames.FirstOrDefault(g => g.Game.GameId == recentSelectedId) ??
-         Dashboard.RecentGames.FirstOrDefault())?.IsSelected = true;
 
         LibraryRefreshed?.Invoke(this, EventArgs.Empty);
         Logger.Debug<MainWindowViewModel>(
@@ -717,10 +780,7 @@ public partial class MainWindowViewModel : ViewModelBase
             SplashStages.LoadingDashboard, cancellationToken, () =>
             {
                 _gameLibraryService.Load();
-                foreach (Game game in _gameLibraryService.GetRecentGames(AppConstants.RecentGamesLimit))
-                {
-                    Dashboard.RecentGames.Add(CreateRecentGameCard(game));
-                }
+                RebuildRecentDashboardCards(null);
             });
 
         progress?.Report((LocalizationHelper.GetText("Splash.LoadingLibrary"), SplashStages.LoadingLibrary));
@@ -763,7 +823,7 @@ public partial class MainWindowViewModel : ViewModelBase
                 }
             }
 
-            foreach (Game game in _gameLibraryService.GetRecentGames(AppConstants.RecentGamesLimit))
+            foreach (Game game in _gameLibraryService.GetRecentGames(DashboardRecentGamesPerEmulator))
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 game.Artwork.PreloadBackground();
@@ -792,6 +852,8 @@ public partial class MainWindowViewModel : ViewModelBase
         cancellationToken.ThrowIfCancellationRequested();
         await _xemuLibraryService.LoadAsync();
         XemuLibrary.Populate();
+        RebuildRecentDashboardCards(
+            GetRecentDashboardCardKey(Dashboard.RecentGames.FirstOrDefault(game => game.IsSelected)));
         await Task.Delay(TimingConstants.StageDwell, cancellationToken);
 
         IsInitialized = true;
@@ -831,10 +893,10 @@ public partial class MainWindowViewModel : ViewModelBase
         XemuGameDetails = new XemuGameDetailsViewModel(Settings, modalService, xemuLibraryService, xemuBackend);
         XemuLibrary = new XemuLibraryViewModel(Settings, modalService, xemuLibraryService, XemuGameDetails);
         Dashboard = new DashboardViewModel(backgroundService);
-        Settings.AppearanceChanged += () => Dashboard.UpdateBackground(_lastSelectedGame?.BackgroundArt);
+        Settings.AppearanceChanged += () => Dashboard.UpdateBackground(GetBackgroundArt(_lastSelectedGame));
         Settings.CardImageChanged += () =>
         {
-            foreach (GameCardViewModel card in Dashboard.RecentGames)
+            foreach (GameCardViewModel card in Dashboard.RecentGames.OfType<GameCardViewModel>())
             {
                 card.CardImageMode = Settings.CardImageMode;
             }

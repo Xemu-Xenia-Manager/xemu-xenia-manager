@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel;
 using System.Collections.ObjectModel;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
@@ -7,6 +8,7 @@ using XeniaManager.BigScreen.Constants;
 using XeniaManager.BigScreen.Models;
 using XeniaManager.BigScreen.Models.Settings;
 using XeniaManager.BigScreen.Services;
+using XeniaManager.BigScreen.Utilities;
 using XeniaManager.BigScreen.ViewModels.Items;
 using XeniaManager.Core.Utilities;
 using XeniaManager.Logging;
@@ -81,9 +83,13 @@ public partial class DashboardViewModel : ViewModelBase
     private Bitmap? _pendingArtwork;
 
     /// <summary>
-    /// The first 8 games, shown on the dashboard.
+    /// Recent Xenia and Xemu games shown in the shared dashboard row.
     /// </summary>
-    public ObservableCollection<GameCardViewModel> RecentGames { get; } = [];
+    public ObservableCollection<ISelectable> RecentGames { get; } = [];
+
+    public int XemuRecentStartIndex { get; set; }
+
+    public event Action? RecentGameSelectionChanged;
 
     /// <summary>
     /// Whether the dashboard shows the disc stub (no games in the library).
@@ -115,17 +121,23 @@ public partial class DashboardViewModel : ViewModelBase
             OnPropertyChanged(nameof(ShowEmptyStub));
             if (args.NewItems != null)
             {
-                foreach (GameCardViewModel card in args.NewItems)
+                foreach (ISelectable item in args.NewItems)
                 {
-                    card.PropertyChanged += OnGameCardPropertyChanged;
+                    if (item is INotifyPropertyChanged propertyChanged)
+                    {
+                        propertyChanged.PropertyChanged += OnGameCardPropertyChanged;
+                    }
                 }
             }
 
             if (args.OldItems != null)
             {
-                foreach (GameCardViewModel card in args.OldItems)
+                foreach (ISelectable item in args.OldItems)
                 {
-                    card.PropertyChanged -= OnGameCardPropertyChanged;
+                    if (item is INotifyPropertyChanged propertyChanged)
+                    {
+                        propertyChanged.PropertyChanged -= OnGameCardPropertyChanged;
+                    }
                 }
             }
 
@@ -136,14 +148,14 @@ public partial class DashboardViewModel : ViewModelBase
         };
     }
 
-    private void OnGameCardPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    private void OnGameCardPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(GameCardViewModel.IsSelected) && sender is GameCardViewModel vm && vm.IsSelected)
+        if (e.PropertyName == nameof(ISelectable.IsSelected) && sender is ISelectable { IsSelected: true })
         {
             SyncFocusedIndexToSelection();
         }
-        else if (e.PropertyName == nameof(GameCardViewModel.IsSelected) &&
-                 Utilities.SelectionHelper.IndexOfSelected(RecentGames) < 0)
+        else if (e.PropertyName == nameof(ISelectable.IsSelected) &&
+                 SelectionHelper.IndexOfSelected(RecentGames) < 0)
         {
             SyncFocusedIndexToSelection();
         }
@@ -169,16 +181,18 @@ public partial class DashboardViewModel : ViewModelBase
         {
             AnimateFocusedIndex(LayoutConstants.DashboardNoFocusIndex);
             AnimateFocusAmount(0.0);
+            RecentGameSelectionChanged?.Invoke();
             return;
         }
 
-        int idx = Utilities.SelectionHelper.IndexOfSelected(RecentGames);
+        int idx = SelectionHelper.IndexOfSelected(RecentGames);
         if (idx >= 0)
         {
             AnimateFocusedIndex(idx);
         }
 
         AnimateFocusAmount(IsGameRowFocused ? 1.0 : 0.0);
+        RecentGameSelectionChanged?.Invoke();
     }
 
     private void AnimateFocusedIndex(int targetIndex)

@@ -45,6 +45,9 @@ public class XboxGamesRowPanel : Panel
         AvaloniaProperty.Register<XboxGamesRowPanel, double>(nameof(UnfocusedGap),
             LayoutConstants.DashboardCardRowUnfocusedGap);
 
+    public static readonly StyledProperty<double> EdgePaddingProperty =
+        AvaloniaProperty.Register<XboxGamesRowPanel, double>(nameof(EdgePadding));
+
     static XboxGamesRowPanel()
     {
         AffectsArrange<XboxGamesRowPanel>(
@@ -55,7 +58,9 @@ public class XboxGamesRowPanel : Panel
             FocusedHeightProperty,
             UnfocusedHeightProperty,
             FocusedGapProperty,
-            UnfocusedGapProperty);
+            UnfocusedGapProperty,
+            EdgePaddingProperty);
+        AffectsMeasure<XboxGamesRowPanel>(EdgePaddingProperty);
     }
 
     public double FocusedIndex
@@ -154,6 +159,18 @@ public class XboxGamesRowPanel : Panel
         }
     }
 
+    public double EdgePadding
+    {
+        get
+        {
+            return GetValue(EdgePaddingProperty);
+        }
+        set
+        {
+            SetValue(EdgePaddingProperty, value);
+        }
+    }
+
     protected override Size MeasureOverride(Size availableSize)
     {
         Size max = new Size(FocusedWidth, FocusedHeight);
@@ -175,7 +192,7 @@ public class XboxGamesRowPanel : Panel
             }
         }
 
-        double contentWidth = Math.Max(unfocusedWidth, focusedWidth);
+        double contentWidth = Math.Max(unfocusedWidth, focusedWidth) + EdgePadding * 2;
         if (double.IsInfinity(availableSize.Width))
         {
             return new Size(contentWidth, FocusedHeight);
@@ -214,7 +231,7 @@ public class XboxGamesRowPanel : Panel
 
         totalWidth += (count - 1) * gap;
 
-        double curX = 0;
+        double curX = EdgePadding;
         for (int i = 0; i < count; i++)
         {
             Size size = childSizes[i];

@@ -1,0 +1,42 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:items="using:XeniaManager.BigScreen.ViewModels.Items"
+             xmlns:conv="using:Avalonia.Data.Converters"
+             x:Class="XeniaManager.BigScreen.Controls.Cards.XemuDashboardCard"
+             x:DataType="items:XemuCardViewModel"
+             HorizontalAlignment="Stretch"
+             VerticalAlignment="Stretch"
+             Focusable="True"
+             Classes.selected="{Binding IsSelected}">
+    <Panel>
+        <Border x:Name="Tile"
+                CornerRadius="10"
+                Background="{DynamicResource CardBackground}"
+                Margin="2" />
+        <Border CornerRadius="10"
+                Background="Transparent"
+                Margin="2"
+                ClipToBounds="True">
+            <Panel>
+                <Image Source="{Binding BoxArt}"
+                       Stretch="UniformToFill"
+                       HorizontalAlignment="Stretch"
+                       VerticalAlignment="Bottom" />
+                <Image Source="{x:Static items:XemuCardViewModel.PlaceholderArt}"
+                       Stretch="Uniform"
+                       Margin="20"
+                       IsVisible="{Binding HasBoxArt, Converter={x:Static conv:BoolConverters.Not}}" />
+            </Panel>
+        </Border>
+        <Border Background="{DynamicResource CardTitleBar}"
+                CornerRadius="0,0,8,8"
+                VerticalAlignment="Bottom"
+                IsVisible="{Binding IsSelected}">
+            <TextBlock Text="{Binding Title}"
+                       Classes="card-title" />
+        </Border>
+        <Border x:Name="BorderOverlay"
+                CornerRadius="10"
+                IsHitTestVisible="False" />
+    </Panel>
+</UserControl>

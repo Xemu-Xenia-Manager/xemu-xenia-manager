@@ -44,7 +44,7 @@ public class DashboardNavigationController
     /// <summary>
     /// Raised to request focus on a game card.
     /// </summary>
-    public event Action<GameCardViewModel>? GameFocusRequested;
+    public event Action<ISelectable>? GameFocusRequested;
 
     /// <summary>
     /// Raised when the library carousel should scroll to its selected card.
@@ -100,7 +100,10 @@ public class DashboardNavigationController
         IsOnProfileRow = false;
 
         int gameIndex = SelectionHelper.IndexOfSelected(dashboard.RecentGames);
-        int mapped = GameToOptionColumn[Math.Clamp(gameIndex, 0, GameToOptionColumn.Length - 1)];
+        ISelectable? selectedGame = gameIndex >= 0 ? dashboard.RecentGames[gameIndex] : null;
+        int mapped = selectedGame is XemuCardViewModel && dashboard.Options.Count > 3
+            ? 3
+            : GameToOptionColumn[Math.Clamp(gameIndex, 0, GameToOptionColumn.Length - 1)];
         int target = Math.Clamp(mapped, 0, dashboard.Options.Count - 1);
         _lastSelectedGameIndex = gameIndex;
         SelectionHelper.SelectOnlyAt(dashboard.Options, target);
@@ -133,9 +136,20 @@ public class DashboardNavigationController
         IsOnProfileRow = false;
 
         int optionIndex = SelectionHelper.IndexOfSelected(dashboard.Options);
-        int mapped = fromProfileRow
-            ? _lastSelectedGameIndex
-            : OptionToGameColumn[Math.Clamp(optionIndex, 0, OptionToGameColumn.Length - 1)];
+        int mapped;
+        if (fromProfileRow)
+        {
+            mapped = _lastSelectedGameIndex;
+        }
+        else if (optionIndex is 3 or 4 && dashboard.XemuRecentStartIndex < dashboard.RecentGames.Count)
+        {
+            mapped = dashboard.XemuRecentStartIndex;
+        }
+        else
+        {
+            mapped = OptionToGameColumn[Math.Clamp(optionIndex, 0, OptionToGameColumn.Length - 1)];
+        }
+
         int target = Math.Clamp(mapped, 0, dashboard.RecentGames.Count - 1);
         SelectionHelper.SelectOnlyAt(dashboard.RecentGames, target);
         SelectionHelper.ClearSelection(dashboard.Options);
@@ -305,10 +319,18 @@ public class DashboardNavigationController
     /// Launches the given game card, marking the activation as keyboard-driven
     /// so focus is restored when its overlay closes.
     /// </summary>
-    public void ActivateGame(MainWindowViewModel vm, GameCardViewModel game)
+    public void ActivateGame(MainWindowViewModel vm, ISelectable game)
     {
         _lastActivationWasMouse = false;
-        LaunchSelectedGame(vm, game);
+        switch (game)
+        {
+            case GameCardViewModel xeniaGame:
+                LaunchSelectedGame(vm, xeniaGame);
+                break;
+            case XemuCardViewModel xemuGame:
+                LaunchXemuGame(vm, xemuGame);
+                break;
+        }
     }
 
     /// <summary>
@@ -370,7 +392,7 @@ public class DashboardNavigationController
     /// <summary>
     /// Updates the selection when a game card gains focus (controller/keyboard/mouse).
     /// </summary>
-    public void OnGameCardFocused(DashboardViewModel dashboard, GameCardViewModel game)
+    public void OnGameCardFocused(DashboardViewModel dashboard, ISelectable game)
     {
         IsOnOptionsRow = false;
         IsOnProfileRow = false;

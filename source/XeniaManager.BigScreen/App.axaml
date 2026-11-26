@@ -30,6 +30,9 @@
         <DataTemplate DataType="items:GameCardViewModel">
             <card:GameCard />
         </DataTemplate>
+        <DataTemplate DataType="items:XemuCardViewModel">
+            <card:XemuDashboardCard />
+        </DataTemplate>
         <DataTemplate DataType="items:OptionsCardViewModel">
             <card:OptionsCard />
         </DataTemplate>

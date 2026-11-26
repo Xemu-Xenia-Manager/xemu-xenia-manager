@@ -23,6 +23,7 @@ using XeniaManager.Logging;
 using XeniaManager.Core.Models;
 using XeniaManager.Core.Services;
 using TweenAvalonia;
+using ISelectable = XeniaManager.BigScreen.Utilities.ISelectable;
 
 namespace XeniaManager.BigScreen.Views.Shell;
 
@@ -210,14 +211,15 @@ public partial class MainWindow : FAAppWindow
     /// <summary>
     /// Fulfills a focus request on a game card, deselecting the profile row.
     /// </summary>
-    private void OnGameFocusRequested(GameCardViewModel game)
+    private void OnGameFocusRequested(ISelectable game)
     {
         if (DataContext is MainWindowViewModel vm)
         {
             vm.Header.IsSelected = false;
         }
 
-        Find<GameCard>(c => ReferenceEquals(c.DataContext, game))?.Focus();
+        Find<Control>(c =>
+            ReferenceEquals(c.DataContext, game) && c is GameCard or XemuDashboardCard)?.Focus();
     }
 
     /// <summary>
@@ -276,7 +278,10 @@ public partial class MainWindow : FAAppWindow
             return;
         }
 
-        if (e.Source is not Control { DataContext: GameCardViewModel or OptionsCardViewModel } control)
+        if (e.Source is not Control
+            {
+                DataContext: GameCardViewModel or XemuCardViewModel or OptionsCardViewModel
+            } control)
         {
             return;
         }
@@ -286,6 +291,10 @@ public partial class MainWindow : FAAppWindow
             case GameCardViewModel focusedGame:
                 vm.Header.IsSelected = false;
                 _navigation.OnGameCardFocused(vm.Dashboard, focusedGame);
+                break;
+            case XemuCardViewModel focusedXemuGame:
+                vm.Header.IsSelected = false;
+                _navigation.OnGameCardFocused(vm.Dashboard, focusedXemuGame);
                 break;
             case OptionsCardViewModel focusedOption:
                 vm.Header.IsSelected = false;
@@ -339,28 +348,32 @@ public partial class MainWindow : FAAppWindow
             return;
         }
 
-        if (control.GetSelfAndVisualAncestors().FirstOrDefault(c => c is GameCard or LibraryCard or LibraryListItem)
+        if (control.GetSelfAndVisualAncestors().FirstOrDefault(c =>
+                c is GameCard or XemuDashboardCard or LibraryCard or LibraryListItem)
             is not Control card)
         {
             return;
         }
 
-        if (card.DataContext is not GameCardViewModel gameCard)
+        if (card.DataContext is GameCardViewModel gameCard)
         {
-            return;
-        }
+            if (card is GameCard)
+            {
+                _navigation.OnGameCardFocused(vm.Dashboard, gameCard);
+            }
+            else
+            {
+                SelectionHelper.SelectOnly(vm.Library.Games, gameCard);
+                Dispatcher.UIThread.Post(() => Find<LibraryView>()?.ScrollToSelected());
+            }
 
-        if (card is GameCard)
-        {
-            _navigation.OnGameCardFocused(vm.Dashboard, gameCard);
+            vm.OpenGameModal(gameCard.Game);
         }
-        else
+        else if (card.DataContext is XemuCardViewModel xemuCard && card is XemuDashboardCard)
         {
-            SelectionHelper.SelectOnly(vm.Library.Games, gameCard);
-            Dispatcher.UIThread.Post(() => Find<LibraryView>()?.ScrollToSelected());
+            _navigation.OnGameCardFocused(vm.Dashboard, xemuCard);
+            vm.OpenXemuGameDetails(xemuCard);
         }
-
-        vm.OpenGameModal(gameCard.Game);
     }
 
     /// <summary>

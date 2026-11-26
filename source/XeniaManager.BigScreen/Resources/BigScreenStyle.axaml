@@ -12,7 +12,7 @@
     </Design.PreviewWith>
 
     <!-- CARD BASE -->
-    <Style Selector="card|GameCard, card|OptionsCard">
+    <Style Selector="card|GameCard, card|XemuDashboardCard, card|OptionsCard">
         <Setter Property="CornerRadius"
                 Value="8" />
         <Setter Property="BorderThickness"
@@ -37,7 +37,17 @@
                 Value="{DynamicResource CardShadow}" />
     </Style>
 
+    <Style Selector="card|XemuDashboardCard Border#Tile">
+        <Setter Property="BoxShadow"
+                Value="{DynamicResource CardShadow}" />
+    </Style>
+
     <Style Selector="card|GameCard.selected Border#Tile">
+        <Setter Property="BoxShadow"
+                Value="{DynamicResource CardShadowSelected}" />
+    </Style>
+
+    <Style Selector="card|XemuDashboardCard.selected Border#Tile">
         <Setter Property="BoxShadow"
                 Value="{DynamicResource CardShadowSelected}" />
     </Style>
@@ -60,7 +70,21 @@
                 Value="5" />
     </Style>
 
+    <Style Selector="card|XemuDashboardCard Border#BorderOverlay">
+        <Setter Property="BorderBrush"
+                Value="Transparent" />
+        <Setter Property="BorderThickness"
+                Value="5" />
+    </Style>
+
     <Style Selector="card|GameCard:pointerover Border#BorderOverlay, card|GameCard.selected Border#BorderOverlay">
+        <Setter Property="BorderBrush"
+                Value="{DynamicResource AccentColor}" />
+        <Setter Property="BorderThickness"
+                Value="5" />
+    </Style>
+
+    <Style Selector="card|XemuDashboardCard:pointerover Border#BorderOverlay, card|XemuDashboardCard.selected Border#BorderOverlay">
         <Setter Property="BorderBrush"
                 Value="{DynamicResource AccentColor}" />
         <Setter Property="BorderThickness"
