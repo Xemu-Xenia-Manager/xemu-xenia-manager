@@ -174,10 +174,33 @@ public partial class XemuSettingsPageViewModel : ObservableObject
     private static bool? GetBool(Dictionary<string, object> config, string key)
         => config.TryGetValue(key, out object? val) && val is bool b ? b : (bool?)null;
 
-    [RelayCommand(CanExecute = nameof(CanSaveSettings))]
-    private async Task SaveSettingsAsync()
+    private bool TryBuildSettings(out Dictionary<string, object> settings)
     {
-        Dictionary<string, object> settings = new Dictionary<string, object>
+        settings = new Dictionary<string, object>();
+        if (!int.TryParse(SurfaceScale, NumberStyles.Integer, CultureInfo.InvariantCulture, out int surfaceScale))
+        {
+            return SetInvalidNumericSetting("Resolution Scale");
+        }
+
+        if (!double.TryParse(UiScale, NumberStyles.Float, CultureInfo.InvariantCulture, out double uiScale)
+            || !double.IsFinite(uiScale))
+        {
+            return SetInvalidNumericSetting("UI Scale");
+        }
+
+        if (!double.TryParse(VolumeLimit, NumberStyles.Float, CultureInfo.InvariantCulture, out double volumeLimit)
+            || !double.IsFinite(volumeLimit))
+        {
+            return SetInvalidNumericSetting("Volume Limit");
+        }
+
+        if (!int.TryParse(AudioWorkerCount, NumberStyles.Integer, CultureInfo.InvariantCulture,
+                out int audioWorkerCount))
+        {
+            return SetInvalidNumericSetting("DSP Worker Threads");
+        }
+
+        settings = new Dictionary<string, object>
         {
             ["display.window.startup_size"] = Resolution,
             ["display.window.fullscreen_on_startup"] = Fullscreen,
@@ -192,8 +215,8 @@ public partial class XemuSettingsPageViewModel : ObservableObject
             ["display.ui.show_notifications"] = ShowNotifications,
             ["display.ui.use_animations"] = UseAnimations,
             ["display.ui.hide_cursor"] = HideCursor,
-            ["display.ui.scale"] = double.Parse(UiScale, CultureInfo.InvariantCulture),
-            ["display.quality.surface_scale"] = int.Parse(SurfaceScale),
+            ["display.ui.scale"] = uiScale,
+            ["display.quality.surface_scale"] = surfaceScale,
             ["sys.files.bootrom_path"] = BootRomPath,
             ["sys.files.flashrom_path"] = BiosPath,
             ["sys.files.hdd_path"] = HddPath,
@@ -202,8 +225,8 @@ public partial class XemuSettingsPageViewModel : ObservableObject
             ["audio.use_dsp"] = UseDsp,
             ["audio.use_dsp_jit"] = UseDspJit,
             ["audio.hrtf"] = Hrtf,
-            ["audio.volume_limit"] = double.Parse(VolumeLimit, CultureInfo.InvariantCulture),
-            ["audio.vp.num_workers"] = int.Parse(AudioWorkerCount, CultureInfo.InvariantCulture),
+            ["audio.volume_limit"] = volumeLimit,
+            ["audio.vp.num_workers"] = audioWorkerCount,
             ["perf.cache_shaders"] = CacheShaders,
             ["perf.hard_fpu"] = HardFpu,
             ["sys.mem_limit"] = MemLimit,
@@ -222,9 +245,35 @@ public partial class XemuSettingsPageViewModel : ObservableObject
             ["input.background_input_capture"] = BackgroundInputCapture,
             ["input.gamecontrollerdb_path"] = GamecontrollerDbPath
         };
+        return true;
+    }
 
-        await _backend.WriteGlobalConfigAsync(settings);
-        ShowSavedMessage();
+    private bool SetInvalidNumericSetting(string settingName)
+    {
+        StatusMessage = $"Select a valid {settingName} value before saving.";
+        return false;
+    }
+
+    [RelayCommand(CanExecute = nameof(CanSaveSettings))]
+    private async Task SaveSettingsAsync()
+    {
+        if (!TryBuildSettings(out Dictionary<string, object> settings))
+        {
+            return;
+        }
+
+        StatusMessage = "";
+        try
+        {
+            await _backend.WriteGlobalConfigAsync(settings);
+            ShowSavedMessage();
+        }
+        catch (Exception ex)
+        {
+            Logger.Error<XemuSettingsPageViewModel>("Failed to save global Xemu settings.");
+            Logger.LogExceptionDetails<XemuSettingsPageViewModel>(ex);
+            StatusMessage = "Could not save global settings.";
+        }
     }
 
     private bool CanSaveSettings() => IsSettingsLoaded;
