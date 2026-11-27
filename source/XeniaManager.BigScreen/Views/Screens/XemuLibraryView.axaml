@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:XeniaManager.BigScreen.ViewModels.Screens"
              xmlns:items="using:XeniaManager.BigScreen.ViewModels.Items"
+             xmlns:models="using:XeniaManager.BigScreen.Models"
              xmlns:card="using:XeniaManager.BigScreen.Controls.Cards"
              xmlns:prim="using:XeniaManager.BigScreen.Controls.Primitives"
              xmlns:conv="using:Avalonia.Data.Converters"
@@ -191,7 +192,9 @@
                     <Border Grid.Column="1"
                             IsVisible="{Binding SelectedCard, Converter={x:Static conv:ObjectConverters.IsNotNull}}">
                         <Grid>
-                            <Border IsVisible="{Binding IsListDetailsFocused, Converter={x:Static conv:BoolConverters.Not}}">
+                            <Border IsVisible="{Binding IsListDetailsFocused, Converter={x:Static conv:BoolConverters.Not}}"
+                                    Cursor="Hand"
+                                    PointerPressed="OnListDetailsPointerPressed">
                                 <card:XemuGameDetailsPanel DataContext="{Binding SelectedCard}" />
                             </Border>
                             <Border IsVisible="{Binding IsListDetailsFocused}">
@@ -231,6 +234,7 @@
                                 KeyColour="{DynamicResource HintKeyY}"
                                 Text="Details" />
                 <prim:InputHint Icon="CaretLeft"
+                                Command="{x:Static models:NavigationCommand.ToggleView}"
                                 KeyColour="{DynamicResource HintKeyBack}"
                                 Text="Swap View" />
             </StackPanel>

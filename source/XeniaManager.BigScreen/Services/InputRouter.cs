@@ -5,6 +5,7 @@ using Avalonia.VisualTree;
 using XeniaManager.BigScreen.Models;
 using XeniaManager.BigScreen.Services;
 using XeniaManager.BigScreen.Utilities;
+using XeniaManager.BigScreen.Controls.Primitives;
 using XeniaManager.BigScreen.ViewModels.Items;
 using XeniaManager.BigScreen.Views.Screens;
 using XeniaManager.BigScreen.ViewModels.Shell;
@@ -592,6 +593,31 @@ public class InputRouter(DashboardNavigationController navigation, IModalService
         }
 
         NavigationCommand? command = ToCommand(button);
+        if (command == null)
+        {
+            return;
+        }
+
+        ISelectable? gameCard = !vm.IsOverlayOpen && !navigation.IsOnOptionsRow
+            ? vm.Dashboard.RecentGames.FirstOrDefault(g => g.IsSelected)
+            : null;
+        Dispatch(vm, command.Value, gameCard, true);
+    }
+
+    /// <summary>
+    /// Routes a clicked controller hint through the same active-screen handlers
+    /// used by the gamepad.
+    /// </summary>
+    public void HandleHintButton(MainWindowViewModel vm, InputHint hint)
+    {
+        NavigationCommand? command = hint.Command ?? hint.Char.Trim().ToUpperInvariant() switch
+        {
+            "A" => NavigationCommand.Activate,
+            "B" => NavigationCommand.Back,
+            "X" => NavigationCommand.CycleSort,
+            "Y" => NavigationCommand.Details,
+            _ => null
+        };
         if (command == null)
         {
             return;

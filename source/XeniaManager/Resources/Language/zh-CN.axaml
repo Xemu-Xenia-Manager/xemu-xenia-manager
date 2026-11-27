@@ -1310,7 +1310,7 @@
     <sys:String x:Key="ConfigUiSettings.MouseHook.swap_wheel.Comment">在 Saints Row 1 中交换武器轮盘和地图缩放方向的绑定</sys:String>
 
     <!-- About Page -->
-    <sys:String x:Key="AboutPage.App.Description">Xenia 模拟器的综合管理工具。通过直观的界面轻松安装、更新和管理不同版本的 Xenia 模拟器。</sys:String>
+    <sys:String x:Key="AboutPage.App.Description">用于管理 Xenia（Xbox 360）和 Xemu（初代 Xbox）的综合工具。可在桌面应用或 Big Screen 模式下管理模拟器安装、游戏库以及全局或单个游戏设置。</sys:String>
     <sys:String x:Key="AboutPage.WebsiteButton.Text">网站</sys:String>
     <sys:String x:Key="AboutPage.GithubButton.Text">GitHub</sys:String>
     <sys:String x:Key="AboutPage.CheckForUpdatesButton.Text">检查更新</sys:String>
@@ -1326,6 +1326,9 @@
     <sys:String x:Key="AboutPage.LicenseCredits.SideText">法律信息和鸣谢</sys:String>
     <sys:String x:Key="AboutPage.License.Text">本软件根据 BSD-3-Clause 许可证授权。</sys:String>
     <sys:String x:Key="AboutPage.Xbox360Emulation.Header">Xbox 360 模拟</sys:String>
+    <sys:String x:Key="AboutPage.OriginalXboxEmulation.Header">初代 Xbox 模拟</sys:String>
+    <sys:String x:Key="AboutPage.Credits.XemuProject.Title">Xemu Project</sys:String>
+    <sys:String x:Key="AboutPage.Credits.XemuProject.ToolTip"> - 初代 Xbox 模拟器</sys:String>
     <sys:String x:Key="AboutPage.Libraries.Header">库</sys:String>
     <sys:String x:Key="AboutPage.Credits.XeniaProject.Title">Xenia Project</sys:String>
     <sys:String x:Key="AboutPage.Credits.XeniaProject.ToolTip"> - 原始 Xbox 360 模拟器</sys:String>

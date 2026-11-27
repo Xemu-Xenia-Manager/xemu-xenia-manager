@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:XeniaManager.BigScreen.ViewModels.Screens"
              xmlns:items="using:XeniaManager.BigScreen.ViewModels.Items"
+             xmlns:models="using:XeniaManager.BigScreen.Models"
              xmlns:card="using:XeniaManager.BigScreen.Controls.Cards"
              xmlns:prim="using:XeniaManager.BigScreen.Controls.Primitives"
              xmlns:conv="using:Avalonia.Data.Converters"
@@ -135,6 +136,7 @@
                             KeyColour="{DynamicResource HintKeyY}"
                             Text="{DynamicResource Library.Hint.Details}" />
             <prim:InputHint Icon="CaretLeft"
+                            Command="{x:Static models:NavigationCommand.ToggleView}"
                             KeyColour="{DynamicResource HintKeyBack}"
                             Text="{DynamicResource Library.Hint.SwapView}" />
         </StackPanel>

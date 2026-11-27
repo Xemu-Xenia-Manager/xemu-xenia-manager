@@ -1310,7 +1310,7 @@
     <sys:String x:Key="ConfigUiSettings.MouseHook.swap_wheel.Comment">Saints Row 1'de silah çemberi ve harita yakınlaştırma yönü için tuş atamalarını değiştirir</sys:String>
 
     <!-- About Page -->
-    <sys:String x:Key="AboutPage.App.Description">Xenia Emulator için kapsamlı bir yönetim aracı. Sezgisel arayüzü sayesinde Xenia emülatörünün farklı sürümlerini kolayca kurun, güncelleyin ve yönetin.</sys:String>
+    <sys:String x:Key="AboutPage.App.Description">Xenia (Xbox 360) ve Xemu (orijinal Xbox) için kapsamlı bir yönetim aracı. Emülatör kurulumlarını, oyun kitaplıklarını ve genel ya da oyun başına ayarları masaüstü uygulamasında veya Big Screen modunda yönetin.</sys:String>
     <sys:String x:Key="AboutPage.WebsiteButton.Text">Web Sitesi</sys:String>
     <sys:String x:Key="AboutPage.GithubButton.Text">GitHub</sys:String>
     <sys:String x:Key="AboutPage.CheckForUpdatesButton.Text">Güncellemeleri Denetle</sys:String>
@@ -1326,6 +1326,9 @@
     <sys:String x:Key="AboutPage.LicenseCredits.SideText">Yasal bilgiler ve teşekkürler</sys:String>
     <sys:String x:Key="AboutPage.License.Text">Bu yazılım, BSD-3-Clause Lisansı kapsamında lisanslanmıştır.</sys:String>
     <sys:String x:Key="AboutPage.Xbox360Emulation.Header">Xbox 360 Emülasyonu</sys:String>
+    <sys:String x:Key="AboutPage.OriginalXboxEmulation.Header">Orijinal Xbox emülasyonu</sys:String>
+    <sys:String x:Key="AboutPage.Credits.XemuProject.Title">Xemu Project</sys:String>
+    <sys:String x:Key="AboutPage.Credits.XemuProject.ToolTip"> - Orijinal Xbox emülatörü</sys:String>
     <sys:String x:Key="AboutPage.Libraries.Header">Kütüphaneler</sys:String>
     <sys:String x:Key="AboutPage.Credits.XeniaProject.Title">Xenia Project</sys:String>
     <sys:String x:Key="AboutPage.Credits.XeniaProject.ToolTip"> - Orijinal Xbox 360 emülatörü</sys:String>

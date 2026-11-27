@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using FluentIcons.Common;
+using XeniaManager.BigScreen.Models;
 
 namespace XeniaManager.BigScreen.Controls.Primitives;
 
@@ -34,6 +35,12 @@ public partial class InputHint : UserControl
     /// </summary>
     public static readonly StyledProperty<string> TextProperty =
         AvaloniaProperty.Register<InputHint, string>(nameof(Text), string.Empty);
+
+    /// <summary>
+    /// Optional command override for hints that use an icon instead of a standard face button.
+    /// </summary>
+    public static readonly StyledProperty<NavigationCommand?> CommandProperty =
+        AvaloniaProperty.Register<InputHint, NavigationCommand?>(nameof(Command));
 
     /// <summary>
     /// The keycap background colour.
@@ -92,6 +99,18 @@ public partial class InputHint : UserControl
         set
         {
             SetValue(TextProperty, value);
+        }
+    }
+
+    public NavigationCommand? Command
+    {
+        get
+        {
+            return GetValue(CommandProperty);
+        }
+        set
+        {
+            SetValue(CommandProperty, value);
         }
     }
 

@@ -13,6 +13,7 @@ using XeniaManager.BigScreen.Constants;
 using XeniaManager.BigScreen.Controls.Cards;
 using XeniaManager.BigScreen.Controls.Profiles;
 using XeniaManager.BigScreen.Controls.Splash;
+using XeniaManager.BigScreen.Controls.Primitives;
 using XeniaManager.BigScreen.Services;
 using XeniaManager.BigScreen.Utilities;
 using XeniaManager.BigScreen.ViewModels.Items;
@@ -32,6 +33,8 @@ public partial class MainWindow : FAAppWindow
     private readonly DashboardNavigationController _navigation;
     private readonly InputRouter _router;
     private readonly IGamepadInputService? _gamepadService;
+    private Control? _lastClickedGameCard;
+    private DateTime _lastGameCardClickAt;
 
     /// <summary>
     /// The in-flight header reveal fade; always completes to full opacity.
@@ -343,13 +346,15 @@ public partial class MainWindow : FAAppWindow
             return;
         }
 
+        _lastClickedGameCard = null;
+
         if (e.Source is not Control control)
         {
             return;
         }
 
         if (control.GetSelfAndVisualAncestors().FirstOrDefault(c =>
-                c is GameCard or XemuDashboardCard or LibraryCard or LibraryListItem)
+                c is GameCard or XemuDashboardCard or LibraryCard or LibraryListItem or XemuLibraryCard or XemuLibraryListItem)
             is not Control card)
         {
             return;
@@ -373,6 +378,102 @@ public partial class MainWindow : FAAppWindow
         {
             _navigation.OnGameCardFocused(vm.Dashboard, xemuCard);
             vm.OpenXemuGameDetails(xemuCard);
+        }
+        else if (card.DataContext is XemuCardViewModel xemuLibraryCard &&
+                 card is XemuLibraryCard or XemuLibraryListItem)
+        {
+            SelectionHelper.SelectOnly(vm.XemuLibrary.Games, xemuLibraryCard);
+            vm.OpenXemuGameDetails(xemuLibraryCard);
+        }
+    }
+
+    private void OnInputHintPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel vm || !CanHandleInput ||
+            !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed ||
+            e.Source is not Control control ||
+            control.GetSelfAndVisualAncestors().OfType<InputHint>().FirstOrDefault() is not InputHint hint)
+        {
+            return;
+        }
+
+        _router.HandleHintButton(vm, hint);
+        e.Handled = true;
+    }
+
+    private void OnGameCardPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel vm || !CanHandleInput)
+        {
+            return;
+        }
+
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed ||
+            e.Source is not Control control)
+        {
+            _lastClickedGameCard = null;
+            return;
+        }
+
+        if (control.GetSelfAndVisualAncestors().FirstOrDefault(c =>
+                c is GameCard or XemuDashboardCard or LibraryCard or LibraryListItem or XemuLibraryCard or XemuLibraryListItem)
+            is not Control card)
+        {
+            _lastClickedGameCard = null;
+            return;
+        }
+
+        SelectGameCard(vm, card);
+
+        DateTime now = DateTime.UtcNow;
+        if (ReferenceEquals(card, _lastClickedGameCard) &&
+            now - _lastGameCardClickAt <= TimeSpan.FromMilliseconds(500))
+        {
+            _lastClickedGameCard = null;
+            ActivateGameCard(vm, card);
+            return;
+        }
+
+        _lastClickedGameCard = card;
+        _lastGameCardClickAt = now;
+    }
+
+    private void ActivateGameCard(MainWindowViewModel vm, Control card)
+    {
+        switch (card.DataContext)
+        {
+            case GameCardViewModel game when card is GameCard:
+                _navigation.ActivateGame(vm, game);
+                break;
+            case GameCardViewModel game:
+                _ = vm.LaunchGame(game);
+                break;
+            case XemuCardViewModel game when card is XemuDashboardCard:
+                _navigation.ActivateGame(vm, game);
+                break;
+            case XemuCardViewModel game when card is XemuLibraryCard or XemuLibraryListItem:
+                DashboardNavigationController.LaunchXemuGame(vm, game);
+                break;
+        }
+    }
+
+    private void SelectGameCard(MainWindowViewModel vm, Control card)
+    {
+        switch (card.DataContext)
+        {
+            case GameCardViewModel game when card is GameCard:
+                _navigation.OnGameCardFocused(vm.Dashboard, game);
+                break;
+            case GameCardViewModel game:
+                SelectionHelper.SelectOnly(vm.Library.Games, game);
+                Dispatcher.UIThread.Post(() => Find<LibraryView>()?.ScrollToSelected());
+                break;
+            case XemuCardViewModel game when card is XemuDashboardCard:
+                _navigation.OnGameCardFocused(vm.Dashboard, game);
+                break;
+            case XemuCardViewModel game when card is XemuLibraryCard or XemuLibraryListItem:
+                SelectionHelper.SelectOnly(vm.XemuLibrary.Games, game);
+                break;
         }
     }
 
@@ -442,6 +543,8 @@ public partial class MainWindow : FAAppWindow
         KeyDown += OnWindowKeyDown;
         AddHandler(GotFocusEvent, OnCardGotFocus, RoutingStrategies.Bubble, true);
         AddHandler(PointerPressedEvent, OnOptionCardPressed, RoutingStrategies.Bubble, true);
+        AddHandler(PointerPressedEvent, OnInputHintPressed, RoutingStrategies.Bubble, true);
+        AddHandler(PointerPressedEvent, OnGameCardPointerPressed, RoutingStrategies.Bubble, true);
         AddHandler(PointerPressedEvent, OnGameCardRightPressed, RoutingStrategies.Bubble, true);
 
         RegisterNavigationHandlers();

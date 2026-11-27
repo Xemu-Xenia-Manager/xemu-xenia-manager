@@ -241,6 +241,31 @@ public partial class XemuSettingsViewModel : ScreenViewModel
         }
     }
 
+    public void SelectRow(XemuConfigRowViewModel row)
+    {
+        if (!Rows.Contains(row))
+        {
+            return;
+        }
+
+        SelectionHelper.SelectOnly(Rows, row);
+        RowSelectionChanged?.Invoke(row);
+    }
+
+    public void ActivateRow(XemuConfigRowViewModel row)
+    {
+        if (!Rows.Contains(row))
+        {
+            return;
+        }
+
+        SelectRow(row);
+        if (row.IsPath)
+        {
+            _ = BrowsePathAsync(row);
+        }
+    }
+
     private void MoveSelection(int delta)
     {
         int index = SelectionHelper.MoveSelection(Rows, delta);

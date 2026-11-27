@@ -202,6 +202,25 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
         }
     }
 
+    public void SelectTab(int index)
+    {
+        if (index is < 0 or > 1)
+        {
+            return;
+        }
+
+        if (IsPerGameTab && index == 0)
+        {
+            OnTabExited();
+        }
+
+        SelectedTabIndex = index;
+        IsTabSelecting = false;
+        IsGameInfoTab = index == 0;
+        OnPropertyChanged(nameof(IsGameInfoHighlighted));
+        OnPropertyChanged(nameof(IsPerGameHighlighted));
+    }
+
     partial void OnIsPerGameTabChanged(bool value)
     {
         IsGameInfoTab = !value;
@@ -434,6 +453,32 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
             && SelectedCard != null)
         {
             _ = LoadMoreInfoAsync(SelectedCard.Game, !_moreInfoLoaded);
+        }
+    }
+
+    public void SelectPerGameRow(XemuConfigRowViewModel row)
+    {
+        if (!PerGameRows.Contains(row))
+        {
+            return;
+        }
+
+        SelectionHelper.SelectOnly(PerGameRows, row);
+        RowSelectionChanged?.Invoke(row);
+    }
+
+    public void ActivatePerGameRow(XemuConfigRowViewModel row)
+    {
+        SelectPerGameRow(row);
+        ActivateRow(row);
+    }
+
+    public void ActivateSelectedPerGameRow()
+    {
+        XemuConfigRowViewModel? row = PerGameRows.FirstOrDefault(r => r.IsSelected);
+        if (row != null)
+        {
+            ActivateRow(row);
         }
     }
 
@@ -1003,6 +1048,16 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
             return;
         }
 
+        ActivateRow(row);
+    }
+
+    private void ActivateRow(XemuConfigRowViewModel row)
+    {
+        if (!PerGameRows.Contains(row))
+        {
+            return;
+        }
+
         if (row.IsToggle)
         {
             row.BoolValue = !row.BoolValue;
@@ -1298,7 +1353,7 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
         }
     }
 
-    private void SavePerGameSettings()
+    public void SavePerGameSettings()
     {
         if (SelectedCard == null)
         {

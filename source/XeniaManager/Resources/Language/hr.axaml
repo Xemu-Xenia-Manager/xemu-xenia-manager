@@ -1310,7 +1310,7 @@
     <sys:String x:Key="ConfigUiSettings.MouseHook.swap_wheel.Comment">Zamjenjuje postavke vezanja za kotač oružja i smjer zumiranja mape u Saints Row 1</sys:String>
 
     <!-- About Page -->
-    <sys:String x:Key="AboutPage.App.Description">Sveobuhvatan alat za upravljanje Xenia emulatorom. Jednostavno instalirajte, ažurirajte i upravljajte različitim verzijama Xenia emulatora s intuitivnim sučeljem.</sys:String>
+    <sys:String x:Key="AboutPage.App.Description">Sveobuhvatan alat za upravljanje emulatorima Xenia (Xbox 360) i Xemu (izvorni Xbox). Upravljajte instalacijama emulatora, zbirkama igara te globalnim postavkama i postavkama za pojedinu igru u aplikaciji ili načinu rada Veliki zaslon.</sys:String>
     <sys:String x:Key="AboutPage.WebsiteButton.Text">Web stranica</sys:String>
     <sys:String x:Key="AboutPage.GithubButton.Text">GitHub</sys:String>
     <sys:String x:Key="AboutPage.CheckForUpdatesButton.Text">Provjeri ažuriranja</sys:String>
@@ -1326,6 +1326,9 @@
     <sys:String x:Key="AboutPage.LicenseCredits.SideText">Pravne informacije i priznanja</sys:String>
     <sys:String x:Key="AboutPage.License.Text">Ovaj softver je licenciran pod BSD-3-Clause licencom.</sys:String>
     <sys:String x:Key="AboutPage.Xbox360Emulation.Header">Xbox 360 emulacija</sys:String>
+    <sys:String x:Key="AboutPage.OriginalXboxEmulation.Header">Emulacija izvornog Xboxa</sys:String>
+    <sys:String x:Key="AboutPage.Credits.XemuProject.Title">Xemu Project</sys:String>
+    <sys:String x:Key="AboutPage.Credits.XemuProject.ToolTip"> - emulator izvornog Xboxa</sys:String>
     <sys:String x:Key="AboutPage.Libraries.Header">Biblioteke</sys:String>
     <sys:String x:Key="AboutPage.Credits.XeniaProject.Title">Xenia projekt</sys:String>
     <sys:String x:Key="AboutPage.Credits.XeniaProject.ToolTip"> - Originalni Xbox 360 emulator</sys:String>

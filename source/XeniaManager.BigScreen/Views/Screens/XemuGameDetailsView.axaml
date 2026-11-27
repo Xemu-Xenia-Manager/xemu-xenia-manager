@@ -51,7 +51,7 @@
                             Spacing="16"
                             VerticalAlignment="Top">
                     <!-- Game Info tab -->
-                    <Grid>
+                    <Grid PointerPressed="OnGameInfoTabPressed">
                         <Border Padding="16,12"
                                 CornerRadius="8"
                                 Background="{DynamicResource CardBackground}"
@@ -74,7 +74,7 @@
                         </Border>
                     </Grid>
                     <!-- Per-Game Settings tab -->
-                    <Grid>
+                    <Grid PointerPressed="OnPerGameTabPressed">
                         <Border Padding="16,12"
                                 CornerRadius="8"
                                 Background="{DynamicResource CardBackground}"
@@ -185,7 +185,9 @@
                                     <Border Padding="24,12"
                                             CornerRadius="8"
                                             Background="{DynamicResource AccentFillColorDefaultBrush}"
-                                            BorderThickness="0">
+                                            BorderThickness="0"
+                                            Cursor="Hand"
+                                            PointerPressed="OnChangeNamePressed">
                                         <StackPanel Orientation="Horizontal"
                                                     Spacing="10">
                                             <Border Width="28"
@@ -270,7 +272,9 @@
 
                                             <Border Classes="settings-card settings-row"
                                                     Classes.selected="{Binding IsSelected}"
-                                                    Margin="0,0,0,12">
+                                                    Margin="0,0,0,12"
+                                                    PointerEntered="OnPerGameRowPointerEntered"
+                                                    PointerPressed="OnPerGameRowPointerPressed">
                                                 <DockPanel>
                                                     <CheckBox DockPanel.Dock="Right"
                                                               IsChecked="{Binding BoolValue, Mode=TwoWay}"
@@ -293,6 +297,8 @@
                                                                 Orientation="Horizontal"
                                                                 Spacing="8"
                                                                 IsVisible="{Binding IsPath}"
+                                                                Cursor="Hand"
+                                                                PointerPressed="OnPerGamePathPointerPressed"
                                                                 VerticalAlignment="Center">
                                                         <TextBlock Text="{Binding PathValue}"
                                                                    FontSize="13"

@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.VisualTree;
 using XeniaManager.BigScreen.ViewModels.Items;
 using XeniaManager.BigScreen.ViewModels.Screens;
@@ -10,6 +11,40 @@ namespace XeniaManager.BigScreen.Views.Screens;
 
 public partial class XemuSettingsView : UserControl
 {
+    private void OnRowPointerEntered(object? sender, PointerEventArgs e)
+    {
+        if (DataContext is XemuSettingsViewModel vm &&
+            sender is Control { DataContext: XemuConfigRowViewModel row })
+        {
+            vm.SelectRow(row);
+        }
+    }
+
+    private void OnRowPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed ||
+            DataContext is not XemuSettingsViewModel vm ||
+            sender is not Control { DataContext: XemuConfigRowViewModel row })
+        {
+            return;
+        }
+
+        vm.SelectRow(row);
+    }
+
+    private void OnPathPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed ||
+            DataContext is not XemuSettingsViewModel vm ||
+            sender is not Control { DataContext: XemuConfigRowViewModel row })
+        {
+            return;
+        }
+
+        e.Handled = true;
+        vm.ActivateRow(row);
+    }
+
     private void OnRowSelectionChanged(XemuConfigRowViewModel row)
     {
         Border? card = SvSettings.GetVisualDescendants().OfType<Border>()

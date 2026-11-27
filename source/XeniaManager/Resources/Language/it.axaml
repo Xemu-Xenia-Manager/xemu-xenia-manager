@@ -1310,7 +1310,7 @@
     <sys:String x:Key="ConfigUiSettings.MouseHook.swap_wheel.Comment">Inverte le associazioni per la ruota delle armi e la direzione zoom mappa in Saints Row 1</sys:String>
 
     <!-- About Page -->
-    <sys:String x:Key="AboutPage.App.Description">Uno strumento di gestione completo per Xenia Emulator. Installa, aggiorna e gestisci facilmente le diverse versioni dell'emulatore Xenia con un'interfaccia intuitiva.</sys:String>
+    <sys:String x:Key="AboutPage.App.Description">Uno strumento completo per gestire Xenia (Xbox 360) e Xemu (Xbox originale). Gestisci le installazioni degli emulatori, le librerie di giochi e le impostazioni globali o per singolo gioco nell'app desktop o in modalità Big Screen.</sys:String>
     <sys:String x:Key="AboutPage.WebsiteButton.Text">Sito Web</sys:String>
     <sys:String x:Key="AboutPage.GithubButton.Text">GitHub</sys:String>
     <sys:String x:Key="AboutPage.CheckForUpdatesButton.Text">Controlla Aggiornamenti</sys:String>
@@ -1326,6 +1326,9 @@
     <sys:String x:Key="AboutPage.LicenseCredits.SideText">Informazioni legali e riconoscimenti</sys:String>
     <sys:String x:Key="AboutPage.License.Text">Questo software è concesso in licenza sotto la Licenza BSD-3-Clause.</sys:String>
     <sys:String x:Key="AboutPage.Xbox360Emulation.Header">Emulazione Xbox 360</sys:String>
+    <sys:String x:Key="AboutPage.OriginalXboxEmulation.Header">Emulazione Xbox originale</sys:String>
+    <sys:String x:Key="AboutPage.Credits.XemuProject.Title">Xemu Project</sys:String>
+    <sys:String x:Key="AboutPage.Credits.XemuProject.ToolTip"> - emulatore Xbox originale</sys:String>
     <sys:String x:Key="AboutPage.Libraries.Header">Librerie</sys:String>
     <sys:String x:Key="AboutPage.Credits.XeniaProject.Title">Progetto Xenia</sys:String>
     <sys:String x:Key="AboutPage.Credits.XeniaProject.ToolTip"> - Emulatore Xbox 360 originale</sys:String>

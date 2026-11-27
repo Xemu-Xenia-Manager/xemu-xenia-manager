@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:XeniaManager.BigScreen.ViewModels.Modals"
              xmlns:items="using:XeniaManager.BigScreen.ViewModels.Items"
+             xmlns:models="using:XeniaManager.BigScreen.Models"
              xmlns:prof="using:XeniaManager.BigScreen.Controls.Profiles"
              xmlns:prim="using:XeniaManager.BigScreen.Controls.Primitives"
              xmlns:fluent="using:FluentIcons.Avalonia.Fluent"
@@ -277,9 +278,11 @@
                                 KeyColour="{DynamicResource HintKeyY}"
                                 Text="{DynamicResource ManageProfiles.Hint.Version}" />
                 <prim:InputHint Icon="CaretLeft"
+                                Command="{x:Static models:NavigationCommand.ToggleView}"
                                 KeyColour="{DynamicResource HintKeyBack}"
                                 Text="{DynamicResource ManageProfiles.Hint.Import}" />
                 <prim:InputHint Icon="CaretRight"
+                                Command="{x:Static models:NavigationCommand.Start}"
                                 KeyColour="{DynamicResource HintKeyBack}"
                                 Text="{DynamicResource ManageProfiles.Hint.Export}" />
             </StackPanel>

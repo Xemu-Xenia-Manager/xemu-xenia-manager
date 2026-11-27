@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel;
 using Avalonia.Controls;
+using Avalonia.Input;
 using XeniaManager.BigScreen.Constants;
 using XeniaManager.BigScreen.ViewModels.Items;
 using XeniaManager.BigScreen.ViewModels.Screens;
@@ -87,4 +88,14 @@ public partial class XemuLibraryView : UserControl
     }
 
     private void OnListDetailsScrollRequested(int delta) => GameInfoPanel.ScrollLine(delta);
+
+    private void OnListDetailsPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed &&
+            DataContext is XemuLibraryViewModel vm &&
+            !vm.IsListDetailsFocused)
+        {
+            vm.FocusListDetails();
+        }
+    }
 }

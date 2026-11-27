@@ -1310,7 +1310,7 @@
     <sys:String x:Key="ConfigUiSettings.MouseHook.swap_wheel.Comment">(Saints Row 1) Смена привязки для колеса мыши при выборе оружия и направления масштабирования карты</sys:String>
 
     <!-- About Page -->
-    <sys:String x:Key="AboutPage.App.Description">Xemu Xenia Manager - мощный инструмент для управления эмулятором Xenia. Легко устанавливайте, обновляйте и управляйте разными версиями эмулятора Xenia через удобный интерфейс.</sys:String>
+    <sys:String x:Key="AboutPage.App.Description">Комплексный инструмент для управления Xenia (Xbox 360) и Xemu (оригинальный Xbox). Управляйте установками эмуляторов, библиотеками игр и общими или индивидуальными настройками в настольном приложении или режиме Big Screen.</sys:String>
     <sys:String x:Key="AboutPage.WebsiteButton.Text">Веб-сайт</sys:String>
     <sys:String x:Key="AboutPage.GithubButton.Text">GitHub</sys:String>
     <sys:String x:Key="AboutPage.CheckForUpdatesButton.Text">Проверить обновления</sys:String>
@@ -1326,6 +1326,9 @@
     <sys:String x:Key="AboutPage.LicenseCredits.SideText">Правовая информация и сторонние компоненты</sys:String>
     <sys:String x:Key="AboutPage.License.Text">Программа распространяется под лицензией BSD-3-Clause.</sys:String>
     <sys:String x:Key="AboutPage.Xbox360Emulation.Header">Эмуляция Xbox 360</sys:String>
+    <sys:String x:Key="AboutPage.OriginalXboxEmulation.Header">Эмуляция оригинальной Xbox</sys:String>
+    <sys:String x:Key="AboutPage.Credits.XemuProject.Title">Xemu Project</sys:String>
+    <sys:String x:Key="AboutPage.Credits.XemuProject.ToolTip"> - эмулятор оригинальной Xbox</sys:String>
     <sys:String x:Key="AboutPage.Libraries.Header">Библиотеки</sys:String>
     <sys:String x:Key="AboutPage.Credits.XeniaProject.Title">Проект Xenia</sys:String>
     <sys:String x:Key="AboutPage.Credits.XeniaProject.ToolTip"> - Оригинальный эмулятор Xbox 360</sys:String>

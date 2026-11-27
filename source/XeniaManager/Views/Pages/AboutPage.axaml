@@ -263,6 +263,36 @@
                                 </Border>
                             </StackPanel>
 
+                            <!-- Original Xbox Emulation Section -->
+                            <StackPanel Spacing="8">
+                                <TextBlock FontSize="15"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                                           Text="{DynamicResource AboutPage.OriginalXboxEmulation.Header}" />
+
+                                <Border Padding="12"
+                                        Background="{DynamicResource CardBackgroundFillColorSecondaryBrush}"
+                                        CornerRadius="4">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                            <Run Text="• " />
+                                        </TextBlock>
+                                        <Button Padding="0"
+                                                Background="Transparent"
+                                                BorderThickness="0"
+                                                Command="{Binding OpenUrlCommand}"
+                                                CommandParameter="https://github.com/xemu-project/xemu"
+                                                Cursor="Hand"
+                                                Foreground="{DynamicResource SystemAccentColorLight2Brush}"
+                                                HorizontalAlignment="Left">
+                                            <TextBlock Text="{DynamicResource AboutPage.Credits.XemuProject.Title}" />
+                                        </Button>
+                                        <TextBlock Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                                   Text="{DynamicResource AboutPage.Credits.XemuProject.ToolTip}" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+
                             <!-- Libraries Section -->
                             <StackPanel Spacing="8">
                                 <TextBlock FontSize="15"
