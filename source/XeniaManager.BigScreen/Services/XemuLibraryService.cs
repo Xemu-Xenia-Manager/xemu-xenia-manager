@@ -22,6 +22,7 @@ public class XemuLibraryService
     private readonly XemuMetadata _metadata;
     private List<string> _folders = new List<string>();
     private List<GameEntry> _games = new List<GameEntry>();
+    private readonly HashSet<string> _excludedGamePaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, SavedGameInfo> _savedGameInfo = new Dictionary<string, SavedGameInfo>(StringComparer.Ordinal);
     private XboxDescriptionCatalog? _descriptionCatalog;
 
@@ -85,6 +86,7 @@ public class XemuLibraryService
     /// </summary>
     public async Task RefreshAsync()
     {
+        LoadExcludedGamePaths();
         await LoadDescriptionCatalogAsync();
         LoadSavedGameInfo();
         _games = await ScanAllAsync();
@@ -117,6 +119,7 @@ public class XemuLibraryService
         return result
             .GroupBy(g => g.FilePath)
             .Select(g => g.First())
+            .Where(g => !_excludedGamePaths.Contains(XemuLibraryState.NormalizeGamePath(g.FilePath)))
             .ToList();
     }
 
@@ -271,15 +274,12 @@ public class XemuLibraryService
     {
         try
         {
-            string path = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "Xemu-Xenia-manager", "library_state.json");
-            if (!File.Exists(path))
+            if (!File.Exists(LibraryStatePath))
             {
                 return;
             }
 
-            using JsonDocument doc = JsonDocument.Parse(File.ReadAllText(path));
+            using JsonDocument doc = JsonDocument.Parse(File.ReadAllText(LibraryStatePath));
             if (doc.RootElement.TryGetProperty("Folders", out JsonElement folders))
             {
                 _folders = folders.EnumerateArray()
@@ -287,8 +287,53 @@ public class XemuLibraryService
                     .Where(s => !string.IsNullOrEmpty(s))
                     .ToList();
             }
+
+            LoadExcludedGamePaths(doc.RootElement);
         }
-        catch { }
+        catch (Exception ex)
+        {
+            Logger.Warning<XemuLibraryService>("Could not load Xemu library state.");
+            Logger.LogExceptionDetails<XemuLibraryService>(ex);
+        }
+    }
+
+    private static string LibraryStatePath
+    {
+        get
+        {
+            return Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "Xemu-Xenia-manager", "library_state.json");
+        }
+    }
+
+    private void LoadExcludedGamePaths()
+    {
+        try
+        {
+            if (!File.Exists(LibraryStatePath))
+            {
+                _excludedGamePaths.Clear();
+                return;
+            }
+
+            using JsonDocument document = JsonDocument.Parse(File.ReadAllText(LibraryStatePath));
+            LoadExcludedGamePaths(document.RootElement);
+        }
+        catch (Exception ex)
+        {
+            Logger.Warning<XemuLibraryService>("Could not reload excluded Xemu games.");
+            Logger.LogExceptionDetails<XemuLibraryService>(ex);
+        }
+    }
+
+    private void LoadExcludedGamePaths(JsonElement state)
+    {
+        _excludedGamePaths.Clear();
+        foreach (string path in XemuLibraryState.ReadExcludedGamePaths(state))
+        {
+            _excludedGamePaths.Add(path);
+        }
     }
 
     private void SaveFolders()

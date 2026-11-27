@@ -1135,12 +1135,7 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
             return;
         }
 
-        string sourcePath = Path.GetFullPath(game.FilePath);
-        string dir = Path.GetDirectoryName(sourcePath)
-                     ?? throw new InvalidOperationException("The game file path has no parent directory.");
-        string extension = Path.GetExtension(sourcePath);
-        string targetFileName = safeFileName + extension;
-        string newPath = Path.Combine(dir, targetFileName);
+        string targetFileName = safeFileName + Path.GetExtension(game.FilePath);
 
         // Step 3: Confirm with FOUND game identity
         string? subtitle = BuildIdentitySubtitle(newName, lookup.Value.rating, resolvedTitleId);
@@ -1155,36 +1150,15 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
             return;
         }
 
-        // Step 4: File.Move + re-enrich
         try
         {
             string originalName = game.Name;
-            bool isSamePath = string.Equals(
-                sourcePath,
-                Path.GetFullPath(newPath),
-                StringComparison.OrdinalIgnoreCase);
-
-            if (!isSamePath && File.Exists(newPath))
-            {
-                StatusMessage = "File already exists!";
-                return;
-            }
-
-            if (!isSamePath)
-            {
-                File.Move(sourcePath, newPath);
-            }
-
-            game.Name = newName;
-            game.FilePath = newPath;
-            game.CompatibilityStatus = lookup.Value.rating;
-            game.TitleId = resolvedTitleId;
-            if (resolvedTitleId != null)
-            {
-                game.Tag = _libraryService.Metadata.GetTagFromTitleId(resolvedTitleId);
-            }
-
-            game.BoxArtPath = _libraryService.Metadata.GetBoxArtPath(newName);
+            XemuGameRenameResult renameResult = XemuGameRenameService.Rename(
+                game,
+                newName,
+                lookup.Value.rating,
+                resolvedTitleId,
+                _libraryService.Metadata);
             if (game.BoxArtPath == null)
             {
                 _ = _libraryService.Metadata.DownloadBoxArtAsync(newName);
@@ -1210,7 +1184,7 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
 
             if (descriptionUpdated.HasValue)
             {
-                StatusMessage = isSamePath
+                StatusMessage = !renameResult.FileWasRenamed
                     ? $"File is already named '{targetFileName}'."
                     : $"Renamed file to '{targetFileName}'.";
                 if (descriptionUpdated.Value)

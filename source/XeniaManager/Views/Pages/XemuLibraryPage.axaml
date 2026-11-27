@@ -221,11 +221,25 @@
                                                 <icons:SymbolIcon Symbol="Play" />
                                             </MenuItem.Icon>
                                         </MenuItem>
+                                        <MenuItem Header="Game Info"
+                                                  Click="OnGameInfoClick"
+                                                  Tag="{Binding}">
+                                            <MenuItem.Icon>
+                                                <icons:SymbolIcon Symbol="Info" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
                                         <MenuItem Header="Settings"
                                                   Click="OnSettingsClick"
                                                   Tag="{Binding}">
                                             <MenuItem.Icon>
                                                 <icons:SymbolIcon Symbol="EditSettings" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="Change Name"
+                                                  Click="OnChangeNameClick"
+                                                  Tag="{Binding}">
+                                            <MenuItem.Icon>
+                                                <icons:SymbolIcon Symbol="Edit" />
                                             </MenuItem.Icon>
                                         </MenuItem>
                                         <Separator />
@@ -234,6 +248,21 @@
                                                   Tag="{Binding}">
                                             <MenuItem.Icon>
                                                 <icons:SymbolIcon Symbol="FolderOpen" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <Separator />
+                                        <MenuItem Header="Remove From Library"
+                                                  Click="OnRemoveFromLibraryClick"
+                                                  Tag="{Binding}">
+                                            <MenuItem.Icon>
+                                                <icons:SymbolIcon Symbol="Dismiss" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="Delete ISO/XISO File..."
+                                                  Click="OnDeleteGameFileClick"
+                                                  Tag="{Binding}">
+                                            <MenuItem.Icon>
+                                                <icons:SymbolIcon Symbol="Delete" />
                                             </MenuItem.Icon>
                                         </MenuItem>
                                     </MenuFlyout>
@@ -321,11 +350,25 @@
                                                 <icons:SymbolIcon Symbol="Play" />
                                             </MenuItem.Icon>
                                         </MenuItem>
+                                        <MenuItem Header="Game Info"
+                                                  Click="OnGameInfoClick"
+                                                  Tag="{Binding}">
+                                            <MenuItem.Icon>
+                                                <icons:SymbolIcon Symbol="Info" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
                                         <MenuItem Header="Settings"
                                                   Click="OnSettingsClick"
                                                   Tag="{Binding}">
                                             <MenuItem.Icon>
                                                 <icons:SymbolIcon Symbol="EditSettings" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="Change Name"
+                                                  Click="OnChangeNameClick"
+                                                  Tag="{Binding}">
+                                            <MenuItem.Icon>
+                                                <icons:SymbolIcon Symbol="Edit" />
                                             </MenuItem.Icon>
                                         </MenuItem>
                                         <Separator />
@@ -334,6 +377,21 @@
                                                   Tag="{Binding}">
                                             <MenuItem.Icon>
                                                 <icons:SymbolIcon Symbol="FolderOpen" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <Separator />
+                                        <MenuItem Header="Remove From Library"
+                                                  Click="OnRemoveFromLibraryClick"
+                                                  Tag="{Binding}">
+                                            <MenuItem.Icon>
+                                                <icons:SymbolIcon Symbol="Dismiss" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="Delete ISO/XISO File..."
+                                                  Click="OnDeleteGameFileClick"
+                                                  Tag="{Binding}">
+                                            <MenuItem.Icon>
+                                                <icons:SymbolIcon Symbol="Delete" />
                                             </MenuItem.Icon>
                                         </MenuItem>
                                     </MenuFlyout>
@@ -451,6 +509,19 @@
                         </StackPanel>
                     </Button.Content>
                 </Button>
+                <Button Command="{Binding OpenSelectedGameInfoCommand}"
+                        Padding="6,2"
+                        FontSize="11"
+                        IsVisible="{Binding SelectedGameName, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <Button.Content>
+                        <StackPanel Orientation="Horizontal"
+                                    Spacing="3">
+                            <icons:SymbolIcon Symbol="Info"
+                                              FontSize="12" />
+                            <TextBlock Text="Game Info" />
+                        </StackPanel>
+                    </Button.Content>
+                </Button>
                 <Button Command="{Binding RemoveSelectedCommand}"
                         Padding="6,2"
                         FontSize="11">
@@ -459,7 +530,7 @@
                                     Spacing="3">
                             <icons:SymbolIcon Symbol="Delete"
                                               FontSize="12" />
-                            <TextBlock Text="Remove" />
+                            <TextBlock Text="Remove From Library" />
                         </StackPanel>
                     </Button.Content>
                 </Button>

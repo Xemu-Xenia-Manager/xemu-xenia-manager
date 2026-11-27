@@ -1,0 +1,143 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:XeniaManager.ViewModels.Pages"
+             xmlns:icons="using:FluentIcons.Avalonia.Fluent"
+             xmlns:conv="using:XeniaManager.Converters"
+             xmlns:avaloniaConv="using:Avalonia.Data.Converters"
+             x:Class="XeniaManager.Views.Pages.XemuGameInfoPage"
+             x:DataType="vm:XemuGameInfoPageViewModel">
+    <UserControl.Resources>
+        <conv:PathToImageConverter x:Key="PathToImage" />
+    </UserControl.Resources>
+
+    <Grid RowDefinitions="Auto,*"
+          Margin="20">
+        <Grid Grid.Row="0"
+              ColumnDefinitions="Auto,*,Auto"
+              Margin="0,0,0,16">
+            <Button Grid.Column="0"
+                    Click="OnBackClick">
+                <StackPanel Orientation="Horizontal"
+                            Spacing="8">
+                    <icons:SymbolIcon Symbol="ArrowLeft" />
+                    <TextBlock Text="Back to Xemu Library"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+            <TextBlock Grid.Column="1"
+                       Text="Game Info"
+                       FontSize="24"
+                       FontWeight="Bold"
+                       VerticalAlignment="Center"
+                       HorizontalAlignment="Center" />
+            <Button Grid.Column="2"
+                    Content="Change Name"
+                    Click="OnChangeNameClick" />
+        </Grid>
+
+        <ScrollViewer Grid.Row="1"
+                      VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="16">
+                <Border Background="{DynamicResource ControlFillColorDefaultBrush}"
+                        BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="18">
+                    <Grid ColumnDefinitions="*,*"
+                          ColumnSpacing="16">
+                        <StackPanel Grid.Column="0"
+                                    Spacing="12">
+                            <TextBlock Text="{Binding GameName}"
+                                       FontSize="22"
+                                       FontWeight="Bold"
+                                       TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding InfoLine}"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding FilePath}"
+                                       Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                                       TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding Playtime}" />
+                            <TextBlock Text="{Binding LastPlayed}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1"
+                                    Orientation="Horizontal"
+                                    HorizontalAlignment="Right"
+                                    Spacing="16">
+                            <Border Width="180"
+                                    Height="240"
+                                    Background="{DynamicResource ControlFillColorSecondaryBrush}"
+                                    CornerRadius="6"
+                                    ClipToBounds="True">
+                                <Panel>
+                                    <Image Source="{Binding BoxArtPath, Converter={StaticResource PathToImage}}"
+                                           Stretch="Uniform" />
+                                    <icons:SymbolIcon Symbol="Image"
+                                                      FontSize="40"
+                                                      HorizontalAlignment="Center"
+                                                      VerticalAlignment="Center"
+                                                      IsVisible="{Binding BoxArtPath, Converter={x:Static avaloniaConv:StringConverters.IsNullOrEmpty}}"
+                                                      Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                </Panel>
+                            </Border>
+                            <Border Width="180"
+                                    Height="240"
+                                    Background="{DynamicResource ControlFillColorSecondaryBrush}"
+                                    CornerRadius="6"
+                                    ClipToBounds="True">
+                                <Panel>
+                                    <Image Source="{Binding BackCoverArt}"
+                                           Stretch="Uniform" />
+                                    <TextBlock Text="No Back Cover"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                               IsVisible="{Binding BackCoverArt, Converter={x:Static avaloniaConv:ObjectConverters.IsNull}}" />
+                                </Panel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border Background="{DynamicResource ControlFillColorDefaultBrush}"
+                        BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="18">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="More Game Information"
+                                   FontSize="18"
+                                   FontWeight="SemiBold" />
+                        <Button Content="Load More Info"
+                                Command="{Binding LoadMoreInfoCommand}"
+                                IsEnabled="{Binding !IsLoadingMoreInfo}"
+                                HorizontalAlignment="Left" />
+                        <ProgressBar IsVisible="{Binding IsLoadingMoreInfo}"
+                                     IsIndeterminate="True"
+                                     Height="6" />
+                        <TextBlock Text="{Binding MoreInfoMessage}"
+                                   IsVisible="{Binding HasMoreInfoMessage}"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                   TextWrapping="Wrap" />
+                        <ItemsControl ItemsSource="{Binding MoreInfoRows}"
+                                      IsVisible="{Binding HasMoreInfoRows}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Spacing="4"
+                                                Margin="0,0,0,10">
+                                        <TextBlock Text="{Binding Label}"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                        <TextBlock Text="{Binding Value}"
+                                                   TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

@@ -248,6 +248,38 @@ public partial class XemuLibraryPage : UserControl
         }
     }
 
+    private void OnGameInfoClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem item && item.Tag is GameEntry game)
+        {
+            _viewModel.OpenGameInfo(game);
+        }
+    }
+
+    private async void OnChangeNameClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem item && item.Tag is GameEntry game)
+        {
+            await _viewModel.RenameGameAsync(game);
+        }
+    }
+
+    private async void OnRemoveFromLibraryClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem item && item.Tag is GameEntry game)
+        {
+            await _viewModel.RemoveFromLibraryAsync(game);
+        }
+    }
+
+    private async void OnDeleteGameFileClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem item && item.Tag is GameEntry game)
+        {
+            await _viewModel.DeleteGameFileAsync(game);
+        }
+    }
+
     private void OnOpenFolderClick(object? sender, RoutedEventArgs e)
     {
         if (sender is MenuItem item && item.Tag is GameEntry game)

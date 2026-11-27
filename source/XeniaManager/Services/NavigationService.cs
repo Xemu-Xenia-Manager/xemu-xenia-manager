@@ -339,6 +339,19 @@ public class NavigationService
         _contentFrame.Navigate(typeof(XemuPerGameSettingsPage), null, new FAEntranceNavigationTransitionInfo());
     }
 
+    public void NavigateToGameInfo(GameEntry game)
+    {
+        if (_contentFrame == null)
+        {
+            Logger.Error<NavigationService>("Cannot navigate to game info: ContentFrame is null");
+            return;
+        }
+
+        Logger.Info<NavigationService>($"Navigating to Xemu Game Info for: {game.Name}");
+        XemuGameInfoContext.CurrentGame = game;
+        _contentFrame.Navigate(typeof(XemuGameInfoPage), null, new FAEntranceNavigationTransitionInfo());
+    }
+
     /// <summary>
     /// Updates the selected item in the NavigationView based on the provided tag
     /// </summary>

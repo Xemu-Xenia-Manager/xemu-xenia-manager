@@ -10,6 +10,11 @@ using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
+using XeniaManager.Controls;
+using XeniaManager.Core.Constants;
+using XeniaManager.Database;
+using XeniaManager.Database.Models.Xbox;
+using XeniaManager.Logging;
 using XeniaManager.Services;
 using XeniaManager.Xemu;
 
@@ -19,8 +24,13 @@ public partial class XemuLibraryPageViewModel : ObservableObject
 {
     private readonly XemuBackend _backend;
     private readonly XemuMetadata _metadata;
+
+    private readonly XboxDescriptionMatchStore _descriptionMatchStore = new XboxDescriptionMatchStore(
+        Path.Combine(AppPaths.ConfigDirectory, "xbox-description-matches.json"));
+
     private List<GameEntry> _allGames = new List<GameEntry>();
     private List<string> _folders = new List<string>();
+    private readonly HashSet<string> _excludedGamePaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
     [ObservableProperty] private ObservableCollection<GameEntry> _games = new ObservableCollection<GameEntry>();
 
@@ -122,6 +132,7 @@ public partial class XemuLibraryPageViewModel : ObservableObject
             _allGames = _allGames
                 .GroupBy(g => g.FilePath)
                 .Select(g => g.First())
+                .Where(g => !_excludedGamePaths.Contains(XemuLibraryState.NormalizeGamePath(g.FilePath)))
                 .ToList();
 
             foreach (GameEntry game in _allGames)
@@ -233,15 +244,12 @@ public partial class XemuLibraryPageViewModel : ObservableObject
     [RelayCommand]
     private async Task AddFilesFromDropAsync(List<string> paths)
     {
-        string[] validExtensions = new[]
-        {
-            ".iso", ".xiso"
-        };
         int added = 0;
+        List<string> unexcludedPaths = new List<string>();
 
         foreach (string path in paths)
         {
-            if (!validExtensions.Contains(Path.GetExtension(path).ToLower()))
+            if (!XemuLibraryState.IsSupportedGameImage(path))
             {
                 continue;
             }
@@ -257,14 +265,33 @@ public partial class XemuLibraryPageViewModel : ObservableObject
                 _folders.Add(folder);
                 added++;
             }
+
+            string normalizedPath = XemuLibraryState.NormalizeGamePath(path);
+            if (_excludedGamePaths.Remove(normalizedPath))
+            {
+                unexcludedPaths.Add(normalizedPath);
+            }
         }
 
         if (added > 0)
         {
             GamesFolder = string.Join(" | ", _folders);
-            SaveLibraryState();
-            await LoadGamesAsync();
         }
+
+        if (!SaveLibraryState())
+        {
+            foreach (string path in unexcludedPaths)
+            {
+                _excludedGamePaths.Add(path);
+            }
+
+            await App.Services.GetRequiredService<IMessageBoxService>().ShowErrorAsync(
+                "Could Not Add Game",
+                "The library change could not be saved.");
+            return;
+        }
+
+        await LoadGamesAsync();
     }
 
     [RelayCommand]
@@ -303,6 +330,8 @@ public partial class XemuLibraryPageViewModel : ObservableObject
         {
             string path = files[0].Path.LocalPath;
             string folder = Path.GetDirectoryName(path) ?? "";
+            string normalizedPath = XemuLibraryState.NormalizeGamePath(path);
+            bool wasExcluded = _excludedGamePaths.Remove(normalizedPath);
 
             if (!string.IsNullOrEmpty(folder) && !_folders.Contains(folder))
             {
@@ -310,7 +339,19 @@ public partial class XemuLibraryPageViewModel : ObservableObject
                 GamesFolder = string.Join(" | ", _folders);
             }
 
-            SaveLibraryState();
+            if (!SaveLibraryState())
+            {
+                if (wasExcluded)
+                {
+                    _excludedGamePaths.Add(normalizedPath);
+                }
+
+                await App.Services.GetRequiredService<IMessageBoxService>().ShowErrorAsync(
+                    "Could Not Add Game",
+                    "The library change could not be saved.");
+                return;
+            }
+
             await LoadGamesAsync();
         }
     }
@@ -544,22 +585,272 @@ public partial class XemuLibraryPageViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void RemoveSelected()
+    private async Task RemoveSelectedAsync()
     {
         List<GameEntry> selected = _allGames.Where(g => g.IsSelected).ToList();
-        foreach (GameEntry game in selected)
+        if (!TryRemoveGamesFromLibrary(selected))
+        {
+            await App.Services.GetRequiredService<IMessageBoxService>().ShowErrorAsync(
+                "Could Not Remove Games",
+                "The library changes could not be saved. The selected games are still in the library.");
+            return;
+        }
+
+        ClearSelection();
+    }
+
+    public async Task RemoveFromLibraryAsync(GameEntry game)
+    {
+        if (!TryRemoveGamesFromLibrary(new[]
+            {
+                game
+            }))
+        {
+            await App.Services.GetRequiredService<IMessageBoxService>().ShowErrorAsync(
+                "Could Not Remove Game",
+                "The library change could not be saved. The game is still in the library.");
+        }
+    }
+
+    private bool TryRemoveGamesFromLibrary(IEnumerable<GameEntry> games)
+    {
+        List<GameEntry> entries = games.Distinct().ToList();
+        if (entries.Count == 0)
+        {
+            return true;
+        }
+
+        List<string> newlyExcludedPaths = entries
+            .Select(game => XemuLibraryState.NormalizeGamePath(game.FilePath))
+            .Where(path => _excludedGamePaths.Add(path))
+            .ToList();
+
+        if (!SaveLibraryState())
+        {
+            foreach (string path in newlyExcludedPaths)
+            {
+                _excludedGamePaths.Remove(path);
+            }
+
+            return false;
+        }
+
+        foreach (GameEntry game in entries)
         {
             _allGames.Remove(game);
+            game.IsSelected = false;
         }
 
-        if (selected.Count > 0)
+        ApplyFilter();
+        SaveGameInfo();
+        NotifySelectionChanged();
+        return true;
+    }
+
+    public async Task DeleteGameFileAsync(GameEntry game)
+    {
+        string fullPath = XemuLibraryState.NormalizeGamePath(game.FilePath);
+        if (!XemuLibraryState.IsSupportedGameImage(fullPath))
         {
+            await App.Services.GetRequiredService<IMessageBoxService>().ShowErrorAsync(
+                "Unsupported Game File",
+                "Only .iso and .xiso game files can be permanently deleted from this menu.");
+            return;
+        }
+
+        if (!File.Exists(fullPath))
+        {
+            await App.Services.GetRequiredService<IMessageBoxService>().ShowErrorAsync(
+                "Game File Not Found",
+                "The selected game file no longer exists. Use Remove From Library to clear its library entry.");
+            return;
+        }
+
+        IMessageBoxService messageBoxService = App.Services.GetRequiredService<IMessageBoxService>();
+        bool confirmed = await messageBoxService.ShowConfirmationAsync(
+            "Permanently Delete Game File?",
+            $"This permanently deletes the game image from disk and cannot be undone.\n\n{fullPath}");
+        if (!confirmed)
+        {
+            return;
+        }
+
+        try
+        {
+            File.Delete(fullPath);
+            _excludedGamePaths.Remove(fullPath);
+            _allGames.Remove(game);
+            game.IsSelected = false;
             ApplyFilter();
             SaveGameInfo();
+            NotifySelectionChanged();
+            if (!SaveLibraryState())
+            {
+                Logger.Error<XemuLibraryPageViewModel>(
+                    $"Deleted '{fullPath}', but could not save the updated library state.");
+                await messageBoxService.ShowErrorAsync(
+                    "Game File Deleted",
+                    "The game file was deleted, but the library state could not be saved. Rescan the library to refresh it.");
+                return;
+            }
+        }
+        catch (Exception ex)
+        {
+            Logger.Error<XemuLibraryPageViewModel>($"Could not delete game file '{fullPath}'.");
+            Logger.LogExceptionDetails<XemuLibraryPageViewModel>(ex);
+            await messageBoxService.ShowErrorAsync("Could Not Delete Game File", ex.Message);
+        }
+    }
+
+    public async Task<bool> RenameGameAsync(GameEntry game)
+    {
+        string? lookupInput = await XemuGameNameDialog.ShowAsync(game.Name);
+        if (string.IsNullOrWhiteSpace(lookupInput))
+        {
+            return false;
         }
 
-        NotifySelectionChanged();
+        (string? name, string? rating, string? titleId)? lookup = _metadata.Lookup(lookupInput);
+        if (lookup == null)
+        {
+            await App.Services.GetRequiredService<IMessageBoxService>().ShowWarningAsync(
+                "Game Not Found",
+                "No matching game was found. Try a game name, Title ID, or XDB tag.");
+            return false;
+        }
+
+        string? newName = lookup.Value.name;
+        if (string.IsNullOrWhiteSpace(newName) && !string.IsNullOrWhiteSpace(lookup.Value.titleId))
+        {
+            try
+            {
+                int? descriptionId = await _descriptionMatchStore.FindAsync(lookup.Value.titleId, null)
+                                     ?? await _descriptionMatchStore.FindAsync(null, game.Name);
+                if (descriptionId.HasValue)
+                {
+                    XboxDescriptionCatalog catalog = await XboxDescriptionDatabase.LoadAsync();
+                    newName = catalog.FindById(descriptionId.Value)?.Name;
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.Warning<XemuLibraryPageViewModel>(
+                    $"Could not resolve a saved game name for title ID '{lookup.Value.titleId}'.");
+                Logger.LogExceptionDetails<XemuLibraryPageViewModel>(ex);
+                await App.Services.GetRequiredService<IMessageBoxService>().ShowErrorAsync(
+                    "Could Not Resolve Game Name",
+                    "The saved game description match could not be read.");
+                return false;
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(newName))
+        {
+            await App.Services.GetRequiredService<IMessageBoxService>().ShowWarningAsync(
+                "Game Name Not Resolved",
+                "Could not resolve a game name for that Title ID or tag.");
+            return false;
+        }
+
+        string? resolvedTitleId = lookup.Value.titleId ?? game.TitleId;
+        string safeFileName = XemuGameFileName.FromTitle(newName);
+        if (string.IsNullOrWhiteSpace(safeFileName))
+        {
+            await App.Services.GetRequiredService<IMessageBoxService>().ShowWarningAsync(
+                "Invalid Game Name",
+                "The resolved game title cannot be used as a file name.");
+            return false;
+        }
+
+        if (!File.Exists(game.FilePath))
+        {
+            await App.Services.GetRequiredService<IMessageBoxService>().ShowErrorAsync(
+                "Game File Not Found",
+                $"The game file could not be found: {Path.GetFileName(game.FilePath)}");
+            return false;
+        }
+
+        string targetPath = Path.Combine(
+            Path.GetDirectoryName(Path.GetFullPath(game.FilePath))!,
+            safeFileName + Path.GetExtension(game.FilePath));
+        IMessageBoxService messageBoxService = App.Services.GetRequiredService<IMessageBoxService>();
+        bool confirmed = await messageBoxService.ShowConfirmationAsync(
+            "Change Game Name?",
+            $"Game: {newName}\nTitle ID: {resolvedTitleId ?? "Unknown"}\n\nRename the game file to:\n{targetPath}");
+        if (!confirmed)
+        {
+            return false;
+        }
+
+        try
+        {
+            string originalName = game.Name;
+            XemuGameRenameResult result = XemuGameRenameService.Rename(
+                game,
+                newName,
+                lookup.Value.rating,
+                resolvedTitleId,
+                _metadata);
+
+            if (game.BoxArtPath == null)
+            {
+                _ = DownloadBoxArtAsync(game);
+            }
+
+            if (!string.IsNullOrWhiteSpace(resolvedTitleId))
+            {
+                try
+                {
+                    int? descriptionId = await _descriptionMatchStore.FindAsync(resolvedTitleId, null)
+                                         ?? await _descriptionMatchStore.FindAsync(null, originalName);
+                    if (descriptionId.HasValue)
+                    {
+                        await _descriptionMatchStore.SaveAsync(resolvedTitleId, newName, descriptionId.Value);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Logger.Warning<XemuLibraryPageViewModel>(
+                        "The game was renamed, but its saved description match could not be updated.");
+                    Logger.LogExceptionDetails<XemuLibraryPageViewModel>(ex);
+                }
+            }
+
+            ApplyFilter();
+            NotifySelectionChanged();
+            SaveGameInfo();
+            await messageBoxService.ShowInfoAsync(
+                "Game Renamed",
+                result.FileWasRenamed
+                    ? $"Renamed the game file to '{Path.GetFileName(result.FilePath)}'."
+                    : $"The game file is already named '{Path.GetFileName(result.FilePath)}'.");
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Logger.Error<XemuLibraryPageViewModel>($"Could not rename game '{game.Name}'.");
+            Logger.LogExceptionDetails<XemuLibraryPageViewModel>(ex);
+            await messageBoxService.ShowErrorAsync("Could Not Rename Game", ex.Message);
+            return false;
+        }
     }
+
+    private async Task DownloadBoxArtAsync(GameEntry game)
+    {
+        try
+        {
+            await _metadata.DownloadBoxArtAsync(game.TitleId ?? game.Name);
+            game.BoxArtPath = _metadata.GetBoxArtPath(game.TitleId ?? game.Name)
+                              ?? _metadata.GetBoxArtPath(game.Name);
+        }
+        catch (Exception ex)
+        {
+            Logger.Warning<XemuLibraryPageViewModel>($"Could not download box art for '{game.Name}'.");
+            Logger.LogExceptionDetails<XemuLibraryPageViewModel>(ex);
+        }
+    }
+
+    public void OpenGameInfo(GameEntry game) => App.Services.GetRequiredService<NavigationService>().NavigateToGameInfo(game);
 
     [RelayCommand]
     private void OpenSelectedSettings()
@@ -568,6 +859,16 @@ public partial class XemuLibraryPageViewModel : ObservableObject
         if (game != null)
         {
             App.Services.GetRequiredService<NavigationService>().NavigateToPerGameSettings(game);
+        }
+    }
+
+    [RelayCommand]
+    private void OpenSelectedGameInfo()
+    {
+        GameEntry? game = _allGames.FirstOrDefault(g => g.IsSelected);
+        if (game != null)
+        {
+            OpenGameInfo(game);
         }
     }
 
@@ -583,24 +884,32 @@ public partial class XemuLibraryPageViewModel : ObservableObject
         }
     }
 
-    public void SaveLibraryState()
+    public bool SaveLibraryState()
     {
         try
         {
+            Directory.CreateDirectory(Path.GetDirectoryName(LibraryStatePath)!);
             var state = new
             {
                 Folders = _folders,
                 Zoom = ZoomLevel,
                 SortKey = SortKey,
                 SortAscending = SortAscending,
-                IsGridView = IsGridView
+                IsGridView = IsGridView,
+                ExcludedGamePaths = _excludedGamePaths.OrderBy(path => path, StringComparer.OrdinalIgnoreCase).ToArray()
             };
             File.WriteAllText(LibraryStatePath, JsonSerializer.Serialize(state, new JsonSerializerOptions
             {
                 WriteIndented = true
             }));
+            return true;
         }
-        catch { }
+        catch (Exception ex)
+        {
+            Logger.Error<XemuLibraryPageViewModel>("Could not save Xemu library state.");
+            Logger.LogExceptionDetails<XemuLibraryPageViewModel>(ex);
+            return false;
+        }
     }
 
     private void LoadLibraryState()
@@ -615,6 +924,11 @@ public partial class XemuLibraryPageViewModel : ObservableObject
             string json = File.ReadAllText(LibraryStatePath);
             using JsonDocument doc = JsonDocument.Parse(json);
             JsonElement root = doc.RootElement;
+            _excludedGamePaths.Clear();
+            foreach (string path in XemuLibraryState.ReadExcludedGamePaths(root))
+            {
+                _excludedGamePaths.Add(path);
+            }
 
             if (root.TryGetProperty("Folders", out JsonElement folders))
             {
@@ -645,7 +959,11 @@ public partial class XemuLibraryPageViewModel : ObservableObject
                 IsGridView = gridView.GetBoolean();
             }
         }
-        catch { }
+        catch (Exception ex)
+        {
+            Logger.Warning<XemuLibraryPageViewModel>("Could not load Xemu library state.");
+            Logger.LogExceptionDetails<XemuLibraryPageViewModel>(ex);
+        }
     }
 
     private static string GameInfoPath
