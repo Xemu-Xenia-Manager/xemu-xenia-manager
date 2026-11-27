@@ -33,6 +33,7 @@ public class XemuBackendConfigTests
     {
         const string bootRomPath = @"C:\Games\bootrom.bin";
         const string coversDirectory = @"C:\Artwork";
+        const string eepromPath = @"C:\Games\eeprom.bin";
 
         await _backend.WriteGlobalConfigAsync(new Dictionary<string, object>
         {
@@ -40,12 +41,29 @@ public class XemuBackendConfigTests
             ["sys.mem_limit"] = "64",
             ["audio.volume_limit"] = 1.5f,
             ["display.window.vsync"] = true,
+            ["display.window.fullscreen_exclusive"] = true,
+            ["display.renderer"] = "NULL",
+            ["display.filtering"] = "linear",
+            ["display.setup_nvidia_profile"] = true,
+            ["display.vulkan.force_physical_device"] = "test-gpu",
+            ["display.ui.scale"] = 1.5d,
+            ["audio.use_dsp_jit"] = true,
+            ["audio.vp.num_workers"] = 4,
+            ["net.backend"] = "udp",
+            ["input.background_input_capture"] = true,
+            ["sys.files.eeprom_path"] = eepromPath,
+            ["perf.hard_fpu"] = false,
             ["general.covers_dir"] = coversDirectory
         });
 
         string toml = await File.ReadAllTextAsync(Path.Combine(_installDirectory, "xemu.toml"));
         Assert.That(toml, Does.Contain("[sys.files]"));
         Assert.That(toml, Does.Contain("bootrom_path ="));
+        Assert.That(toml, Does.Contain($"bootrom_path = '{bootRomPath}'"));
+        Assert.That(toml, Does.Contain($"eeprom_path = '{eepromPath}'"));
+        Assert.That(toml, Does.Contain("dvd_path = ''"));
+        Assert.That(toml, Does.Not.Contain("filtering ="));
+        Assert.That(toml, Does.Not.Contain("setup_nvidia_profile"));
         Assert.That(toml, Does.Contain("[display.window]"));
 
         Dictionary<string, object>? settings = await _backend.ReadGlobalConfigAsync();
@@ -54,7 +72,121 @@ public class XemuBackendConfigTests
         Assert.That(settings["sys.mem_limit"], Is.EqualTo("64"));
         Assert.That(Convert.ToDouble(settings["audio.volume_limit"]), Is.EqualTo(1.5));
         Assert.That(settings["display.window.vsync"], Is.EqualTo(true));
+        Assert.That(settings["display.window.fullscreen_exclusive"], Is.EqualTo(true));
+        Assert.That(settings["display.renderer"], Is.EqualTo("NULL"));
+        Assert.That(settings.ContainsKey("display.filtering"), Is.False);
+        Assert.That(settings.ContainsKey("display.setup_nvidia_profile"), Is.False);
+        Assert.That(settings["display.vulkan.force_physical_device"], Is.EqualTo("test-gpu"));
+        Assert.That(Convert.ToDouble(settings["display.ui.scale"]), Is.EqualTo(1.5));
+        Assert.That(settings["audio.use_dsp_jit"], Is.EqualTo(true));
+        Assert.That(settings["audio.vp.num_workers"], Is.EqualTo(4L));
+        Assert.That(settings["net.backend"], Is.EqualTo("udp"));
+        Assert.That(settings["input.background_input_capture"], Is.EqualTo(true));
+        Assert.That(settings["sys.files.eeprom_path"], Is.EqualTo(eepromPath));
+        Assert.That(settings["sys.files.flashrom_path"], Is.EqualTo(string.Empty));
+        Assert.That(settings["sys.files.hdd_path"], Is.EqualTo(string.Empty));
+        Assert.That(settings["sys.files.dvd_path"], Is.EqualTo(string.Empty));
+        Assert.That(settings["perf.hard_fpu"], Is.EqualTo(false));
         Assert.That(settings["general.covers_dir"], Is.EqualTo(coversDirectory));
+    }
+
+    [Test]
+    public async Task GlobalConfig_UsesEscapedStringWhenSystemPathContainsApostrophe()
+    {
+        const string bootRomPath = "C:\\Xbox's\\bootrom.bin";
+        await _backend.WriteGlobalConfigAsync(new Dictionary<string, object>
+        {
+            ["sys.files.bootrom_path"] = bootRomPath
+        });
+
+        string toml = await File.ReadAllTextAsync(Path.Combine(_installDirectory, "xemu.toml"));
+        Assert.That(toml, Does.Contain("bootrom_path = \"C:\\\\Xbox's\\\\bootrom.bin\""));
+
+        Dictionary<string, object>? settings = await _backend.ReadGlobalConfigAsync();
+        Assert.That(settings!["sys.files.bootrom_path"], Is.EqualTo(bootRomPath));
+    }
+
+    [Test]
+    public void EnsureEepromFile_ReplacesZeroedInstallFileWithExistingRoamingEeprom()
+    {
+        string installDirectory = Path.Combine(_installDirectory, "eeprom-repair");
+        Directory.CreateDirectory(installDirectory);
+        string destinationPath = Path.Combine(installDirectory, "eeprom.bin");
+        string roamingEepromPath = Path.Combine(_installDirectory, "roaming-eeprom.bin");
+        string bundledEepromPath = Path.Combine(_installDirectory, "bundled-eeprom.bin");
+        byte[] corruptEeprom = new byte[256];
+        byte[] validRoamingEeprom = Enumerable.Range(1, 256).Select(value => (byte)value).ToArray();
+        File.WriteAllBytes(destinationPath, corruptEeprom);
+        File.WriteAllBytes(roamingEepromPath, validRoamingEeprom);
+        File.WriteAllBytes(bundledEepromPath, new byte[256]);
+
+        XemuBackend.EnsureEepromFile(installDirectory, roamingEepromPath, bundledEepromPath);
+
+        Assert.That(File.ReadAllBytes(destinationPath), Is.EqualTo(validRoamingEeprom));
+    }
+
+    [Test]
+    public void EnsureEepromFile_UsesBundledSeedWhenRoamingEepromIsUnavailable()
+    {
+        string installDirectory = Path.Combine(_installDirectory, "eeprom-seed");
+        string roamingEepromPath = Path.Combine(_installDirectory, "missing-roaming-eeprom.bin");
+        string bundledEepromPath = Path.Combine(_installDirectory, "bundled-eeprom.bin");
+        byte[] bundledEeprom = Enumerable.Range(1, 256).Select(value => (byte)(255 - value)).ToArray();
+        File.WriteAllBytes(bundledEepromPath, bundledEeprom);
+
+        XemuBackend.EnsureEepromFile(installDirectory, roamingEepromPath, bundledEepromPath);
+
+        Assert.That(
+            File.ReadAllBytes(Path.Combine(installDirectory, "eeprom.bin")),
+            Is.EqualTo(bundledEeprom));
+    }
+
+    [Test]
+    public void EnsureEepromFile_ReportsMissingOrInvalidSeedsInsteadOfWritingZeros()
+    {
+        string installDirectory = Path.Combine(_installDirectory, "eeprom-no-seed");
+        string roamingEepromPath = Path.Combine(_installDirectory, "missing-roaming-eeprom.bin");
+        string bundledEepromPath = Path.Combine(_installDirectory, "invalid-bundled-eeprom.bin");
+        File.WriteAllBytes(bundledEepromPath, new byte[256]);
+
+        Assert.Throws<InvalidDataException>(() =>
+            XemuBackend.EnsureEepromFile(installDirectory, roamingEepromPath, bundledEepromPath));
+        Assert.That(File.Exists(Path.Combine(installDirectory, "eeprom.bin")), Is.False);
+    }
+
+    [Test]
+    public async Task GlobalConfig_DefaultsMissingOrEmptyEepromPathToInstallDirectory()
+    {
+        Directory.CreateDirectory(_installDirectory);
+        await File.WriteAllTextAsync(Path.Combine(_installDirectory, "xemu.toml"), """
+                                                                                   [sys.files]
+                                                                                   eeprom_path = ''
+                                                                                   """);
+
+        Dictionary<string, object>? settings = await _backend.ReadGlobalConfigAsync();
+
+        Assert.That(settings, Is.Not.Null);
+        Assert.That(settings!["sys.files.eeprom_path"],
+            Is.EqualTo(Path.Combine(_installDirectory, "eeprom.bin")));
+    }
+
+    [Test]
+    public void ConfigSchema_UsesXemuRendererAndInstallEepromDefaults()
+    {
+        ConfigSchema schema = _backend.GetConfigSchema();
+        ConfigField renderer = schema.Sections
+            .Single(section => section.Key == "display")
+            .Fields.Single(field => field.Key == "renderer");
+        ConfigField eeprom = schema.Sections
+            .Single(section => section.Key == "sys.files")
+            .Fields.Single(field => field.Key == "eeprom_path");
+
+        Assert.That(renderer.EnumValues, Is.EqualTo(new[]
+        {
+            "OPENGL", "VULKAN", "NULL"
+        }));
+        Assert.That(renderer.Default, Is.EqualTo("OPENGL"));
+        Assert.That(eeprom.Default, Is.EqualTo(Path.Combine(_installDirectory, "eeprom.bin")));
     }
 
     [Test]
@@ -112,7 +244,74 @@ public class XemuBackendConfigTests
         Assert.That(settings["display.window.vsync"], Is.EqualTo(false));
         Assert.That(settings["sys.files.bootrom_path"], Is.EqualTo(profileBootromPath));
         Assert.That(settings["sys.files.eeprom_path"], Is.EqualTo(profileEepromPath));
+        Assert.That(settings["sys.files.flashrom_path"], Is.EqualTo(string.Empty));
+        Assert.That(settings["sys.files.hdd_path"], Is.EqualTo(string.Empty));
+        Assert.That(settings["sys.files.dvd_path"], Is.EqualTo(string.Empty));
         Assert.That(await File.ReadAllTextAsync(profilePath), Is.EqualTo(profileToml));
+    }
+
+    [Test]
+    public async Task GlobalAndPerGameConfig_PreserveArrayTablesAndUneditedSystemPaths()
+    {
+        string profilePath = Path.Combine(Directory.GetParent(_installDirectory)!.FullName, "xemu.toml");
+        string eepromPath = Path.Combine(Directory.GetParent(_installDirectory)!.FullName, "profile-eeprom.bin");
+        await File.WriteAllTextAsync(profilePath, $$"""
+                                                    [general]
+                                                    show_welcome = false
+
+                                                    [[input.gamepad_mappings]]
+                                                    gamepad_id = 'synthetic-controller'
+
+                                                    [input.bindings]
+                                                    port1_driver = 'usb-xbox-gamepad'
+
+                                                    [display]
+                                                    renderer = 'VULKAN'
+
+                                                    [display.vulkan]
+                                                    preferred_physical_device = 'synthetic-gpu'
+
+                                                    [sys.files]
+                                                    eeprom_path = '{{eepromPath}}'
+                                                    """);
+
+        XemuBackend backendWithProfile = new XemuBackend(_installDirectory, new[]
+        {
+            profilePath
+        });
+        await backendWithProfile.WriteGlobalConfigAsync(new Dictionary<string, object>
+        {
+            ["display.window.startup_size"] = "1920x1080",
+            ["perf.hard_fpu"] = true
+        });
+
+        Dictionary<string, object>? global = await backendWithProfile.ReadGlobalConfigAsync();
+        Assert.That(global, Is.Not.Null);
+        Assert.That(global!["input.gamepad_mappings"], Is.Not.Null);
+        Assert.That(global["input.bindings.port1_driver"], Is.EqualTo("usb-xbox-gamepad"));
+        Assert.That(global["display.vulkan.preferred_physical_device"], Is.EqualTo("synthetic-gpu"));
+        Assert.That(global["sys.files.eeprom_path"], Is.EqualTo(eepromPath));
+        Assert.That(global["perf.hard_fpu"], Is.EqualTo(true));
+
+        GameEntry game = new GameEntry
+        {
+            Id = "game",
+            FilePath = "game.iso"
+        };
+        await backendWithProfile.WritePerGameConfigAsync(game, new Dictionary<string, object>
+        {
+            ["net.enable"] = false,
+            ["perf.hard_fpu"] = false,
+            ["display.window.fullscreen_exclusive"] = true
+        });
+
+        Dictionary<string, object> perGame = await backendWithProfile.ReadPerGameConfigAsync(game);
+        Assert.That(perGame["input.gamepad_mappings"], Is.Not.Null);
+        Assert.That(perGame["display.vulkan.preferred_physical_device"], Is.EqualTo("synthetic-gpu"));
+        Assert.That(perGame["sys.files.eeprom_path"], Is.EqualTo(eepromPath));
+        Assert.That(perGame["net.enable"], Is.EqualTo(false));
+        Assert.That(perGame["perf.hard_fpu"], Is.EqualTo(false));
+        Assert.That(perGame["display.window.fullscreen_exclusive"], Is.EqualTo(true));
     }
 
     [Test]
@@ -139,11 +338,13 @@ public class XemuBackendConfigTests
         Assert.That(settings["sys.files.bootrom_path"], Is.EqualTo(@"C:\Xbox\bootrom.bin"));
         Assert.That(settings["sys.files.flashrom_path"], Is.EqualTo(@"C:\Xbox\bios.bin"));
         Assert.That(settings["sys.files.hdd_path"], Is.EqualTo(@"C:\Xbox\hdd.qcow2"));
+        Assert.That(settings["sys.files.eeprom_path"], Is.EqualTo(Path.Combine(_installDirectory, "eeprom.bin")));
+        Assert.That(settings["sys.files.dvd_path"], Is.EqualTo(string.Empty));
         Assert.That(settings["display.window.vsync"], Is.EqualTo(false));
     }
 
     [Test]
-    public async Task BuildLaunchStartInfo_UsesGlobalDefaultAndOptionalPerGameConfig()
+    public async Task BuildLaunchStartInfo_UsesDisposableGlobalOrPerGameConfigSnapshots()
     {
         GameEntry game = new GameEntry
         {
@@ -158,10 +359,13 @@ public class XemuBackendConfigTests
 
         ProcessStartInfo globalStartInfo = await _backend.BuildLaunchStartInfoAsync(game);
         Assert.That(globalStartInfo.UseShellExecute, Is.True);
+        string globalRuntimePath = globalStartInfo.ArgumentList[1];
         Assert.That(globalStartInfo.ArgumentList, Is.EqualTo(new[]
         {
-            "-config_path", Path.Combine(_installDirectory, "xemu.toml"), "-dvd_path", game.FilePath
+            "-config_path", globalRuntimePath, "-dvd_path", game.FilePath
         }));
+        Assert.That(globalRuntimePath, Does.Contain(Path.Combine(_installDirectory, "runtime-configs")));
+        Assert.That(File.Exists(globalRuntimePath), Is.True);
 
         await _backend.WritePerGameConfigAsync(game, new Dictionary<string, object>
         {
@@ -171,15 +375,17 @@ public class XemuBackendConfigTests
         string originalPerGameToml = await File.ReadAllTextAsync(perGamePath);
 
         ProcessStartInfo perGameStartInfo = await _backend.BuildLaunchStartInfoAsync(game);
+        string perGameRuntimePath = perGameStartInfo.ArgumentList[1];
         Assert.That(perGameStartInfo.ArgumentList, Is.EqualTo(new[]
         {
-            "-config_path", perGamePath, "-dvd_path", game.FilePath
+            "-config_path", perGameRuntimePath, "-dvd_path", game.FilePath
         }));
+        Assert.That(perGameRuntimePath, Does.Contain(Path.Combine(_installDirectory, "runtime-configs")));
         Assert.That(await File.ReadAllTextAsync(perGamePath), Is.EqualTo(originalPerGameToml));
     }
 
     [Test]
-    public async Task BuildLaunchStartInfo_UsesEmptyGlobalConfigWhenNoPerGameConfigExists()
+    public async Task BuildLaunchStartInfo_WritesRequiredSystemFileEntriesWhenNoConfigExists()
     {
         GameEntry game = new GameEntry
         {
@@ -192,13 +398,23 @@ public class XemuBackendConfigTests
         string globalConfigPath = Path.Combine(_installDirectory, "xemu.toml");
 
         ProcessStartInfo startInfo = await _backend.BuildLaunchStartInfoAsync(game);
+        string runtimeConfigPath = startInfo.ArgumentList[1];
 
         Assert.That(startInfo.ArgumentList, Is.EqualTo(new[]
         {
-            "-config_path", globalConfigPath, "-dvd_path", game.FilePath
+            "-config_path", runtimeConfigPath, "-dvd_path", game.FilePath
         }));
-        Assert.That(File.Exists(globalConfigPath), Is.True);
-        Assert.That(new FileInfo(globalConfigPath).Length, Is.EqualTo(0));
+        Assert.That(File.Exists(globalConfigPath), Is.False);
+        string runtimeToml = await File.ReadAllTextAsync(runtimeConfigPath);
+        Assert.That(runtimeToml, Does.Contain("[sys.files]"));
+        Assert.That(runtimeToml, Does.Contain("eeprom_path ="));
+        Dictionary<string, object>? settings = await _backend.ReadGlobalConfigAsync();
+        Assert.That(settings, Is.Not.Null);
+        Assert.That(settings!["sys.files.bootrom_path"], Is.EqualTo(string.Empty));
+        Assert.That(settings["sys.files.flashrom_path"], Is.EqualTo(string.Empty));
+        Assert.That(settings["sys.files.eeprom_path"], Is.EqualTo(Path.Combine(_installDirectory, "eeprom.bin")));
+        Assert.That(settings["sys.files.hdd_path"], Is.EqualTo(string.Empty));
+        Assert.That(settings["sys.files.dvd_path"], Is.EqualTo(string.Empty));
     }
 
     [Test]
@@ -238,15 +454,76 @@ public class XemuBackendConfigTests
                                                   """);
 
         ProcessStartInfo startInfo = await backendWithProfile.BuildLaunchStartInfoAsync(game);
-        Dictionary<string, object> settings = await backendWithProfile.ReadPerGameConfigAsync(game);
+        string runtimeConfigPath = startInfo.ArgumentList[1];
 
         Assert.That(startInfo.ArgumentList, Is.EqualTo(new[]
         {
-            "-config_path", perGamePath, "-dvd_path", game.FilePath
+            "-config_path", runtimeConfigPath, "-dvd_path", game.FilePath
         }));
+        Assert.That(await File.ReadAllTextAsync(perGamePath), Is.EqualTo("""
+                                                                         [display.window]
+                                                                         vsync = false
+                                                                         """));
+
+        await backendWithProfile.PersistExitedConfigAsync(runtimeConfigPath, perGamePath);
+        Dictionary<string, object> settings = await backendWithProfile.ReadPerGameConfigAsync(game);
         Assert.That(settings["general.games_dir"], Is.EqualTo(@"D:\Test Games"));
         Assert.That(settings["display.renderer"], Is.EqualTo("VULKAN"));
         Assert.That(settings["display.window.vsync"], Is.EqualTo(false));
         Assert.That(settings["sys.files.eeprom_path"], Is.EqualTo(profileEepromPath));
+    }
+
+    [Test]
+    public async Task PersistExitedConfig_MergesSparseXemuWriteWithoutLosingDefaultsOrLaunchDvdPath()
+    {
+        string profilePath = Path.Combine(Directory.GetParent(_installDirectory)!.FullName, "xemu.toml");
+        await File.WriteAllTextAsync(profilePath, """
+                                                  [[input.gamepad_mappings]]
+                                                  gamepad_id = 'synthetic-controller'
+
+                                                  [input.bindings]
+                                                  port1 = 'synthetic-controller'
+                                                  """);
+        XemuBackend backendWithProfile = new XemuBackend(_installDirectory, new[]
+        {
+            profilePath
+        });
+        await backendWithProfile.WriteGlobalConfigAsync(new Dictionary<string, object>
+        {
+            ["display.renderer"] = "NULL",
+            ["sys.files.bootrom_path"] = @"C:\Xbox\bootrom.bin"
+        });
+
+        string runtimeConfigPath = Path.Combine(_installDirectory, "sparse-runtime.toml");
+        await File.WriteAllTextAsync(runtimeConfigPath, """
+                                                        [input]
+                                                        gamepad_mappings = []
+
+                                                        [general]
+                                                        last_viewed_menu_index = 6
+
+                                                        [sys.files]
+                                                        bootrom_path = 'D:\Xbox\bootrom.bin'
+                                                        dvd_path = 'D:\Xbox\Games\launched.iso'
+                                                        """);
+
+        await backendWithProfile.PersistExitedConfigAsync(
+            runtimeConfigPath,
+            Path.Combine(_installDirectory, "xemu.toml"));
+
+        Dictionary<string, object>? settings = await backendWithProfile.ReadGlobalConfigAsync();
+        Assert.That(settings, Is.Not.Null);
+        Assert.That(settings!["general.last_viewed_menu_index"], Is.EqualTo(6L));
+        Assert.That(settings["display.renderer"], Is.EqualTo("NULL"));
+        Assert.That(settings["sys.files.bootrom_path"], Is.EqualTo(@"D:\Xbox\bootrom.bin"));
+        Assert.That(settings["sys.files.dvd_path"], Is.EqualTo(string.Empty));
+        Assert.That(settings["input.gamepad_mappings"], Is.Not.Null);
+        Assert.That(settings["input.bindings.port1"], Is.EqualTo("synthetic-controller"));
+        Assert.That(await File.ReadAllTextAsync(Path.Combine(_installDirectory, "xemu.toml")),
+            Does.Contain("synthetic-controller"));
+        Assert.That(settings.ContainsKey("input.peripherals.port4.peripheral_type_0"), Is.True);
+        Assert.That(settings.ContainsKey("display.vulkan.validation_layers"), Is.True);
+        Assert.That(settings.ContainsKey("audio.vp.num_workers"), Is.True);
+        Assert.That(settings["sys.mem_limit"], Is.EqualTo("64"));
     }
 }

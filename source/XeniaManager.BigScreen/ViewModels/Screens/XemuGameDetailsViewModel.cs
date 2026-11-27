@@ -231,12 +231,12 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
             {
                 if (config.TryGetValue(key, out object? val) && val != null && val.ToString() != "")
                 {
-                    return val.ToString()!;
+                    return Convert.ToString(val, CultureInfo.InvariantCulture) ?? fallback;
                 }
 
                 if (globalConfig.TryGetValue(key, out object? gval) && gval != null)
                 {
-                    return gval.ToString()!;
+                    return Convert.ToString(gval, CultureInfo.InvariantCulture) ?? fallback;
                 }
 
                 return fallback;
@@ -247,6 +247,11 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
                 if (config.TryGetValue(key, out object? val) && val is bool b)
                 {
                     return b;
+                }
+
+                if (globalConfig.TryGetValue(key, out object? globalValue) && globalValue is bool globalBool)
+                {
+                    return globalBool;
                 }
 
                 return fallback;
@@ -271,14 +276,14 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
                 GetStr("display.quality.surface_scale", "1")));
             PerGameRows.Add(new XemuConfigRowViewModel("display.window.fullscreen_on_startup", "Fullscreen", null,
                 GetBool("display.window.fullscreen_on_startup", false)));
-            PerGameRows.Add(new XemuConfigRowViewModel("display.window.exclusive_fullscreen", "Exclusive Fullscreen", null,
-                GetBool("display.window.exclusive_fullscreen", false)));
+            PerGameRows.Add(new XemuConfigRowViewModel("display.window.fullscreen_exclusive", "Exclusive Fullscreen", null,
+                GetBool("display.window.fullscreen_exclusive", false)));
             PerGameRows.Add(new XemuConfigRowViewModel("display.window.vsync", "VSync", null,
                 GetBool("display.window.vsync", true)));
             PerGameRows.Add(new XemuConfigRowViewModel("display.renderer", "Renderer", null,
                 new[]
                 {
-                    new XemuComboBoxOption("OPENGL", "OpenGL"), new XemuComboBoxOption("VULKAN", "Vulkan")
+                    new XemuComboBoxOption("OPENGL", "OpenGL"), new XemuComboBoxOption("VULKAN", "Vulkan"), new XemuComboBoxOption("NULL", "Null")
                 },
                 GetStr("display.renderer", "OPENGL")));
             PerGameRows.Add(new XemuConfigRowViewModel("display.filtering", "Filtering", null,
@@ -314,6 +319,8 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
                 GetStr("sys.files.flashrom_path", "")));
             PerGameRows.Add(new XemuConfigRowViewModel("sys.files.hdd_path", "HDD Image", null,
                 GetStr("sys.files.hdd_path", "")));
+            PerGameRows.Add(new XemuConfigRowViewModel("sys.files.eeprom_path", "EEPROM", null,
+                GetStr("sys.files.eeprom_path", Path.Combine(XemuBackend.InstallDir, "eeprom.bin"))));
             PerGameRows.Add(new XemuConfigRowViewModel("sys.mem_limit", "Mem Limit", null,
                 new[]
                 {
@@ -327,8 +334,8 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
                     new XemuComboBoxOption("scart", "SCART")
                 },
                 GetStr("sys.avpack", "hdtv")));
-            PerGameRows.Add(new XemuConfigRowViewModel("sys.hard_fpu", "Hard FPU", null,
-                GetBool("sys.hard_fpu", false)));
+            PerGameRows.Add(new XemuConfigRowViewModel("perf.hard_fpu", "Hard FPU", null,
+                GetBool("perf.hard_fpu", true)));
 
             // Audio
             PerGameRows.Add(new XemuConfigRowViewModel("audio.use_dsp", "Use DSP", "Audio",
@@ -362,6 +369,8 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
                 GetBool("input.auto_bind", true)));
             PerGameRows.Add(new XemuConfigRowViewModel("input.allow_vibration", "Vibration", null,
                 GetBool("input.allow_vibration", true)));
+            PerGameRows.Add(new XemuConfigRowViewModel("input.background_input_capture", "Background Input Capture", null,
+                GetBool("input.background_input_capture", false)));
 
             SelectionHelper.SelectOnlyAt(PerGameRows, 0);
         }

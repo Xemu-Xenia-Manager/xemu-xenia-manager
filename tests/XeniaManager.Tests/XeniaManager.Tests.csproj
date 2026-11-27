@@ -33,6 +33,7 @@
       <ProjectReference Include="..\..\source\XeniaManager.Logging\XeniaManager.Logging.csproj" />
       <ProjectReference Include="..\..\source\XeniaManager.Xemu\XeniaManager.Xemu.csproj" />
       <ProjectReference Include="..\..\source\XeniaManager.BigScreen\XeniaManager.BigScreen.csproj" />
+      <ProjectReference Include="..\..\source\XeniaManager\XeniaManager.csproj" />
     </ItemGroup>
 
     <ItemGroup>

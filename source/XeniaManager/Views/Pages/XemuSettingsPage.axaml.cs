@@ -69,6 +69,15 @@ public partial class XemuSettingsPage : UserControl
         }
     }
 
+    private async void OnBrowseEeprom(object? sender, RoutedEventArgs e)
+    {
+        string? path = await PickFile("EEPROM");
+        if (path != null)
+        {
+            _viewModel.EepromPath = path;
+        }
+    }
+
     private async void OnBrowseHdd(object? sender, RoutedEventArgs e)
     {
         string? path = await PickFile("HDD Image");

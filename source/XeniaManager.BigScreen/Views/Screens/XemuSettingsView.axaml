@@ -64,7 +64,9 @@
                                                    IsVisible="{Binding IsSelected}" />
                                     </StackPanel>
                                     <TextBlock Text="{Binding Label}"
-                                               Classes="settings-label" />
+                                               Classes="settings-label"
+                                               TextWrapping="Wrap"
+                                               Margin="0,0,12,0" />
                                 </DockPanel>
                             </Border>
                         </StackPanel>

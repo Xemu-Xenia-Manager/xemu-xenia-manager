@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -61,7 +63,7 @@ public partial class XemuSettingsViewModel : ScreenViewModel
             {
                 if (config != null && config.TryGetValue(key, out object? val) && val != null)
                 {
-                    return val.ToString()!;
+                    return Convert.ToString(val, CultureInfo.InvariantCulture) ?? fallback;
                 }
 
                 return fallback;
@@ -94,14 +96,14 @@ public partial class XemuSettingsViewModel : ScreenViewModel
                 GetStr("display.quality.surface_scale", "1")));
             Rows.Add(new XemuConfigRowViewModel("display.window.fullscreen_on_startup", "Fullscreen", null,
                 GetBool("display.window.fullscreen_on_startup", false)));
-            Rows.Add(new XemuConfigRowViewModel("display.window.exclusive_fullscreen", "Exclusive Fullscreen", null,
-                GetBool("display.window.exclusive_fullscreen", false)));
+            Rows.Add(new XemuConfigRowViewModel("display.window.fullscreen_exclusive", "Exclusive Fullscreen", null,
+                GetBool("display.window.fullscreen_exclusive", false)));
             Rows.Add(new XemuConfigRowViewModel("display.window.vsync", "VSync", null,
                 GetBool("display.window.vsync", true)));
             Rows.Add(new XemuConfigRowViewModel("display.renderer", "Renderer", null,
                 new[]
                 {
-                    new XemuComboBoxOption("OPENGL", "OpenGL"), new XemuComboBoxOption("VULKAN", "Vulkan")
+                    new XemuComboBoxOption("OPENGL", "OpenGL"), new XemuComboBoxOption("VULKAN", "Vulkan"), new XemuComboBoxOption("NULL", "Null")
                 },
                 GetStr("display.renderer", "OPENGL")));
             Rows.Add(new XemuConfigRowViewModel("display.filtering", "Filtering", null,
@@ -137,6 +139,8 @@ public partial class XemuSettingsViewModel : ScreenViewModel
                 GetStr("sys.files.flashrom_path", "")));
             Rows.Add(new XemuConfigRowViewModel("sys.files.hdd_path", "HDD Image", null,
                 GetStr("sys.files.hdd_path", "")));
+            Rows.Add(new XemuConfigRowViewModel("sys.files.eeprom_path", "EEPROM", null,
+                GetStr("sys.files.eeprom_path", Path.Combine(XemuBackend.InstallDir, "eeprom.bin"))));
             Rows.Add(new XemuConfigRowViewModel("sys.mem_limit", "Mem Limit", null,
                 new[]
                 {
@@ -150,8 +154,8 @@ public partial class XemuSettingsViewModel : ScreenViewModel
                     new XemuComboBoxOption("scart", "SCART")
                 },
                 GetStr("sys.avpack", "hdtv")));
-            Rows.Add(new XemuConfigRowViewModel("sys.hard_fpu", "Hard FPU", null,
-                GetBool("sys.hard_fpu", false)));
+            Rows.Add(new XemuConfigRowViewModel("perf.hard_fpu", "Hard FPU", null,
+                GetBool("perf.hard_fpu", true)));
 
             // Audio
             Rows.Add(new XemuConfigRowViewModel("audio.use_dsp", "Use DSP", "Audio",
@@ -185,6 +189,8 @@ public partial class XemuSettingsViewModel : ScreenViewModel
                 GetBool("input.auto_bind", true)));
             Rows.Add(new XemuConfigRowViewModel("input.allow_vibration", "Vibration", null,
                 GetBool("input.allow_vibration", true)));
+            Rows.Add(new XemuConfigRowViewModel("input.background_input_capture", "Background Input Capture", null,
+                GetBool("input.background_input_capture", false)));
 
             foreach (XemuConfigRowViewModel row in Rows)
             {

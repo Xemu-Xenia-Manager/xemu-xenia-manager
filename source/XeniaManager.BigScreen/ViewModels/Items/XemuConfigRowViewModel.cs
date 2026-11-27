@@ -161,6 +161,11 @@ public partial class XemuConfigRowViewModel : ObservableObject, ISelectable
         if (IsComboBox && ComboBoxOptions != null && SelectedIndex >= 0 && SelectedIndex < ComboBoxOptions.Count)
         {
             string val = ComboBoxOptions[SelectedIndex].Value;
+            if (Key == "sys.mem_limit")
+            {
+                return val;
+            }
+
             if (int.TryParse(val, out int i))
             {
                 return i;

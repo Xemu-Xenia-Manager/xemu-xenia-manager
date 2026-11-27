@@ -56,6 +56,14 @@
                     </Grid>
                     <Grid ColumnDefinitions="150,*">
                         <TextBlock Grid.Column="0"
+                                   Text="Exclusive Fullscreen"
+                                   VerticalAlignment="Center" />
+                        <CheckBox Grid.Column="1"
+                                  IsChecked="{Binding FullscreenExclusive}"
+                                  VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid ColumnDefinitions="150,*">
+                        <TextBlock Grid.Column="0"
                                    Text="VSync"
                                    VerticalAlignment="Center" />
                         <CheckBox Grid.Column="1"
@@ -71,6 +79,7 @@
                             <ComboBox.Items>
                                 <x:String>OPENGL</x:String>
                                 <x:String>VULKAN</x:String>
+                                <x:String>NULL</x:String>
                             </ComboBox.Items>
                         </ComboBox>
                     </Grid>
@@ -131,6 +140,38 @@
                     </Grid>
                     <Grid ColumnDefinitions="150,*">
                         <TextBlock Grid.Column="0"
+                                   Text="Show Notifications"
+                                   VerticalAlignment="Center" />
+                        <CheckBox Grid.Column="1"
+                                  IsChecked="{Binding ShowNotifications}"
+                                  VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid ColumnDefinitions="150,*">
+                        <TextBlock Grid.Column="0"
+                                   Text="UI Animations"
+                                   VerticalAlignment="Center" />
+                        <CheckBox Grid.Column="1"
+                                  IsChecked="{Binding UseAnimations}"
+                                  VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid ColumnDefinitions="150,*">
+                        <TextBlock Grid.Column="0"
+                                   Text="UI Scale"
+                                   VerticalAlignment="Center" />
+                        <ComboBox Grid.Column="1"
+                                  SelectedItem="{Binding UiScale}">
+                            <ComboBox.Items>
+                                <x:String>0.5</x:String>
+                                <x:String>0.75</x:String>
+                                <x:String>1</x:String>
+                                <x:String>1.25</x:String>
+                                <x:String>1.5</x:String>
+                                <x:String>2</x:String>
+                            </ComboBox.Items>
+                        </ComboBox>
+                    </Grid>
+                    <Grid ColumnDefinitions="150,*">
+                        <TextBlock Grid.Column="0"
                                    Text="Hide Cursor"
                                    VerticalAlignment="Center" />
                         <CheckBox Grid.Column="1"
@@ -167,6 +208,18 @@
                         <Button Grid.Column="2"
                                 Content="Browse..."
                                 Click="OnBrowseBios"
+                                Margin="8,0,0,0" />
+                    </Grid>
+                    <Grid ColumnDefinitions="150,*,Auto">
+                        <TextBlock Grid.Column="0"
+                                   Text="EEPROM"
+                                   VerticalAlignment="Center" />
+                        <TextBox Grid.Column="1"
+                                 Text="{Binding EepromPath}"
+                                 VerticalAlignment="Center" />
+                        <Button Grid.Column="2"
+                                Content="Browse..."
+                                Click="OnBrowseEeprom"
                                 Margin="8,0,0,0" />
                     </Grid>
                     <Grid ColumnDefinitions="150,*,Auto">
@@ -210,6 +263,14 @@
                     </Grid>
                     <Grid ColumnDefinitions="150,*">
                         <TextBlock Grid.Column="0"
+                                   Text="Use DSP JIT"
+                                   VerticalAlignment="Center" />
+                        <CheckBox Grid.Column="1"
+                                  IsChecked="{Binding UseDspJit}"
+                                  VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid ColumnDefinitions="150,*">
+                        <TextBlock Grid.Column="0"
                                    Text="HRTF (3D Audio)"
                                    VerticalAlignment="Center" />
                         <CheckBox Grid.Column="1"
@@ -231,6 +292,21 @@
                             </ComboBox.Items>
                         </ComboBox>
                     </Grid>
+                    <Grid ColumnDefinitions="150,*">
+                        <TextBlock Grid.Column="0"
+                                   Text="DSP Worker Threads"
+                                   VerticalAlignment="Center" />
+                        <ComboBox Grid.Column="1"
+                                  SelectedItem="{Binding AudioWorkerCount}">
+                            <ComboBox.Items>
+                                <x:String>0</x:String>
+                                <x:String>1</x:String>
+                                <x:String>2</x:String>
+                                <x:String>4</x:String>
+                                <x:String>8</x:String>
+                            </ComboBox.Items>
+                        </ComboBox>
+                    </Grid>
                 </StackPanel>
             </Expander>
 
@@ -244,6 +320,14 @@
                                    VerticalAlignment="Center" />
                         <CheckBox Grid.Column="1"
                                   IsChecked="{Binding CacheShaders}"
+                                  VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid ColumnDefinitions="150,*">
+                        <TextBlock Grid.Column="0"
+                                   Text="Hard FPU"
+                                   VerticalAlignment="Center" />
+                        <CheckBox Grid.Column="1"
+                                  IsChecked="{Binding HardFpu}"
                                   VerticalAlignment="Center" />
                     </Grid>
                 </StackPanel>
@@ -276,6 +360,9 @@
                                 <x:String>composite</x:String>
                                 <x:String>vga</x:String>
                                 <x:String>scart</x:String>
+                                <x:String>rfu</x:String>
+                                <x:String>svideo</x:String>
+                                <x:String>none</x:String>
                             </ComboBox.Items>
                         </ComboBox>
                     </Grid>
@@ -337,6 +424,40 @@
                                   IsChecked="{Binding NetworkEnable}"
                                   VerticalAlignment="Center" />
                     </Grid>
+                    <Grid ColumnDefinitions="150,*">
+                        <TextBlock Grid.Column="0"
+                                   Text="Backend"
+                                   VerticalAlignment="Center" />
+                        <ComboBox Grid.Column="1"
+                                  SelectedItem="{Binding NetworkBackend}">
+                            <ComboBox.Items>
+                                <x:String>nat</x:String>
+                                <x:String>udp</x:String>
+                                <x:String>pcap</x:String>
+                            </ComboBox.Items>
+                        </ComboBox>
+                    </Grid>
+                    <Grid ColumnDefinitions="150,*">
+                        <TextBlock Grid.Column="0"
+                                   Text="PCAP Interface"
+                                   VerticalAlignment="Center" />
+                        <TextBox Grid.Column="1"
+                                 Text="{Binding NetworkPcapInterface}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="150,*">
+                        <TextBlock Grid.Column="0"
+                                   Text="UDP Bind Address"
+                                   VerticalAlignment="Center" />
+                        <TextBox Grid.Column="1"
+                                 Text="{Binding NetworkUdpBindAddress}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="150,*">
+                        <TextBlock Grid.Column="0"
+                                   Text="UDP Remote Address"
+                                   VerticalAlignment="Center" />
+                        <TextBox Grid.Column="1"
+                                 Text="{Binding NetworkUdpRemoteAddress}" />
+                    </Grid>
                 </StackPanel>
             </Expander>
 
@@ -360,6 +481,21 @@
                                   IsChecked="{Binding AllowVibration}"
                                   VerticalAlignment="Center" />
                     </Grid>
+                    <Grid ColumnDefinitions="210,*">
+                        <TextBlock Grid.Column="0"
+                                   Text="Background Input Capture"
+                                   VerticalAlignment="Center" />
+                        <CheckBox Grid.Column="1"
+                                  IsChecked="{Binding BackgroundInputCapture}"
+                                  VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid ColumnDefinitions="150,*">
+                        <TextBlock Grid.Column="0"
+                                   Text="Controller Database"
+                                   VerticalAlignment="Center" />
+                        <TextBox Grid.Column="1"
+                                 Text="{Binding GamecontrollerDbPath}" />
+                    </Grid>
                     <TextBlock Text="Map controllers in Xemu"
                                FontSize="11"
                                FontStyle="Italic"
@@ -369,14 +505,13 @@
             </Expander>
 
             <!-- Save -->
-            <StackPanel Orientation="Horizontal"
-                        Spacing="12"
+            <StackPanel Spacing="8"
                         HorizontalAlignment="Center"
                         Margin="0,16,0,0">
                 <Button Content="Save Settings"
                         Command="{Binding SaveSettingsCommand}" />
                 <TextBlock Text="{Binding StatusMessage}"
-                           VerticalAlignment="Center"
+                           HorizontalAlignment="Center"
                            Foreground="{DynamicResource SystemFillColorSuccessBrush}"
                            IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
             </StackPanel>
