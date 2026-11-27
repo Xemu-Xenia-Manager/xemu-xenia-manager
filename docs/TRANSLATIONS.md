@@ -63,7 +63,7 @@ Navigate to the ***Language*** folder (Located inside of `source\XeniaManager\Re
 
 2. **Understanding the file structure**
    ```xml
-   <sys:String x:Key="App.Title">Xenia Manager</sys:String>
+   <sys:String x:Key="App.Title">Xemu Xenia Manager</sys:String>
    ```
 
 3. **Translate the values**

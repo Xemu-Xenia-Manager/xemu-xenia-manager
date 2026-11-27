@@ -1,4 +1,4 @@
-# Xenia Manager
+# Xemu Xenia Manager
 
 [![Latest Release](https://img.shields.io/github/v/release/xenia-manager/xenia-manager?display_name=tag&style=for-the-badge&label=Latest%20Release&color=2E3440)](https://github.com/xenia-manager/xenia-manager/releases/latest/)
 ![Total Downloads](https://img.shields.io/github/downloads/xenia-manager/xenia-manager/total?style=for-the-badge&label=Total%20Downloads&color=2E3440)
@@ -8,7 +8,7 @@
 
 ---
 
-**Xenia Manager** is a user-friendly tool designed to simplify the use of the [Xenia Emulator](https://xenia.jp/). It streamlines game management, patch installation, and configuration, all through an intuitive interface.
+**Xemu Xenia Manager** is a user-friendly tool designed to simplify the use of the [Xenia Emulator](https://xenia.jp/). It streamlines game management, patch installation, and configuration, all through an intuitive interface.
 
 ---
 
@@ -136,4 +136,4 @@ This project is licensed under the [BSD-3 License](LICENSE).
 
 ---
 
-**Thank you for using and supporting Xenia Manager!**
+**Thank you for using and supporting Xemu Xenia Manager!**

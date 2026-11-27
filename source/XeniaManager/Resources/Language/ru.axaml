@@ -2,7 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
     <!-- App global -->
-    <sys:String x:Key="App.Title">Xenia Manager</sys:String>
+    <sys:String x:Key="App.Title">Xemu Xenia Manager</sys:String>
 
     <!-- Welcome Dialog -->
     <sys:String x:Key="WelcomeDialog.Title">#NOTTRANSLATED#</sys:String>
@@ -99,7 +99,7 @@
     <sys:String x:Key="AddGamesProgressDialog.Status.Initializing">Инициализация</sys:String>
     <sys:String x:Key="AddGamesProgressDialog.Status.Error">Ошибка: {0}</sys:String>
     <sys:String x:Key="LibraryPage.Options.AddGame.Header">Добавить игру</sys:String>
-    <sys:String x:Key="LibraryPage.Options.AddGame.ToolTip">Добавить исполняемый файл игры в Xenia Manager</sys:String>
+    <sys:String x:Key="LibraryPage.Options.AddGame.ToolTip">Добавить исполняемый файл игры в Xemu Xenia Manager</sys:String>
     <sys:String x:Key="LibraryPage.Options.AddGame.MissingStorageProvider.Title">Отсутствует поставщик услуг хранения данных</sys:String>
     <sys:String x:Key="LibraryPage.Options.AddGame.MissingStorageProvider.Message">Поставщик хранилища недоступен.&#10;{0}</sys:String>
     <sys:String x:Key="LibraryPage.Options.AddGame.MissingXenia.Title">Xenia не найдена</sys:String>
@@ -114,7 +114,7 @@
     <sys:String x:Key="LibraryPage.Options.ScanDirectory.Progress.SkippingInvalid">Пропуск некорректной игры: {0}</sys:String>
     <sys:String x:Key="LibraryPage.Options.ScanDirectory.Progress.Processed">Обработано: {0}</sys:String>
     <sys:String x:Key="LibraryPage.Options.ExportShortcuts.Header">Пакетный экспорт</sys:String>
-    <sys:String x:Key="LibraryPage.Options.ExportShortcuts.ToolTip">Пакетный экспорт всех игр из Xenia Manager в заданную папку</sys:String>
+    <sys:String x:Key="LibraryPage.Options.ExportShortcuts.ToolTip">Пакетный экспорт всех игр из Xemu Xenia Manager в заданную папку</sys:String>
     <sys:String x:Key="LibraryPage.Options.ExportShortcuts.MissingStorageProvider.Title">Отсутствует поставщик услуг хранения данных</sys:String>
     <sys:String x:Key="LibraryPage.Options.ExportShortcuts.MissingStorageProvider.Message">Накопитель недоступен.</sys:String>
     <sys:String x:Key="LibraryPage.Options.ExportShortcuts.FolderPicker.Title">Выберите папку для экспорта</sys:String>
@@ -225,7 +225,7 @@
     <sys:String x:Key="ManagePage.Emulator.Manage.Xenia.Install.Success.Title">Успешно установлено</sys:String>
     <sys:String x:Key="ManagePage.Emulator.Manage.Xenia.Install.Success.Message">Xenia {0} успешно установлена.</sys:String>
     <sys:String x:Key="ManagePage.Emulator.Manage.Xenia.Install.AdminRequired.Title">Требуются права администратора</sys:String>
-    <sys:String x:Key="ManagePage.Emulator.Manage.Xenia.Install.AdminRequired.Message">Это действие требует прав администратора.&#10;Перезапустите Xenia Manager от имени администратора.</sys:String>
+    <sys:String x:Key="ManagePage.Emulator.Manage.Xenia.Install.AdminRequired.Message">Это действие требует прав администратора.&#10;Перезапустите Xemu Xenia Manager от имени администратора.</sys:String>
     <sys:String x:Key="ManagePage.Emulator.Manage.Xenia.Update.Failure.Title">Не удалось обновить Xenia {0}</sys:String>
     <sys:String x:Key="ManagePage.Emulator.Manage.Xenia.Update.Failure.Message">Не удалось обновить Xenia {0}.&#10;Полная ошибка:&#10;{1}</sys:String>
     <sys:String x:Key="ManagePage.Emulator.Manage.Xenia.Update.Success.Title">Обновление успешно выполнено</sys:String>
@@ -260,7 +260,7 @@
     <sys:String x:Key="ManagePage.Emulator.Settings.UnifiedContentFolder.Description">#NOTTRANSLATED#</sys:String>
     <sys:String x:Key="ManagePage.Emulator.Settings.UnifiedContentFolder.ToolTip">#NOTTRANSLATED#</sys:String>
     <sys:String x:Key="ManagePage.Emulator.Settings.UnifiedContentFolder.AdminRequired.Title">Требуются права администратора</sys:String>
-    <sys:String x:Key="ManagePage.Emulator.Settings.UnifiedContentFolder.AdminRequired.Message">Это действие требует прав администратора.&#10;Перезапустите Xenia Manager от имени администратора.</sys:String>
+    <sys:String x:Key="ManagePage.Emulator.Settings.UnifiedContentFolder.AdminRequired.Message">Это действие требует прав администратора.&#10;Перезапустите Xemu Xenia Manager от имени администратора.</sys:String>
     <sys:String x:Key="ManagePage.Emulator.Settings.UnifiedContentFolder.Separate.Title">Отдельные папки для игровых данных</sys:String>
     <sys:String x:Key="ManagePage.Emulator.Settings.UnifiedContentFolder.Separate.Message">Хотите разделить общую папку с игровыми данными?&#10;Каждая версия Xenia будет иметь свой собственный независимый каталог с игровыми данными.</sys:String>
     <sys:String x:Key="ManagePage.Emulator.Settings.UnifiedContentFolder.Unify.Title">Общая папка для игровых данных</sys:String>
@@ -348,12 +348,12 @@
 
     <!-- Settings Page -->
     <sys:String x:Key="SettingsPage.Ui.Title">Настройки интерфейса</sys:String>
-    <sys:String x:Key="SettingsPage.Ui.Description">Настройка интерфейса Xenia Manager</sys:String>
+    <sys:String x:Key="SettingsPage.Ui.Description">Настройка интерфейса Xemu Xenia Manager</sys:String>
     <sys:String x:Key="SettingsPage.Ui.Language.Title">Язык</sys:String>
-    <sys:String x:Key="SettingsPage.Ui.Language.Description">Выбор языка Xenia Manager</sys:String>
+    <sys:String x:Key="SettingsPage.Ui.Language.Description">Выбор языка Xemu Xenia Manager</sys:String>
     <sys:String x:Key="SettingsPage.Ui.Language.ToolTip">Примечание: часть интерфейса останется на старом языке, пока вы не перезапустите программу.</sys:String>
     <sys:String x:Key="SettingsPage.Ui.Theme.Title">Тема</sys:String>
-    <sys:String x:Key="SettingsPage.Ui.Theme.Description">Выбор темы Xenia Manager</sys:String>
+    <sys:String x:Key="SettingsPage.Ui.Theme.Description">Выбор темы Xemu Xenia Manager</sys:String>
     <sys:String x:Key="SettingsPage.Ui.Theme.Option.Light">Светлая</sys:String>
     <sys:String x:Key="SettingsPage.Ui.Theme.Option.Amoled">AMOLED</sys:String>
     <sys:String x:Key="SettingsPage.Ui.Theme.Option.Dark">Тёмная</sys:String>
@@ -367,7 +367,7 @@
     <sys:String x:Key="SettingsPage.Debug.LogLevel.Title">Уровень логирования</sys:String>
     <sys:String x:Key="SettingsPage.Debug.LogLevel.Description">Настройка минимального уровня логирования для вывода в журнал</sys:String>
     <sys:String x:Key="SettingsPage.General.Title">Общие настройки</sys:String>
-    <sys:String x:Key="SettingsPage.General.Description">Настройка общих параметров Xenia Manager</sys:String>
+    <sys:String x:Key="SettingsPage.General.Description">Настройка общих параметров Xemu Xenia Manager</sys:String>
     <sys:String x:Key="SettingsPage.General.ParseGameDetailsWithXenia">Парсинг информации о игре с помощью Xenia</sys:String>
     <sys:String x:Key="SettingsPage.General.ParseGameDetailsWithXenia.Description">Автоматический парсинг игровых данных с помощью эмулятора Xenia</sys:String>
     <sys:String x:Key="SettingsPage.General.ParseGameDetailsWithXenia.ToolTip">Включите эту опцию, если у вас возникают проблемы с обнаружением игр или получением информации о них</sys:String>
@@ -378,7 +378,7 @@
     <sys:String x:Key="SettingsPage.General.UseEmbeddedArtwork.Description">#NOTTRANSLATED#</sys:String>
     <sys:String x:Key="SettingsPage.General.UseEmbeddedArtwork.ToolTip">#NOTTRANSLATED#</sys:String>
     <sys:String x:Key="SettingsPage.General.CheckForUpdatesOnStartup">Проверка наличия обновлений при запуске программы</sys:String>
-    <sys:String x:Key="SettingsPage.General.CheckForUpdatesOnStartup.Description">Автоматическая проверка обновлений Xenia и Xenia Manager при запуске программы</sys:String>
+    <sys:String x:Key="SettingsPage.General.CheckForUpdatesOnStartup.Description">Автоматическая проверка обновлений Xenia и Xemu Xenia Manager при запуске программы</sys:String>
     <sys:String x:Key="SettingsPage.General.CheckForUpdatesOnStartup.ToolTip">Отключите эту опцию, чтобы пропускать проверку обновлений при запуске программы</sys:String>
     <sys:String x:Key="SettingsPage.General.AutoDetectNewGames">#NOTTRANSLATED#</sys:String>
     <sys:String x:Key="SettingsPage.General.AutoDetectNewGames.Description">#NOTTRANSLATED#</sys:String>
@@ -406,7 +406,7 @@
     <sys:String x:Key="GameButton.ContextFlyout.Content.TitleUpdates.Header">#NOTTRANSLATED#</sys:String>
     <sys:String x:Key="GameButton.ContextFlyout.Content.MarketplaceContent.Header">#NOTTRANSLATED#</sys:String>
     <sys:String x:Key="GameButton.ContextFlyout.Content.SaveBackup.Header">Резервные сохранения</sys:String>
-    <sys:String x:Key="GameButton.ContextFlyout.Content.SaveBackup.ToolTip">Открытие папки с резервными копиями сохранений, созданные Xenia Manager</sys:String>
+    <sys:String x:Key="GameButton.ContextFlyout.Content.SaveBackup.ToolTip">Открытие папки с резервными копиями сохранений, созданные Xemu Xenia Manager</sys:String>
     <sys:String x:Key="GameButton.ContextFlyout.Content.SaveBackup.NoBackups.Title">Резервные сохранения отсутствуют</sys:String>
     <sys:String x:Key="GameButton.ContextFlyout.Content.SaveBackup.NoBackups.Message">Автобэкапов сохранений не найдено.</sys:String>
     <sys:String x:Key="GameButton.ContextFlyout.Content.SaveBackup.Error.Title">Не удалось открыть папку</sys:String>
@@ -519,7 +519,7 @@
     <sys:String x:Key="GameButton.ContextFlyout.EditGame.Settings.Error.Title">Ошибка при изменении настроек</sys:String>
     <sys:String x:Key="GameButton.ContextFlyout.EditGame.Settings.Error.Message">Не удалось открыть редактор настроек для '{0}': {1}</sys:String>
     <sys:String x:Key="GameButton.ContextFlyout.RemoveGame.Header">Удалить игру</sys:String>
-    <sys:String x:Key="GameButton.ContextFlyout.RemoveGame.ToolTip">Удалить игру из Xenia Manager.&#10;Примечание: сама игра останется на диске.</sys:String>
+    <sys:String x:Key="GameButton.ContextFlyout.RemoveGame.ToolTip">Удалить игру из Xemu Xenia Manager.&#10;Примечание: сама игра останется на диске.</sys:String>
     <sys:String x:Key="GameButton.ContextFlyout.RemoveGame.Confirmation.Title">Удалить игру</sys:String>
     <sys:String x:Key="GameButton.ContextFlyout.RemoveGame.Confirmation.Message">Вы хотите удалить {0}?</sys:String>
     <sys:String x:Key="GameButton.ContextFlyout.RemoveGame.Content.Confirmation.Title">Удаление игровых данных</sys:String>
@@ -849,7 +849,7 @@
 
     <!-- InfoBar Messages -->
     <sys:String x:Key="InfoBar.UpdatesAvailable">Доступны обновления: {0}</sys:String>
-    <sys:String x:Key="InfoBar.XeniaManagerUpdateAvailable">Доступны обновления для Xenia Manager</sys:String>
+    <sys:String x:Key="InfoBar.XeniaManagerUpdateAvailable">Доступны обновления для Xemu Xenia Manager</sys:String>
     <sys:String x:Key="InfoBar.NewGamesDetected.Message">#NOTTRANSLATED#</sys:String>
     <sys:String x:Key="InfoBar.NewGamesDetected.Action">#NOTTRANSLATED#</sys:String>
 
@@ -1310,15 +1310,15 @@
     <sys:String x:Key="ConfigUiSettings.MouseHook.swap_wheel.Comment">(Saints Row 1) Смена привязки для колеса мыши при выборе оружия и направления масштабирования карты</sys:String>
 
     <!-- About Page -->
-    <sys:String x:Key="AboutPage.App.Description">Xenia Manager - мощный инструмент для управления эмулятором Xenia. Легко устанавливайте, обновляйте и управляйте разными версиями эмулятора Xenia через удобный интерфейс.</sys:String>
+    <sys:String x:Key="AboutPage.App.Description">Xemu Xenia Manager - мощный инструмент для управления эмулятором Xenia. Легко устанавливайте, обновляйте и управляйте разными версиями эмулятора Xenia через удобный интерфейс.</sys:String>
     <sys:String x:Key="AboutPage.WebsiteButton.Text">Веб-сайт</sys:String>
     <sys:String x:Key="AboutPage.GithubButton.Text">GitHub</sys:String>
     <sys:String x:Key="AboutPage.CheckForUpdatesButton.Text">Проверить обновления</sys:String>
-    <sys:String x:Key="AboutPage.UpdateXeniaManagerButton.Text">Обновить Xenia Manager</sys:String>
+    <sys:String x:Key="AboutPage.UpdateXeniaManagerButton.Text">Обновить Xemu Xenia Manager</sys:String>
     <sys:String x:Key="AboutPage.CheckForUpdatesFailed.Title">Ошибка при проверке наличия обновлений</sys:String>
     <sys:String x:Key="AboutPage.CheckForUpdatesFailed.Message">При проверке наличия обновлений произошла ошибка:&#10;{0}</sys:String>
     <sys:String x:Key="AboutPage.UpdateFailed.Title">Не удалось обновить</sys:String>
-    <sys:String x:Key="AboutPage.UpdateFailed.Message">Ошибка при обновлении Xenia Manager:&#10;{0}</sys:String>
+    <sys:String x:Key="AboutPage.UpdateFailed.Message">Ошибка при обновлении Xemu Xenia Manager:&#10;{0}</sys:String>
     <sys:String x:Key="AboutPage.UpdateFailed.NoReleaseInfo">Не удалось получить информацию о версии. Попробуйте позже.</sys:String>
     <sys:String x:Key="AboutPage.DownloadingUpdate">Загрузка обновления</sys:String>
     <sys:String x:Key="AboutPage.ExtractingUpdate">Извлечение обновления</sys:String>
@@ -1362,10 +1362,10 @@
     <sys:String x:Key="AboutPage.FooterNote.Text">Это приложение никоим образом не связано, не одобрено и не спонсируется корпорацией Microsoft или проектом Xenia. Все торговые марки, логотипы и наименования брендов являются собственностью их соответствующих владельцев.&#10; Xbox 360 является зарегистрированной торговой маркой корпорации Microsoft в США и/или других странах.&#10;Xenia является зарегистрированной торговой маркой проекта Xenia.&#10;Любые ссылки на эти или другие торговые марки делаются исключительно в целях идентификации совместимости или функциональности и не подразумевают какую-либо ассоциацию или одобрение владельцами торговых марок.&#10;Это программное обеспечение предназначено исключительно для образовательных и информационных целей. Оно не содержит и не распространяет какое-либо защищённое авторским правом содержимое, принадлежащее корпорации Microsoft или любому третьему лицу. Пользователи несут полную ответственность за соблюдение всех применимых законов, включая законы об авторском праве и лицензировании.&#10;Любое использование этого приложения для запуска или взаимодействия с проприетарным программным обеспечением или прошивкой должно осуществляться в рамках соответствующих лицензионных соглашений конечного пользователя (EULA). Разработчики и распространители этого приложения не одобряют и не поддерживают пиратство в любой форме.&#10;Это приложение предоставляется «как есть», без каких-либо гарантий, явных или подразумеваемых. Используйте на свой страх и риск.</sys:String>
     <sys:String x:Key="AboutPage.UseExperimentalBuild.Title">Использовать экспериментальную сборку</sys:String>
     <sys:String x:Key="AboutPage.UseExperimentalBuild.Description">Включите, если хотите получать экспериментальные сборки программы</sys:String>
-    <sys:String x:Key="AboutPage.WebsiteButton.ToolTip">Открыть веб-сайт Xenia Manager</sys:String>
-    <sys:String x:Key="AboutPage.GithubButton.ToolTip">Открыть репозиторий Xenia Manager на GitHub</sys:String>
-    <sys:String x:Key="AboutPage.InfoBar.XeniaManagerUpdateAvailable.Message">Доступна новая версия Xenia Manager.</sys:String>
-    <sys:String x:Key="AboutPage.InfoBar.NoXeniaManagerUpdateAvailable.Message">У вас уже стоит последняя версия Xenia Manager.</sys:String>
+    <sys:String x:Key="AboutPage.WebsiteButton.ToolTip">Открыть веб-сайт Xemu Xenia Manager</sys:String>
+    <sys:String x:Key="AboutPage.GithubButton.ToolTip">Открыть репозиторий Xemu Xenia Manager на GitHub</sys:String>
+    <sys:String x:Key="AboutPage.InfoBar.XeniaManagerUpdateAvailable.Message">Доступна новая версия Xemu Xenia Manager.</sys:String>
+    <sys:String x:Key="AboutPage.InfoBar.NoXeniaManagerUpdateAvailable.Message">У вас уже стоит последняя версия Xemu Xenia Manager.</sys:String>
 
     <!-- Library Page - Drag & Drop -->
     <sys:String x:Key="LibraryPage.DragDrop.Title">#NOTTRANSLATED#</sys:String>

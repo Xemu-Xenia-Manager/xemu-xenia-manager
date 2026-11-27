@@ -2,10 +2,10 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
     <!-- App global -->
-    <sys:String x:Key="App.Title">Xenia Manager</sys:String>
+    <sys:String x:Key="App.Title">Xemu Xenia Manager</sys:String>
 
     <!-- Welcome Dialog -->
-    <sys:String x:Key="WelcomeDialog.Title">Dobrodošli u Xenia Manager</sys:String>
+    <sys:String x:Key="WelcomeDialog.Title">Dobrodošli u Xemu Xenia Manager</sys:String>
     <sys:String x:Key="WelcomeDialog.Description">Molimo izaberite svoju preferiranu temu za korisničko sučelje:</sys:String>
     <sys:String x:Key="WelcomeDialog.ContinueButton">Nastavi</sys:String>
 
@@ -99,7 +99,7 @@
     <sys:String x:Key="AddGamesProgressDialog.Status.Initializing">Inicijalizacija</sys:String>
     <sys:String x:Key="AddGamesProgressDialog.Status.Error">Greška: {0}</sys:String>
     <sys:String x:Key="LibraryPage.Options.AddGame.Header">Dodaj igru</sys:String>
-    <sys:String x:Key="LibraryPage.Options.AddGame.ToolTip">Dodaje odabranu datoteku igre u Xenia Manager</sys:String>
+    <sys:String x:Key="LibraryPage.Options.AddGame.ToolTip">Dodaje odabranu datoteku igre u Xemu Xenia Manager</sys:String>
     <sys:String x:Key="LibraryPage.Options.AddGame.MissingStorageProvider.Title">Nedostaje pružatelj pohrane</sys:String>
     <sys:String x:Key="LibraryPage.Options.AddGame.MissingStorageProvider.Message">Pružatelj pohrane nije dostupan.&#10;{0}</sys:String>
     <sys:String x:Key="LibraryPage.Options.AddGame.MissingXenia.Title">Nedostaje Xenia emulator</sys:String>
@@ -114,7 +114,7 @@
     <sys:String x:Key="LibraryPage.Options.ScanDirectory.Progress.SkippingInvalid">Preskakanje neispravne igre: {0}</sys:String>
     <sys:String x:Key="LibraryPage.Options.ScanDirectory.Progress.Processed">Obrađeno: {0}</sys:String>
     <sys:String x:Key="LibraryPage.Options.ExportShortcuts.Header">Skupni izvoz</sys:String>
-    <sys:String x:Key="LibraryPage.Options.ExportShortcuts.ToolTip">Skupni izvoz svih igara iz Xenia Managera u odabranu mapu</sys:String>
+    <sys:String x:Key="LibraryPage.Options.ExportShortcuts.ToolTip">Skupni izvoz svih igara iz Xemu Xenia Managera u odabranu mapu</sys:String>
     <sys:String x:Key="LibraryPage.Options.ExportShortcuts.MissingStorageProvider.Title">Nedostaje pružatelj pohrane</sys:String>
     <sys:String x:Key="LibraryPage.Options.ExportShortcuts.MissingStorageProvider.Message">Pružatelj pohrane nije dostupan.</sys:String>
     <sys:String x:Key="LibraryPage.Options.ExportShortcuts.FolderPicker.Title">Odaberite mapu za izvoz</sys:String>
@@ -225,7 +225,7 @@
     <sys:String x:Key="ManagePage.Emulator.Manage.Xenia.Install.Success.Title">Instalacija uspješna</sys:String>
     <sys:String x:Key="ManagePage.Emulator.Manage.Xenia.Install.Success.Message">Xenia {0} je instalirana</sys:String>
     <sys:String x:Key="ManagePage.Emulator.Manage.Xenia.Install.AdminRequired.Title">Potrebne administratorske ovlasti</sys:String>
-    <sys:String x:Key="ManagePage.Emulator.Manage.Xenia.Install.AdminRequired.Message">Ova radnja zahtijeva pokretanje Xenia Managera kao administrator.&#10;Molimo ponovno pokrenite Xenia Manager s administratorskim ovlastima.</sys:String>
+    <sys:String x:Key="ManagePage.Emulator.Manage.Xenia.Install.AdminRequired.Message">Ova radnja zahtijeva pokretanje Xemu Xenia Managera kao administrator.&#10;Molimo ponovno pokrenite Xemu Xenia Manager s administratorskim ovlastima.</sys:String>
     <sys:String x:Key="ManagePage.Emulator.Manage.Xenia.Update.Failure.Title">Ažuriranje Xenia {0} nije uspjelo</sys:String>
     <sys:String x:Key="ManagePage.Emulator.Manage.Xenia.Update.Failure.Message">Ažuriranje Xenia {0} nije uspjelo.&#10;Puna greška:&#10;{1}</sys:String>
     <sys:String x:Key="ManagePage.Emulator.Manage.Xenia.Update.Success.Title">Ažuriranje uspješno</sys:String>
@@ -260,7 +260,7 @@
     <sys:String x:Key="ManagePage.Emulator.Settings.UnifiedContentFolder.Description">Omogućuje da sve verzije Xenia emulatora koriste istu mapu sadržaja. Zahtijeva administratorska prava i NTFS formatirani disk.</sys:String>
     <sys:String x:Key="ManagePage.Emulator.Settings.UnifiedContentFolder.ToolTip">NAPOMENA: Zahtijeva administratorska prava i NTFS formatirani disk jer ova značajka koristi simboličke veze</sys:String>
     <sys:String x:Key="ManagePage.Emulator.Settings.UnifiedContentFolder.AdminRequired.Title">Potrebne administratorske ovlasti</sys:String>
-    <sys:String x:Key="ManagePage.Emulator.Settings.UnifiedContentFolder.AdminRequired.Message">Ova radnja zahtijeva pokretanje Xenia Managera kao administrator.&#10;Molimo ponovno pokrenite Xenia Manager s administratorskim ovlastima.</sys:String>
+    <sys:String x:Key="ManagePage.Emulator.Settings.UnifiedContentFolder.AdminRequired.Message">Ova radnja zahtijeva pokretanje Xemu Xenia Managera kao administrator.&#10;Molimo ponovno pokrenite Xemu Xenia Manager s administratorskim ovlastima.</sys:String>
     <sys:String x:Key="ManagePage.Emulator.Settings.UnifiedContentFolder.Separate.Title">Odvajanje mapa sadržaja</sys:String>
     <sys:String x:Key="ManagePage.Emulator.Settings.UnifiedContentFolder.Separate.Message">Želite li odvojiti mape sadržaja?&#10;Svaka verzija Xenia emulatora imat će vlastitu neovisnu mapu sadržaja.</sys:String>
     <sys:String x:Key="ManagePage.Emulator.Settings.UnifiedContentFolder.Unify.Title">Spajanje mapa sadržaja</sys:String>
@@ -348,12 +348,12 @@
 
     <!-- Settings Page -->
     <sys:String x:Key="SettingsPage.Ui.Title">Postavke sučelja</sys:String>
-    <sys:String x:Key="SettingsPage.Ui.Description">Prilagodite korisničko sučelje Xenia Managera</sys:String>
+    <sys:String x:Key="SettingsPage.Ui.Description">Prilagodite korisničko sučelje Xemu Xenia Managera</sys:String>
     <sys:String x:Key="SettingsPage.Ui.Language.Title">Jezik</sys:String>
-    <sys:String x:Key="SettingsPage.Ui.Language.Description">Promijenite jezik korisničkog sučelja Xenia Managera</sys:String>
+    <sys:String x:Key="SettingsPage.Ui.Language.Description">Promijenite jezik korisničkog sučelja Xemu Xenia Managera</sys:String>
     <sys:String x:Key="SettingsPage.Ui.Language.ToolTip">NAPOMENA: Dio sučelja ostat će na izvornom jeziku dok se aplikacija ponovno ne pokrene.</sys:String>
     <sys:String x:Key="SettingsPage.Ui.Theme.Title">Tema</sys:String>
-    <sys:String x:Key="SettingsPage.Ui.Theme.Description">Promijenite temu korisničkog sučelja Xenia Managera</sys:String>
+    <sys:String x:Key="SettingsPage.Ui.Theme.Description">Promijenite temu korisničkog sučelja Xemu Xenia Managera</sys:String>
     <sys:String x:Key="SettingsPage.Ui.Theme.Option.Light">Svijetla</sys:String>
     <sys:String x:Key="SettingsPage.Ui.Theme.Option.Amoled">AMOLED</sys:String>
     <sys:String x:Key="SettingsPage.Ui.Theme.Option.Dark">Tamna</sys:String>
@@ -367,7 +367,7 @@
     <sys:String x:Key="SettingsPage.Debug.LogLevel.Title">Razina logiranja</sys:String>
     <sys:String x:Key="SettingsPage.Debug.LogLevel.Description">Postavite minimalnu razinu za logove</sys:String>
     <sys:String x:Key="SettingsPage.General.Title">Opće postavke</sys:String>
-    <sys:String x:Key="SettingsPage.General.Description">Konfigurirajte opće opcije za Xenia Manager</sys:String>
+    <sys:String x:Key="SettingsPage.General.Description">Konfigurirajte opće opcije za Xemu Xenia Manager</sys:String>
     <sys:String x:Key="SettingsPage.General.ParseGameDetailsWithXenia">Dohvati detalje igre pomoću Xenia</sys:String>
     <sys:String x:Key="SettingsPage.General.ParseGameDetailsWithXenia.Description">Automatski dohvaća detalje igre koristeći Xenia emulator</sys:String>
     <sys:String x:Key="SettingsPage.General.ParseGameDetailsWithXenia.ToolTip">Omogućite ovo ako imate poteškoća s prepoznavanjem igara ili njihovih detalja</sys:String>
@@ -378,7 +378,7 @@
     <sys:String x:Key="SettingsPage.General.UseEmbeddedArtwork.Description">Koristi umjetničko djelo ugrađeno u datoteke igre (ikona, sličice) prije preuzimanja iz baze podataka</sys:String>
     <sys:String x:Key="SettingsPage.General.UseEmbeddedArtwork.ToolTip">Kada je omogućeno, ikona igre i sličice prvo se izdvajaju iz same datoteke igre (STFS/SVOD/ISO/ZAR/XEX). Onemogućite za uvijek preuzimanje umjetničkog djela iz baze podataka.</sys:String>
     <sys:String x:Key="SettingsPage.General.CheckForUpdatesOnStartup">Provjeri ažuriranja pri pokretanju</sys:String>
-    <sys:String x:Key="SettingsPage.General.CheckForUpdatesOnStartup.Description">Automatski provjerava ažuriranja za Xenia i Xenia Manager prilikom pokretanja aplikacije</sys:String>
+    <sys:String x:Key="SettingsPage.General.CheckForUpdatesOnStartup.Description">Automatski provjerava ažuriranja za Xenia i Xemu Xenia Manager prilikom pokretanja aplikacije</sys:String>
     <sys:String x:Key="SettingsPage.General.CheckForUpdatesOnStartup.ToolTip">Onemogućite ovo da biste preskočili provjeru ažuriranja tijekom pokretanja aplikacije</sys:String>
     <sys:String x:Key="SettingsPage.General.AutoDetectNewGames">Automatski otkrij nove igre</sys:String>
     <sys:String x:Key="SettingsPage.General.AutoDetectNewGames.Description">Automatski otkrij kada se nove igre dodaju u mapu Igre</sys:String>
@@ -388,7 +388,7 @@
     <sys:String x:Key="SettingsPage.General.AutoMergeMultiDisc.ToolTip">Kada je omogućeno, dodatni diskovi koji odgovaraju postojećoj igri u biblioteci automatski se spajaju bez traženja potvrde</sys:String>
     <sys:String x:Key="SettingsPage.General.StartInBigScreen">Pokreni u Velikom zaslonu</sys:String>
     <sys:String x:Key="SettingsPage.General.StartInBigScreen.Description">Pokreće Veliki zaslon umjesto glavnog prozora pri pokretanju</sys:String>
-    <sys:String x:Key="SettingsPage.General.StartInBigScreen.ToolTip">Kad je uključeno, Xenia Manager otvara Veliki zaslon odmah pri pokretanju</sys:String>
+    <sys:String x:Key="SettingsPage.General.StartInBigScreen.ToolTip">Kad je uključeno, Xemu Xenia Manager otvara Veliki zaslon odmah pri pokretanju</sys:String>
 
     <!-- Loading Screen Window -->
     <sys:String x:Key="LoadingScreenWindow.LoadingText">Učitavanje {0}</sys:String>
@@ -406,7 +406,7 @@
     <sys:String x:Key="GameButton.ContextFlyout.Content.TitleUpdates.Header">Ažuriranja naslova</sys:String>
     <sys:String x:Key="GameButton.ContextFlyout.Content.MarketplaceContent.Header">Marketplace sadržaj</sys:String>
     <sys:String x:Key="GameButton.ContextFlyout.Content.SaveBackup.Header">Sigurnosne kopije</sys:String>
-    <sys:String x:Key="GameButton.ContextFlyout.Content.SaveBackup.ToolTip">Otvara mapu sa svim sigurnosnim kopijama spremljenih igara koje je napravio Xenia Manager</sys:String>
+    <sys:String x:Key="GameButton.ContextFlyout.Content.SaveBackup.ToolTip">Otvara mapu sa svim sigurnosnim kopijama spremljenih igara koje je napravio Xemu Xenia Manager</sys:String>
     <sys:String x:Key="GameButton.ContextFlyout.Content.SaveBackup.NoBackups.Title">Sigurnosne kopije nisu pronađene</sys:String>
     <sys:String x:Key="GameButton.ContextFlyout.Content.SaveBackup.NoBackups.Message">Nema automatskih sigurnosnih kopija za ovu igru.</sys:String>
     <sys:String x:Key="GameButton.ContextFlyout.Content.SaveBackup.Error.Title">Otvaranje mape nije uspjelo</sys:String>
@@ -519,7 +519,7 @@
     <sys:String x:Key="GameButton.ContextFlyout.EditGame.Settings.Error.Title">Greška pri uređivanju postavki</sys:String>
     <sys:String x:Key="GameButton.ContextFlyout.EditGame.Settings.Error.Message">Otvaranje uređivača postavki za '{0}' nije uspjelo: {1}</sys:String>
     <sys:String x:Key="GameButton.ContextFlyout.RemoveGame.Header">Ukloni igru</sys:String>
-    <sys:String x:Key="GameButton.ContextFlyout.RemoveGame.ToolTip">Uklanja igru iz Xenia Managera&#10;NAPOMENA: Ovo neće izbrisati igru sa sustava</sys:String>
+    <sys:String x:Key="GameButton.ContextFlyout.RemoveGame.ToolTip">Uklanja igru iz Xemu Xenia Managera&#10;NAPOMENA: Ovo neće izbrisati igru sa sustava</sys:String>
     <sys:String x:Key="GameButton.ContextFlyout.RemoveGame.Confirmation.Title">Ukloni igru</sys:String>
     <sys:String x:Key="GameButton.ContextFlyout.RemoveGame.Confirmation.Message">Želite li ukloniti {0}?</sys:String>
     <sys:String x:Key="GameButton.ContextFlyout.RemoveGame.Content.Confirmation.Title">Ukloni sadržaj igre</sys:String>
@@ -537,7 +537,7 @@
     <sys:String x:Key="NavigationService.NoXeniaInstalled.Title">Nema instaliranog emulatora</sys:String>
     <sys:String x:Key="NavigationService.NoXeniaInstalled.Message">Nije pronađena nijedna instalacija Xenia emulatora. Molimo instalirajte Xenia emulator.</sys:String>
     <sys:String x:Key="NavigationService.BigScreenNotFound.Title">Veliki zaslon nije pronađen</sys:String>
-    <sys:String x:Key="NavigationService.BigScreenNotFound.Message">Nije moguće pronaći XeniaManager.BigScreen.exe pored Xenia Managera.</sys:String>
+    <sys:String x:Key="NavigationService.BigScreenNotFound.Message">Nije moguće pronaći XeniaManager.BigScreen.exe pored Xemu Xenia Managera.</sys:String>
 
     <!-- Patch Configuration Dialog -->
     <sys:String x:Key="PatchConfigurationDialog.Title">{0} - Zakrpe</sys:String>
@@ -849,7 +849,7 @@
 
     <!-- InfoBar Messages -->
     <sys:String x:Key="InfoBar.UpdatesAvailable">Dostupna ažuriranja: {0}</sys:String>
-    <sys:String x:Key="InfoBar.XeniaManagerUpdateAvailable">Dostupna ažuriranja za Xenia Manager</sys:String>
+    <sys:String x:Key="InfoBar.XeniaManagerUpdateAvailable">Dostupna ažuriranja za Xemu Xenia Manager</sys:String>
     <sys:String x:Key="InfoBar.NewGamesDetected.Message">Otkrivene su nove igre. Ponovno skenirajte mapu s igrama kako biste ažurirali svoju biblioteku igara.</sys:String>
     <sys:String x:Key="InfoBar.NewGamesDetected.Action">Ponovno skeniraj</sys:String>
 
@@ -1314,11 +1314,11 @@
     <sys:String x:Key="AboutPage.WebsiteButton.Text">Web stranica</sys:String>
     <sys:String x:Key="AboutPage.GithubButton.Text">GitHub</sys:String>
     <sys:String x:Key="AboutPage.CheckForUpdatesButton.Text">Provjeri ažuriranja</sys:String>
-    <sys:String x:Key="AboutPage.UpdateXeniaManagerButton.Text">Ažuriraj Xenia Manager</sys:String>
+    <sys:String x:Key="AboutPage.UpdateXeniaManagerButton.Text">Ažuriraj Xemu Xenia Manager</sys:String>
     <sys:String x:Key="AboutPage.CheckForUpdatesFailed.Title">Provjera ažuriranja nije uspjela</sys:String>
     <sys:String x:Key="AboutPage.CheckForUpdatesFailed.Message">Došlo je do greške prilikom provjere ažuriranja:&#10;{0}</sys:String>
     <sys:String x:Key="AboutPage.UpdateFailed.Title">Ažuriranje nije uspjelo</sys:String>
-    <sys:String x:Key="AboutPage.UpdateFailed.Message">Došlo je do greške prilikom ažuriranja Xenia Managera:&#10;{0}</sys:String>
+    <sys:String x:Key="AboutPage.UpdateFailed.Message">Došlo je do greške prilikom ažuriranja Xemu Xenia Managera:&#10;{0}</sys:String>
     <sys:String x:Key="AboutPage.UpdateFailed.NoReleaseInfo">Dohvaćanje informacija o izdanju nije uspjelo. Molimo pokušajte ponovno kasnije.</sys:String>
     <sys:String x:Key="AboutPage.DownloadingUpdate">Preuzimanje ažuriranja</sys:String>
     <sys:String x:Key="AboutPage.ExtractingUpdate">Raspakiranje ažuriranja</sys:String>
@@ -1362,10 +1362,10 @@
     <sys:String x:Key="AboutPage.FooterNote.Text">Ova aplikacija nije povezana, odobrena niti sponzorirana od strane Microsoft Corporation ili Xenia projekta na bilo koji način. Sve robne marke, logotipi i nazivi brendova vlasništvo su svojih vlasnika.&#10;Xbox 360 je registrirana robna marka Microsoft Corporation u Sjedinjenim Američkim Državama i/ili drugim zemljama.&#10;Xenia je registrirana robna marka Xenia projekta.&#10;Sva pozivanja na ove ili druge robne marke napravljena su isključivo u svrhu identificiranja kompatibilnosti ili funkcionalnosti i ne impliciraju nikakvu povezanost s ili odobrenje od strane vlasnika robnih marki.&#10;Ova aplikacija namijenjena je isključivo u obrazovne i informativne svrhe. Ne sadrži niti distribuira bilo kakav sadržaj zaštićen autorskim pravima u vlasništvu Microsoft Corporation ili bilo koje treće strane. Korisnici su isključivo odgovorni za osiguravanje da njihovo korištenje ovog softvera bude u skladu sa svim primjenjivim zakonima, uključujući zakone o autorskim pravima i licenciranju.&#10;Svako korištenje ove aplikacije za pokretanje ili interakciju s vlasničkim softverom ili firmwareom mora biti provedeno u granicama relevantnih ugovora o licenciranju krajnjih korisnika (EULA). Programeri i distributeri ove aplikacije ne odobravaju niti podržavaju pirateriju u bilo kojem obliku.&#10;Ova aplikacija pruža se "kakva jest" bez ikakvih jamstava, izričitih ili impliciranih. Koristite na vlastitu odgovornost.</sys:String>
     <sys:String x:Key="AboutPage.UseExperimentalBuild.Title">Koristi eksperimentalnu verziju</sys:String>
     <sys:String x:Key="AboutPage.UseExperimentalBuild.Description">Omogućite za primanje eksperimentalnih značajki i ranog pristupa novim značajkama</sys:String>
-    <sys:String x:Key="AboutPage.WebsiteButton.ToolTip">Otvara web stranicu Xenia Managera</sys:String>
-    <sys:String x:Key="AboutPage.GithubButton.ToolTip">Otvara GitHub repozitorij Xenia Managera</sys:String>
-    <sys:String x:Key="AboutPage.InfoBar.XeniaManagerUpdateAvailable.Message">Dostupna je novija verzija Xenia Managera.</sys:String>
-    <sys:String x:Key="AboutPage.InfoBar.NoXeniaManagerUpdateAvailable.Message">Koristite najnoviju verziju Xenia Managera.</sys:String>
+    <sys:String x:Key="AboutPage.WebsiteButton.ToolTip">Otvara web stranicu Xemu Xenia Managera</sys:String>
+    <sys:String x:Key="AboutPage.GithubButton.ToolTip">Otvara GitHub repozitorij Xemu Xenia Managera</sys:String>
+    <sys:String x:Key="AboutPage.InfoBar.XeniaManagerUpdateAvailable.Message">Dostupna je novija verzija Xemu Xenia Managera.</sys:String>
+    <sys:String x:Key="AboutPage.InfoBar.NoXeniaManagerUpdateAvailable.Message">Koristite najnoviju verziju Xemu Xenia Managera.</sys:String>
 
     <!-- Library Page - Drag & Drop -->
     <sys:String x:Key="LibraryPage.DragDrop.Title">Ispustite datoteke za dodavanje igara</sys:String>

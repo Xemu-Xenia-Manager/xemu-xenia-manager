@@ -2,10 +2,10 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
     <!-- App global -->
-    <sys:String x:Key="App.Title">Xenia Manager</sys:String>
+    <sys:String x:Key="App.Title">Xemu Xenia Manager</sys:String>
 
     <!-- Welcome Dialog -->
-    <sys:String x:Key="WelcomeDialog.Title">欢迎使用 Xenia Manager</sys:String>
+    <sys:String x:Key="WelcomeDialog.Title">欢迎使用 Xemu Xenia Manager</sys:String>
     <sys:String x:Key="WelcomeDialog.Description">请选择您喜欢的界面主题：</sys:String>
     <sys:String x:Key="WelcomeDialog.ContinueButton">继续</sys:String>
 
@@ -99,7 +99,7 @@
     <sys:String x:Key="AddGamesProgressDialog.Status.Initializing">正在初始化</sys:String>
     <sys:String x:Key="AddGamesProgressDialog.Status.Error">错误：{0}</sys:String>
     <sys:String x:Key="LibraryPage.Options.AddGame.Header">添加游戏</sys:String>
-    <sys:String x:Key="LibraryPage.Options.AddGame.ToolTip">将选定的游戏文件添加到 Xenia Manager</sys:String>
+    <sys:String x:Key="LibraryPage.Options.AddGame.ToolTip">将选定的游戏文件添加到 Xemu Xenia Manager</sys:String>
     <sys:String x:Key="LibraryPage.Options.AddGame.MissingStorageProvider.Title">缺少存储提供程序</sys:String>
     <sys:String x:Key="LibraryPage.Options.AddGame.MissingStorageProvider.Message">存储提供程序不可用。&#10;{0}</sys:String>
     <sys:String x:Key="LibraryPage.Options.AddGame.MissingXenia.Title">缺少 Xenia</sys:String>
@@ -114,7 +114,7 @@
     <sys:String x:Key="LibraryPage.Options.ScanDirectory.Progress.SkippingInvalid">正在跳过无效游戏：{0}</sys:String>
     <sys:String x:Key="LibraryPage.Options.ScanDirectory.Progress.Processed">已处理：{0}</sys:String>
     <sys:String x:Key="LibraryPage.Options.ExportShortcuts.Header">批量导出</sys:String>
-    <sys:String x:Key="LibraryPage.Options.ExportShortcuts.ToolTip">将 Xenia Manager 中的所有游戏批量导出到指定文件夹</sys:String>
+    <sys:String x:Key="LibraryPage.Options.ExportShortcuts.ToolTip">将 Xemu Xenia Manager 中的所有游戏批量导出到指定文件夹</sys:String>
     <sys:String x:Key="LibraryPage.Options.ExportShortcuts.MissingStorageProvider.Title">缺少存储提供程序</sys:String>
     <sys:String x:Key="LibraryPage.Options.ExportShortcuts.MissingStorageProvider.Message">存储提供程序不可用。</sys:String>
     <sys:String x:Key="LibraryPage.Options.ExportShortcuts.FolderPicker.Title">选择导出文件夹</sys:String>
@@ -225,7 +225,7 @@
     <sys:String x:Key="ManagePage.Emulator.Manage.Xenia.Install.Success.Title">安装成功</sys:String>
     <sys:String x:Key="ManagePage.Emulator.Manage.Xenia.Install.Success.Message">Xenia {0} 已安装</sys:String>
     <sys:String x:Key="ManagePage.Emulator.Manage.Xenia.Install.AdminRequired.Title">需要管理员权限</sys:String>
-    <sys:String x:Key="ManagePage.Emulator.Manage.Xenia.Install.AdminRequired.Message">此操作需要以管理员身份运行 Xenia Manager。&#10;请以管理员权限重新启动 Xenia Manager。</sys:String>
+    <sys:String x:Key="ManagePage.Emulator.Manage.Xenia.Install.AdminRequired.Message">此操作需要以管理员身份运行 Xemu Xenia Manager。&#10;请以管理员权限重新启动 Xemu Xenia Manager。</sys:String>
     <sys:String x:Key="ManagePage.Emulator.Manage.Xenia.Update.Failure.Title">Xenia {0} 更新失败</sys:String>
     <sys:String x:Key="ManagePage.Emulator.Manage.Xenia.Update.Failure.Message">Xenia {0} 更新失败。&#10;完整错误：&#10;{1}</sys:String>
     <sys:String x:Key="ManagePage.Emulator.Manage.Xenia.Update.Success.Title">更新成功</sys:String>
@@ -260,7 +260,7 @@
     <sys:String x:Key="ManagePage.Emulator.Settings.UnifiedContentFolder.Description">使所有 Xenia 版本共享相同的内容文件夹。需要管理员权限和 NTFS 分区。</sys:String>
     <sys:String x:Key="ManagePage.Emulator.Settings.UnifiedContentFolder.ToolTip">注意：需要管理员权限和 NTFS 格式的分区，因为此功能使用符号链接</sys:String>
     <sys:String x:Key="ManagePage.Emulator.Settings.UnifiedContentFolder.AdminRequired.Title">需要管理员权限</sys:String>
-    <sys:String x:Key="ManagePage.Emulator.Settings.UnifiedContentFolder.AdminRequired.Message">此操作需要以管理员身份运行 Xenia Manager。&#10;请以管理员权限重新启动 Xenia Manager。</sys:String>
+    <sys:String x:Key="ManagePage.Emulator.Settings.UnifiedContentFolder.AdminRequired.Message">此操作需要以管理员身份运行 Xemu Xenia Manager。&#10;请以管理员权限重新启动 Xemu Xenia Manager。</sys:String>
     <sys:String x:Key="ManagePage.Emulator.Settings.UnifiedContentFolder.Separate.Title">分离内容文件夹</sys:String>
     <sys:String x:Key="ManagePage.Emulator.Settings.UnifiedContentFolder.Separate.Message">是否要分离内容文件夹？&#10;每个 Xenia 版本将拥有自己独立的内容目录。</sys:String>
     <sys:String x:Key="ManagePage.Emulator.Settings.UnifiedContentFolder.Unify.Title">统一内容文件夹</sys:String>
@@ -348,12 +348,12 @@
 
     <!-- Settings Page -->
     <sys:String x:Key="SettingsPage.Ui.Title">界面设置</sys:String>
-    <sys:String x:Key="SettingsPage.Ui.Description">自定义 Xenia Manager 的用户界面</sys:String>
+    <sys:String x:Key="SettingsPage.Ui.Description">自定义 Xemu Xenia Manager 的用户界面</sys:String>
     <sys:String x:Key="SettingsPage.Ui.Language.Title">语言</sys:String>
-    <sys:String x:Key="SettingsPage.Ui.Language.Description">更改 Xenia Manager 用户界面的语言</sys:String>
+    <sys:String x:Key="SettingsPage.Ui.Language.Description">更改 Xemu Xenia Manager 用户界面的语言</sys:String>
     <sys:String x:Key="SettingsPage.Ui.Language.ToolTip">注意：部分界面将保持原语言，直到应用重新打开。</sys:String>
     <sys:String x:Key="SettingsPage.Ui.Theme.Title">主题</sys:String>
-    <sys:String x:Key="SettingsPage.Ui.Theme.Description">更改 Xenia Manager 用户界面的主题</sys:String>
+    <sys:String x:Key="SettingsPage.Ui.Theme.Description">更改 Xemu Xenia Manager 用户界面的主题</sys:String>
     <sys:String x:Key="SettingsPage.Ui.Theme.Option.Light">浅色</sys:String>
     <sys:String x:Key="SettingsPage.Ui.Theme.Option.Amoled">纯黑</sys:String>
     <sys:String x:Key="SettingsPage.Ui.Theme.Option.Dark">深色</sys:String>
@@ -367,7 +367,7 @@
     <sys:String x:Key="SettingsPage.Debug.LogLevel.Title">日志级别</sys:String>
     <sys:String x:Key="SettingsPage.Debug.LogLevel.Description">设置日志输出的最低日志记录级别</sys:String>
     <sys:String x:Key="SettingsPage.General.Title">常规设置</sys:String>
-    <sys:String x:Key="SettingsPage.General.Description">配置 Xenia Manager 的常规选项</sys:String>
+    <sys:String x:Key="SettingsPage.General.Description">配置 Xemu Xenia Manager 的常规选项</sys:String>
     <sys:String x:Key="SettingsPage.General.ParseGameDetailsWithXenia">使用 Xenia 解析游戏详情</sys:String>
     <sys:String x:Key="SettingsPage.General.ParseGameDetailsWithXenia.Description">自动使用 Xenia 模拟器解析游戏详情</sys:String>
     <sys:String x:Key="SettingsPage.General.ParseGameDetailsWithXenia.ToolTip">如果在检测游戏或游戏详情时遇到问题，请启用此选项</sys:String>
@@ -378,7 +378,7 @@
     <sys:String x:Key="SettingsPage.General.UseEmbeddedArtwork.Description">#NOTTRANSLATED#</sys:String>
     <sys:String x:Key="SettingsPage.General.UseEmbeddedArtwork.ToolTip">#NOTTRANSLATED#</sys:String>
     <sys:String x:Key="SettingsPage.General.CheckForUpdatesOnStartup">启动时检查更新</sys:String>
-    <sys:String x:Key="SettingsPage.General.CheckForUpdatesOnStartup.Description">在应用程序启动时自动检查 Xenia 和 Xenia Manager 的更新</sys:String>
+    <sys:String x:Key="SettingsPage.General.CheckForUpdatesOnStartup.Description">在应用程序启动时自动检查 Xenia 和 Xemu Xenia Manager 的更新</sys:String>
     <sys:String x:Key="SettingsPage.General.CheckForUpdatesOnStartup.ToolTip">禁用此选项可在应用程序启动时跳过更新检查</sys:String>
     <sys:String x:Key="SettingsPage.General.AutoDetectNewGames">#NOTTRANSLATED#</sys:String>
     <sys:String x:Key="SettingsPage.General.AutoDetectNewGames.Description">#NOTTRANSLATED#</sys:String>
@@ -406,7 +406,7 @@
     <sys:String x:Key="GameButton.ContextFlyout.Content.TitleUpdates.Header">#NOTTRANSLATED#</sys:String>
     <sys:String x:Key="GameButton.ContextFlyout.Content.MarketplaceContent.Header">#NOTTRANSLATED#</sys:String>
     <sys:String x:Key="GameButton.ContextFlyout.Content.SaveBackup.Header">存档备份</sys:String>
-    <sys:String x:Key="GameButton.ContextFlyout.Content.SaveBackup.ToolTip">打开包含 Xenia Manager 所做的所有存档备份的文件夹</sys:String>
+    <sys:String x:Key="GameButton.ContextFlyout.Content.SaveBackup.ToolTip">打开包含 Xemu Xenia Manager 所做的所有存档备份的文件夹</sys:String>
     <sys:String x:Key="GameButton.ContextFlyout.Content.SaveBackup.NoBackups.Title">未找到存档备份</sys:String>
     <sys:String x:Key="GameButton.ContextFlyout.Content.SaveBackup.NoBackups.Message">未找到此游戏的自动存档备份。</sys:String>
     <sys:String x:Key="GameButton.ContextFlyout.Content.SaveBackup.Error.Title">打开文件夹失败</sys:String>
@@ -519,7 +519,7 @@
     <sys:String x:Key="GameButton.ContextFlyout.EditGame.Settings.Error.Title">编辑设置错误</sys:String>
     <sys:String x:Key="GameButton.ContextFlyout.EditGame.Settings.Error.Message">为 '{0}' 打开设置编辑器失败：{1}</sys:String>
     <sys:String x:Key="GameButton.ContextFlyout.RemoveGame.Header">移除游戏</sys:String>
-    <sys:String x:Key="GameButton.ContextFlyout.RemoveGame.ToolTip">从 Xenia Manager 中移除游戏&#10;注意：这不会从系统中删除游戏文件</sys:String>
+    <sys:String x:Key="GameButton.ContextFlyout.RemoveGame.ToolTip">从 Xemu Xenia Manager 中移除游戏&#10;注意：这不会从系统中删除游戏文件</sys:String>
     <sys:String x:Key="GameButton.ContextFlyout.RemoveGame.Confirmation.Title">移除游戏</sys:String>
     <sys:String x:Key="GameButton.ContextFlyout.RemoveGame.Confirmation.Message">是否要移除 {0}？</sys:String>
     <sys:String x:Key="GameButton.ContextFlyout.RemoveGame.Content.Confirmation.Title">移除游戏内容</sys:String>
@@ -849,7 +849,7 @@
 
     <!-- InfoBar Messages -->
     <sys:String x:Key="InfoBar.UpdatesAvailable">有可用更新：{0}</sys:String>
-    <sys:String x:Key="InfoBar.XeniaManagerUpdateAvailable">Xenia Manager 有可用更新</sys:String>
+    <sys:String x:Key="InfoBar.XeniaManagerUpdateAvailable">Xemu Xenia Manager 有可用更新</sys:String>
     <sys:String x:Key="InfoBar.NewGamesDetected.Message">#NOTTRANSLATED#</sys:String>
     <sys:String x:Key="InfoBar.NewGamesDetected.Action">#NOTTRANSLATED#</sys:String>
 
@@ -1314,11 +1314,11 @@
     <sys:String x:Key="AboutPage.WebsiteButton.Text">网站</sys:String>
     <sys:String x:Key="AboutPage.GithubButton.Text">GitHub</sys:String>
     <sys:String x:Key="AboutPage.CheckForUpdatesButton.Text">检查更新</sys:String>
-    <sys:String x:Key="AboutPage.UpdateXeniaManagerButton.Text">更新 Xenia Manager</sys:String>
+    <sys:String x:Key="AboutPage.UpdateXeniaManagerButton.Text">更新 Xemu Xenia Manager</sys:String>
     <sys:String x:Key="AboutPage.CheckForUpdatesFailed.Title">检查更新失败</sys:String>
     <sys:String x:Key="AboutPage.CheckForUpdatesFailed.Message">检查更新时发生错误：&#10;{0}</sys:String>
     <sys:String x:Key="AboutPage.UpdateFailed.Title">更新失败</sys:String>
-    <sys:String x:Key="AboutPage.UpdateFailed.Message">更新 Xenia Manager 时发生错误：&#10;{0}</sys:String>
+    <sys:String x:Key="AboutPage.UpdateFailed.Message">更新 Xemu Xenia Manager 时发生错误：&#10;{0}</sys:String>
     <sys:String x:Key="AboutPage.UpdateFailed.NoReleaseInfo">获取发布信息失败。请稍后重试。</sys:String>
     <sys:String x:Key="AboutPage.DownloadingUpdate">正在下载更新</sys:String>
     <sys:String x:Key="AboutPage.ExtractingUpdate">正在解压更新</sys:String>
@@ -1362,10 +1362,10 @@
     <sys:String x:Key="AboutPage.FooterNote.Text">本应用程序不以任何方式隶属于 Microsoft Corporation 或 Xenia Project，也未获得其认可或赞助。所有商标、徽标和品牌名称均为其各自所有者的财产。&#10;Xbox 360 是 Microsoft Corporation 在美国和/或其他国家/地区的注册商标。&#10;Xenia 是 Xenia Project 的注册商标。&#10;对这些或其他商标的任何引用仅出于标识兼容性或功能的目的，并不意味着与商标持有者有任何关联或获得其认可。&#10;本软件仅供教育和信息目的使用。它不包含或分发 Microsoft Corporation 或任何第三方拥有的任何受版权保护的内容。用户全权负责确保其对本软件的使用符合所有适用法律，包括版权和许可法律。&#10;使用本应用程序运行或与专有软件或固件交互的任何行为都必须在相关最终用户许可协议 (EULA) 的范围内进行。本应用程序的开发者和分发者不以任何形式纵容或支持盗版行为。&#10;本应用程序按"原样"提供，不作任何明示或暗示的担保。使用风险自负。</sys:String>
     <sys:String x:Key="AboutPage.UseExperimentalBuild.Title">使用实验性构建</sys:String>
     <sys:String x:Key="AboutPage.UseExperimentalBuild.Description">启用以接收实验性功能更新和新功能的早期访问权限</sys:String>
-    <sys:String x:Key="AboutPage.WebsiteButton.ToolTip">打开 Xenia Manager 的网站</sys:String>
-    <sys:String x:Key="AboutPage.GithubButton.ToolTip">打开 Xenia Manager 的 GitHub 仓库</sys:String>
-    <sys:String x:Key="AboutPage.InfoBar.XeniaManagerUpdateAvailable.Message">有新版本的 Xenia Manager 可用。</sys:String>
-    <sys:String x:Key="AboutPage.InfoBar.NoXeniaManagerUpdateAvailable.Message">您当前使用的是最新版本的 Xenia Manager。</sys:String>
+    <sys:String x:Key="AboutPage.WebsiteButton.ToolTip">打开 Xemu Xenia Manager 的网站</sys:String>
+    <sys:String x:Key="AboutPage.GithubButton.ToolTip">打开 Xemu Xenia Manager 的 GitHub 仓库</sys:String>
+    <sys:String x:Key="AboutPage.InfoBar.XeniaManagerUpdateAvailable.Message">有新版本的 Xemu Xenia Manager 可用。</sys:String>
+    <sys:String x:Key="AboutPage.InfoBar.NoXeniaManagerUpdateAvailable.Message">您当前使用的是最新版本的 Xemu Xenia Manager。</sys:String>
 
     <!-- Library Page - Drag & Drop -->
     <sys:String x:Key="LibraryPage.DragDrop.Title">将文件拖放至此处来添加游戏</sys:String>

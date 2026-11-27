@@ -2,10 +2,10 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
     <!-- App global -->
-    <sys:String x:Key="App.Title">Xenia Manager</sys:String>
+    <sys:String x:Key="App.Title">Xemu Xenia Manager</sys:String>
 
     <!-- Welcome Dialog -->
-    <sys:String x:Key="WelcomeDialog.Title">Xenia Manager'a Hoş Geldiniz</sys:String>
+    <sys:String x:Key="WelcomeDialog.Title">Xemu Xenia Manager'a Hoş Geldiniz</sys:String>
     <sys:String x:Key="WelcomeDialog.Description">Lütfen kullanıcı arayüzü için tercih ettiğiniz temayı seçin:</sys:String>
     <sys:String x:Key="WelcomeDialog.ContinueButton">Devam</sys:String>
 
@@ -99,7 +99,7 @@
     <sys:String x:Key="AddGamesProgressDialog.Status.Initializing">Başlatılıyor</sys:String>
     <sys:String x:Key="AddGamesProgressDialog.Status.Error">Hata: {0}</sys:String>
     <sys:String x:Key="LibraryPage.Options.AddGame.Header">Oyun Ekle</sys:String>
-    <sys:String x:Key="LibraryPage.Options.AddGame.ToolTip">Seçilen oyun dosyasını Xenia Manager'a ekler</sys:String>
+    <sys:String x:Key="LibraryPage.Options.AddGame.ToolTip">Seçilen oyun dosyasını Xemu Xenia Manager'a ekler</sys:String>
     <sys:String x:Key="LibraryPage.Options.AddGame.MissingStorageProvider.Title">Depolama Sağlayıcısı Eksik</sys:String>
     <sys:String x:Key="LibraryPage.Options.AddGame.MissingStorageProvider.Message">Depolama sağlayıcısı kullanılamıyor.&#10;{0}</sys:String>
     <sys:String x:Key="LibraryPage.Options.AddGame.MissingXenia.Title">Xenia Yüklü Değil</sys:String>
@@ -114,7 +114,7 @@
     <sys:String x:Key="LibraryPage.Options.ScanDirectory.Progress.SkippingInvalid">Geçersiz oyun atlanıyor: {0}</sys:String>
     <sys:String x:Key="LibraryPage.Options.ScanDirectory.Progress.Processed">İşlendi: {0}</sys:String>
     <sys:String x:Key="LibraryPage.Options.ExportShortcuts.Header">Toplu Dışa Aktar</sys:String>
-    <sys:String x:Key="LibraryPage.Options.ExportShortcuts.ToolTip">Xenia Manager'daki tüm oyunları belirtilen klasöre toplu olarak dışa aktarır</sys:String>
+    <sys:String x:Key="LibraryPage.Options.ExportShortcuts.ToolTip">Xemu Xenia Manager'daki tüm oyunları belirtilen klasöre toplu olarak dışa aktarır</sys:String>
     <sys:String x:Key="LibraryPage.Options.ExportShortcuts.MissingStorageProvider.Title">Depolama Sağlayıcısı Eksik</sys:String>
     <sys:String x:Key="LibraryPage.Options.ExportShortcuts.MissingStorageProvider.Message">Depolama sağlayıcısı kullanılamıyor.</sys:String>
     <sys:String x:Key="LibraryPage.Options.ExportShortcuts.FolderPicker.Title">Dışa Aktarma Klasörünü Seçin</sys:String>
@@ -225,7 +225,7 @@
     <sys:String x:Key="ManagePage.Emulator.Manage.Xenia.Install.Success.Title">Yükleme başarılı</sys:String>
     <sys:String x:Key="ManagePage.Emulator.Manage.Xenia.Install.Success.Message">Xenia {0} yüklendi</sys:String>
     <sys:String x:Key="ManagePage.Emulator.Manage.Xenia.Install.AdminRequired.Title">Yönetici Yetkisi Gerekiyor</sys:String>
-    <sys:String x:Key="ManagePage.Emulator.Manage.Xenia.Install.AdminRequired.Message">Bu işlem için Xenia Manager'ın yönetici olarak çalıştırılması gerekir.&#10;Lütfen Xenia Manager'ı yönetici yetkileriyle yeniden başlatın.</sys:String>
+    <sys:String x:Key="ManagePage.Emulator.Manage.Xenia.Install.AdminRequired.Message">Bu işlem için Xemu Xenia Manager'ın yönetici olarak çalıştırılması gerekir.&#10;Lütfen Xemu Xenia Manager'ı yönetici yetkileriyle yeniden başlatın.</sys:String>
     <sys:String x:Key="ManagePage.Emulator.Manage.Xenia.Update.Failure.Title">Xenia {0} güncellenemedi</sys:String>
     <sys:String x:Key="ManagePage.Emulator.Manage.Xenia.Update.Failure.Message">Xenia {0} güncellenirken bir hata oluştu.&#10;Ayrıntılı Hata:&#10;{1}</sys:String>
     <sys:String x:Key="ManagePage.Emulator.Manage.Xenia.Update.Success.Title">Güncelleme başarılı</sys:String>
@@ -260,7 +260,7 @@
     <sys:String x:Key="ManagePage.Emulator.Settings.UnifiedContentFolder.Description">#NOTTRANSLATED#</sys:String>
     <sys:String x:Key="ManagePage.Emulator.Settings.UnifiedContentFolder.ToolTip">#NOTTRANSLATED#</sys:String>
     <sys:String x:Key="ManagePage.Emulator.Settings.UnifiedContentFolder.AdminRequired.Title">Yönetici Yetkisi Gerekiyor</sys:String>
-    <sys:String x:Key="ManagePage.Emulator.Settings.UnifiedContentFolder.AdminRequired.Message">Bu işlem için Xenia Manager'ın yönetici olarak çalıştırılması gerekir.&#10;Lütfen Xenia Manager'ı yönetici yetkileriyle yeniden başlatın.</sys:String>
+    <sys:String x:Key="ManagePage.Emulator.Settings.UnifiedContentFolder.AdminRequired.Message">Bu işlem için Xemu Xenia Manager'ın yönetici olarak çalıştırılması gerekir.&#10;Lütfen Xemu Xenia Manager'ı yönetici yetkileriyle yeniden başlatın.</sys:String>
     <sys:String x:Key="ManagePage.Emulator.Settings.UnifiedContentFolder.Separate.Title">İçerik Klasörlerini Ayır</sys:String>
     <sys:String x:Key="ManagePage.Emulator.Settings.UnifiedContentFolder.Separate.Message">İçerik klasörleri ayrılsın mı?&#10;Her Xenia sürümünün kendine ait bağımsız bir içerik dizini olacaktır.</sys:String>
     <sys:String x:Key="ManagePage.Emulator.Settings.UnifiedContentFolder.Unify.Title">İçerik Klasörlerini Birleştir</sys:String>
@@ -348,12 +348,12 @@
 
     <!-- Settings Page -->
     <sys:String x:Key="SettingsPage.Ui.Title">Arayüz Seçenekleri</sys:String>
-    <sys:String x:Key="SettingsPage.Ui.Description">Xenia Manager arayüzünü özelleştir</sys:String>
+    <sys:String x:Key="SettingsPage.Ui.Description">Xemu Xenia Manager arayüzünü özelleştir</sys:String>
     <sys:String x:Key="SettingsPage.Ui.Language.Title">Dil</sys:String>
-    <sys:String x:Key="SettingsPage.Ui.Language.Description">Xenia Manager kullanıcı arayüzünün dilini değiştirin</sys:String>
+    <sys:String x:Key="SettingsPage.Ui.Language.Description">Xemu Xenia Manager kullanıcı arayüzünün dilini değiştirin</sys:String>
     <sys:String x:Key="SettingsPage.Ui.Language.ToolTip">NOT: Uygulama yeniden açılana kadar bazı arayüz öğeleri özgün dilinde kalacaktır.</sys:String>
     <sys:String x:Key="SettingsPage.Ui.Theme.Title">Tema</sys:String>
-    <sys:String x:Key="SettingsPage.Ui.Theme.Description">Xenia Manager'ın arayüz temasını değiştirin</sys:String>
+    <sys:String x:Key="SettingsPage.Ui.Theme.Description">Xemu Xenia Manager'ın arayüz temasını değiştirin</sys:String>
     <sys:String x:Key="SettingsPage.Ui.Theme.Option.Light">Açık</sys:String>
     <sys:String x:Key="SettingsPage.Ui.Theme.Option.Amoled">AMOLED</sys:String>
     <sys:String x:Key="SettingsPage.Ui.Theme.Option.Dark">Koyu</sys:String>
@@ -367,7 +367,7 @@
     <sys:String x:Key="SettingsPage.Debug.LogLevel.Title">Günlükleme Düzeyi</sys:String>
     <sys:String x:Key="SettingsPage.Debug.LogLevel.Description">Günlük çıktısı için en düşük günlükleme düzeyini belirler</sys:String>
     <sys:String x:Key="SettingsPage.General.Title">Genel Seçenekler</sys:String>
-    <sys:String x:Key="SettingsPage.General.Description">Xenia Manager'ın genel seçeneklerini yapılandırın</sys:String>
+    <sys:String x:Key="SettingsPage.General.Description">Xemu Xenia Manager'ın genel seçeneklerini yapılandırın</sys:String>
     <sys:String x:Key="SettingsPage.General.ParseGameDetailsWithXenia">Oyun Bilgilerini Çözümlemek İçin Xenia'yı Kullan</sys:String>
     <sys:String x:Key="SettingsPage.General.ParseGameDetailsWithXenia.Description">Oyun bilgilerini Xenia emülatörünü kullanarak otomatik olarak algılar</sys:String>
     <sys:String x:Key="SettingsPage.General.ParseGameDetailsWithXenia.ToolTip">Oyunları veya oyun bilgilerini algılamakta sorun yaşıyorsanız bunu etkinleştirin</sys:String>
@@ -378,7 +378,7 @@
     <sys:String x:Key="SettingsPage.General.UseEmbeddedArtwork.Description">#NOTTRANSLATED#</sys:String>
     <sys:String x:Key="SettingsPage.General.UseEmbeddedArtwork.ToolTip">#NOTTRANSLATED#</sys:String>
     <sys:String x:Key="SettingsPage.General.CheckForUpdatesOnStartup">Başlangıçta Güncellemeleri Denetle</sys:String>
-    <sys:String x:Key="SettingsPage.General.CheckForUpdatesOnStartup.Description">Uygulama başlatıldığında Xenia ve Xenia Manager güncellemelerini otomatik olarak denetler</sys:String>
+    <sys:String x:Key="SettingsPage.General.CheckForUpdatesOnStartup.Description">Uygulama başlatıldığında Xenia ve Xemu Xenia Manager güncellemelerini otomatik olarak denetler</sys:String>
     <sys:String x:Key="SettingsPage.General.CheckForUpdatesOnStartup.ToolTip">Uygulama başlatılırken güncelleme denetimlerini atlamak için bunu devre dışı bırakın</sys:String>
     <sys:String x:Key="SettingsPage.General.AutoDetectNewGames">#NOTTRANSLATED#</sys:String>
     <sys:String x:Key="SettingsPage.General.AutoDetectNewGames.Description">#NOTTRANSLATED#</sys:String>
@@ -406,7 +406,7 @@
     <sys:String x:Key="GameButton.ContextFlyout.Content.TitleUpdates.Header">#NOTTRANSLATED#</sys:String>
     <sys:String x:Key="GameButton.ContextFlyout.Content.MarketplaceContent.Header">#NOTTRANSLATED#</sys:String>
     <sys:String x:Key="GameButton.ContextFlyout.Content.SaveBackup.Header">Kayıt Yedekleri</sys:String>
-    <sys:String x:Key="GameButton.ContextFlyout.Content.SaveBackup.ToolTip">Xenia Manager tarafından oluşturulan tüm kayıt yedeklerinin bulunduğu klasörü açar</sys:String>
+    <sys:String x:Key="GameButton.ContextFlyout.Content.SaveBackup.ToolTip">Xemu Xenia Manager tarafından oluşturulan tüm kayıt yedeklerinin bulunduğu klasörü açar</sys:String>
     <sys:String x:Key="GameButton.ContextFlyout.Content.SaveBackup.NoBackups.Title">Kayıt Yedeği Bulunamadı</sys:String>
     <sys:String x:Key="GameButton.ContextFlyout.Content.SaveBackup.NoBackups.Message">Bu oyun için otomatik kayıt yedeği bulunamadı.</sys:String>
     <sys:String x:Key="GameButton.ContextFlyout.Content.SaveBackup.Error.Title">Klasör Açılamadı</sys:String>
@@ -519,7 +519,7 @@
     <sys:String x:Key="GameButton.ContextFlyout.EditGame.Settings.Error.Title">Ayar Düzenleme Hatası</sys:String>
     <sys:String x:Key="GameButton.ContextFlyout.EditGame.Settings.Error.Message">'{0}' için ayar düzenleyicisi açılamadı: {1}</sys:String>
     <sys:String x:Key="GameButton.ContextFlyout.RemoveGame.Header">Oyunu Kaldır</sys:String>
-    <sys:String x:Key="GameButton.ContextFlyout.RemoveGame.ToolTip">Oyunu Xenia Manager'dan kaldırır&#10;NOT: Bu işlem oyunu sistemden silmez</sys:String>
+    <sys:String x:Key="GameButton.ContextFlyout.RemoveGame.ToolTip">Oyunu Xemu Xenia Manager'dan kaldırır&#10;NOT: Bu işlem oyunu sistemden silmez</sys:String>
     <sys:String x:Key="GameButton.ContextFlyout.RemoveGame.Confirmation.Title">Oyunu Kaldır</sys:String>
     <sys:String x:Key="GameButton.ContextFlyout.RemoveGame.Confirmation.Message">{0} kaldırılsın mı?</sys:String>
     <sys:String x:Key="GameButton.ContextFlyout.RemoveGame.Content.Confirmation.Title">Oyun İçeriğini Kaldır</sys:String>
@@ -849,7 +849,7 @@
 
     <!-- InfoBar Messages -->
     <sys:String x:Key="InfoBar.UpdatesAvailable">Güncellemeler mevcut: {0}</sys:String>
-    <sys:String x:Key="InfoBar.XeniaManagerUpdateAvailable">Xenia Manager için güncellemeler mevcut</sys:String>
+    <sys:String x:Key="InfoBar.XeniaManagerUpdateAvailable">Xemu Xenia Manager için güncellemeler mevcut</sys:String>
     <sys:String x:Key="InfoBar.NewGamesDetected.Message">#NOTTRANSLATED#</sys:String>
     <sys:String x:Key="InfoBar.NewGamesDetected.Action">#NOTTRANSLATED#</sys:String>
 
@@ -1314,11 +1314,11 @@
     <sys:String x:Key="AboutPage.WebsiteButton.Text">Web Sitesi</sys:String>
     <sys:String x:Key="AboutPage.GithubButton.Text">GitHub</sys:String>
     <sys:String x:Key="AboutPage.CheckForUpdatesButton.Text">Güncellemeleri Denetle</sys:String>
-    <sys:String x:Key="AboutPage.UpdateXeniaManagerButton.Text">Xenia Manager'ı Güncelle</sys:String>
+    <sys:String x:Key="AboutPage.UpdateXeniaManagerButton.Text">Xemu Xenia Manager'ı Güncelle</sys:String>
     <sys:String x:Key="AboutPage.CheckForUpdatesFailed.Title">Güncelleme denetimi başarısız oldu</sys:String>
     <sys:String x:Key="AboutPage.CheckForUpdatesFailed.Message">Güncellemeler denetlenirken bir hata oluştu:&#10;{0}</sys:String>
     <sys:String x:Key="AboutPage.UpdateFailed.Title">Güncelleme başarısız oldu</sys:String>
-    <sys:String x:Key="AboutPage.UpdateFailed.Message">Xenia Manager güncellenirken bir hata oluştu:&#10;{0}</sys:String>
+    <sys:String x:Key="AboutPage.UpdateFailed.Message">Xemu Xenia Manager güncellenirken bir hata oluştu:&#10;{0}</sys:String>
     <sys:String x:Key="AboutPage.UpdateFailed.NoReleaseInfo">Sürüm bilgileri alınamadı. Lütfen daha sonra tekrar deneyin.</sys:String>
     <sys:String x:Key="AboutPage.DownloadingUpdate">Güncelleme indiriliyor</sys:String>
     <sys:String x:Key="AboutPage.ExtractingUpdate">Güncelleme çıkartılıyor</sys:String>
@@ -1362,10 +1362,10 @@
     <sys:String x:Key="AboutPage.FooterNote.Text">Bu uygulama, Microsoft Corporation veya Xenia Project ile hiçbir şekilde bağlantılı değildir, onlar tarafından desteklenmemekte veya sponsorluğu yapılmamaktadır. Tüm ticari markalar, logolar ve marka adları ilgili sahiplerinin mülkiyetindedir.&#10;Xbox 360, Microsoft Corporation'ın Amerika Birleşik Devletleri ve/veya diğer ülkelerdeki tescilli ticari markasıdır.&#10;Xenia, Xenia Project'in tescilli ticari markasıdır.&#10;Bu ve diğer ticari markalara yapılan tüm atıflar yalnızca uyumluluk veya işlevselliği belirtmek amacıyla yapılmıştır ve ticari marka sahipleriyle herhangi bir bağlantı ya da onlar tarafından onaylandığı anlamına gelmez.&#10;Bu yazılım yalnızca eğitim ve bilgilendirme amaçlıdır. Microsoft Corporation'a veya herhangi bir üçüncü tarafa ait telif hakkıyla korunan içerikleri içermez ya da dağıtmaz. Kullanıcılar, bu yazılımı kullanımlarının telif hakkı ve lisans yasaları da dahil olmak üzere yürürlükteki tüm yasalara uygun olmasını sağlamaktan tamamen sorumludur.&#10;Bu uygulamanın tescilli yazılım veya ürün yazılımı (firmware) çalıştırmak ya da bunlarla etkileşim kurmak amacıyla kullanılması, ilgili Son Kullanıcı Lisans Sözleşmelerinin (EULA) sınırları içinde gerçekleştirilmelidir. Bu uygulamanın geliştiricileri ve dağıtıcıları hiçbir şekilde korsanlığı desteklemez veya teşvik etmez.&#10;Bu uygulama, açık veya zımni hiçbir garanti verilmeden "olduğu gibi" sunulmaktadır. Kullanım riski tamamen size aittir.</sys:String>
     <sys:String x:Key="AboutPage.UseExperimentalBuild.Title">Deneysel Sürümü Kullan</sys:String>
     <sys:String x:Key="AboutPage.UseExperimentalBuild.Description">Deneysel özellik güncellemelerini almak ve yeni özelliklere erken erişmek için etkinleştirin</sys:String>
-    <sys:String x:Key="AboutPage.WebsiteButton.ToolTip">Xenia Manager web sitesini açar</sys:String>
-    <sys:String x:Key="AboutPage.GithubButton.ToolTip">Xenia Manager GitHub deposunu açar</sys:String>
-    <sys:String x:Key="AboutPage.InfoBar.XeniaManagerUpdateAvailable.Message">Xenia Manager'ın daha yeni bir sürümü mevcut.</sys:String>
-    <sys:String x:Key="AboutPage.InfoBar.NoXeniaManagerUpdateAvailable.Message">Şu anda Xenia Manager'ın en güncel sürümünü kullanıyorsunuz.</sys:String>
+    <sys:String x:Key="AboutPage.WebsiteButton.ToolTip">Xemu Xenia Manager web sitesini açar</sys:String>
+    <sys:String x:Key="AboutPage.GithubButton.ToolTip">Xemu Xenia Manager GitHub deposunu açar</sys:String>
+    <sys:String x:Key="AboutPage.InfoBar.XeniaManagerUpdateAvailable.Message">Xemu Xenia Manager'ın daha yeni bir sürümü mevcut.</sys:String>
+    <sys:String x:Key="AboutPage.InfoBar.NoXeniaManagerUpdateAvailable.Message">Şu anda Xemu Xenia Manager'ın en güncel sürümünü kullanıyorsunuz.</sys:String>
 
     <!-- Library Page - Drag & Drop -->
     <sys:String x:Key="LibraryPage.DragDrop.Title">#NOTTRANSLATED#</sys:String>
