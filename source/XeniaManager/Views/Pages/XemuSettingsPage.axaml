@@ -508,10 +508,17 @@
             <StackPanel Spacing="8"
                         HorizontalAlignment="Center"
                         Margin="0,16,0,0">
+                <Button Content="Xemu Defaults"
+                        Command="{Binding RestoreDefaultsCommand}"
+                        HorizontalAlignment="Center"
+                        HorizontalContentAlignment="Center" />
                 <Button Content="Save Settings"
-                        Command="{Binding SaveSettingsCommand}" />
+                        Command="{Binding SaveSettingsCommand}"
+                        HorizontalAlignment="Center"
+                        HorizontalContentAlignment="Center" />
                 <TextBlock Text="{Binding StatusMessage}"
                            HorizontalAlignment="Center"
+                           TextAlignment="Center"
                            Foreground="{DynamicResource SystemFillColorSuccessBrush}"
                            IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
             </StackPanel>

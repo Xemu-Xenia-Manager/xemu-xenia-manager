@@ -89,7 +89,7 @@
                 VerticalAlignment="Bottom"
                 Margin="0,0,0,80"
                 IsHitTestVisible="False">
-            <TextBlock Text="Settings Saved"
+            <TextBlock Text="{Binding SaveNotificationMessage}"
                        FontSize="18"
                        FontWeight="SemiBold"
                        Foreground="White" />
@@ -112,6 +112,7 @@
 
         <StackPanel Grid.Row="2"
                     Classes="hint-bar"
+                    HorizontalAlignment="Center"
                     IsVisible="{Binding IsHintBarVisible}">
             <prim:InputHint Char="B"
                             KeyColour="{DynamicResource HintKeyB}"
@@ -122,6 +123,9 @@
             <prim:InputHint Char="X"
                             KeyColour="{DynamicResource HintKeyX}"
                             Text="Save" />
+            <prim:InputHint Char="Y"
+                            KeyColour="{DynamicResource HintKeyY}"
+                            Text="Xemu Defaults" />
         </StackPanel>
     </Grid>
 </UserControl>

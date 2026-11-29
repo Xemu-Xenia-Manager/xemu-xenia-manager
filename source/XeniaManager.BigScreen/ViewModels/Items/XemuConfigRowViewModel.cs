@@ -188,6 +188,44 @@ public partial class XemuConfigRowViewModel : ObservableObject, ISelectable
         return "";
     }
 
+    public void SetValue(object value)
+    {
+        string textValue = Convert.ToString(value, CultureInfo.InvariantCulture) ?? "";
+        if (IsToggle && value is bool boolValue)
+        {
+            BoolValue = boolValue;
+            return;
+        }
+
+        if (IsComboBox && ComboBoxOptions != null)
+        {
+            for (int index = 0; index < ComboBoxOptions.Count; index++)
+            {
+                string option = ComboBoxOptions[index].Value;
+                bool matches = string.Equals(option, textValue, StringComparison.OrdinalIgnoreCase);
+                if (!matches
+                    && double.TryParse(option, NumberStyles.Float, CultureInfo.InvariantCulture, out double optionValue)
+                    && double.TryParse(textValue, NumberStyles.Float, CultureInfo.InvariantCulture, out double requestedValue))
+                {
+                    matches = optionValue.Equals(requestedValue);
+                }
+
+                if (matches)
+                {
+                    SelectedIndex = index;
+                    return;
+                }
+            }
+
+            return;
+        }
+
+        if (IsPath)
+        {
+            SetPath(textValue);
+        }
+    }
+
     public void StartEdit()
     {
         IsEditing = true;

@@ -302,7 +302,7 @@ public partial class XemuLibraryPage : UserControl
         {
             XemuBackend backend = App.Services.GetRequiredService<XemuBackend>();
             IMessageBoxService msgService = App.Services.GetRequiredService<IMessageBoxService>();
-            await backend.InstallAsync("");
+            await backend.InstallAsync();
             _viewModel.IsInstalled = true;
             await msgService.ShowWarningAsync("Xemu Installed", "Xemu installed to:\n" + XemuBackend.InstallDir);
         }

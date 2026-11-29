@@ -10,7 +10,7 @@ namespace XeniaManager.Xemu;
 
 public class XemuMetadata
 {
-    private static readonly HttpClient Client = new()
+    private static readonly HttpClient Client = new HttpClient
     {
         Timeout = TimeSpan.FromSeconds(60)
     };
@@ -19,19 +19,24 @@ public class XemuMetadata
     private const string XdbBase = "https://raw.githubusercontent.com/xemu-project/xdb/master/";
 
     private string _coversDir = "";
-    private List<TitleEntry> _titles = new();
-    private Dictionary<string, TitleEntry> _nameIndex = new(StringComparer.OrdinalIgnoreCase);
-    private Dictionary<string, string> _titleIdToFolder = new(StringComparer.OrdinalIgnoreCase);
-    private Dictionary<string, string> _tagToTitleId = new(StringComparer.OrdinalIgnoreCase);
+    private List<TitleEntry> _titles = new List<TitleEntry>();
+    private Dictionary<string, TitleEntry> _nameIndex = new Dictionary<string, TitleEntry>(StringComparer.OrdinalIgnoreCase);
+    private Dictionary<string, string> _titleIdToFolder = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+    private Dictionary<string, string> _tagToTitleId = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
     public string CoversDir
     {
-        get => _coversDir;
+        get
+        {
+            return _coversDir;
+        }
         set
         {
             _coversDir = value;
             if (!string.IsNullOrEmpty(_coversDir))
+            {
                 Directory.CreateDirectory(_coversDir);
+            }
         }
     }
 
@@ -51,19 +56,19 @@ public class XemuMetadata
 
         LoadXdbMapping();
 
-        var cacheFile = Path.Combine(_coversDir, "..", "compat_list.json");
+        string cacheFile = Path.Combine(_coversDir, "..", "compat_list.json");
         try
         {
             if (File.Exists(cacheFile) &&
                 DateTime.Now - File.GetLastWriteTime(cacheFile) < TimeSpan.FromDays(7))
             {
-                var json = await File.ReadAllTextAsync(cacheFile);
+                string json = await File.ReadAllTextAsync(cacheFile);
                 ParseCompatList(json);
                 EnrichTitleIds();
             }
             else
             {
-                var json = await Client.GetStringAsync(CompatListUrl);
+                string json = await Client.GetStringAsync(CompatListUrl);
                 await File.WriteAllTextAsync(cacheFile, json);
                 ParseCompatList(json);
                 EnrichTitleIds();
@@ -85,26 +90,28 @@ public class XemuMetadata
 
     private void LoadXdbMapping()
     {
-        var titleIdToFolder = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        var tagToTitleId = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        Dictionary<string, string> titleIdToFolder = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        Dictionary<string, string> tagToTitleId = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
         try
         {
-            var path = Path.Combine(AppContext.BaseDirectory, "xdb_mapping.json");
+            string path = Path.Combine(AppContext.BaseDirectory, "xdb_mapping.json");
             if (!File.Exists(path))
+            {
                 path = Path.Combine(Directory.GetCurrentDirectory(), "xdb_mapping.json");
+            }
 
             if (File.Exists(path))
             {
-                var json = File.ReadAllText(path);
-                var mapping = JsonSerializer.Deserialize<Dictionary<string, string>>(json);
+                string json = File.ReadAllText(path);
+                Dictionary<string, string>? mapping = JsonSerializer.Deserialize<Dictionary<string, string>>(json);
 
                 if (mapping != null)
                 {
-                    foreach (var (titleId, folder) in mapping)
+                    foreach ((string titleId, string folder) in mapping)
                     {
                         titleIdToFolder[titleId.ToLowerInvariant()] = folder;
-                        var tag = folder.Replace('_', '/');
+                        string tag = folder.Replace('_', '/');
                         tagToTitleId[tag] = titleId.ToLowerInvariant();
                     }
                 }
@@ -123,26 +130,30 @@ public class XemuMetadata
 
         try
         {
-            using var doc = JsonDocument.Parse(json);
-            var root = doc.RootElement;
+            using JsonDocument doc = JsonDocument.Parse(json);
+            JsonElement root = doc.RootElement;
 
-            var items = root.ValueKind == JsonValueKind.Array
+            List<JsonElement> items = root.ValueKind == JsonValueKind.Array
                 ? root.EnumerateArray().ToList()
                 : FindFirstArray(root);
 
-            foreach (var item in items)
+            foreach (JsonElement item in items)
             {
-                var entry = new TitleEntry();
+                TitleEntry entry = new TitleEntry();
                 entry.Name = GetString(item, "name", "title", "title_name", "game", "game_name", "Title", "Name");
                 entry.TitleId = GetString(item, "title_id", "titleId", "id", "TitleID", "TitleId", "xid");
                 entry.Rating = GetString(item, "status", "rating", "compat", "compatibility", "state", "Status", "Rating");
                 entry.ImageUrl = GetString(item, "image", "image_url", "img", "cover", "boxart", "artwork", "Image", "ImageUrl", "cover_url");
 
                 if (entry.TitleId != null)
+                {
                     entry.TitleId = NormalizeTitleId(entry.TitleId);
+                }
 
                 if (string.IsNullOrEmpty(entry.Name))
+                {
                     continue;
+                }
 
                 _titles.Add(entry);
                 _nameIndex[NormalizeName(entry.Name)] = entry;
@@ -153,14 +164,17 @@ public class XemuMetadata
 
     private void EnrichTitleIds()
     {
-        foreach (var entry in _titles)
+        foreach (TitleEntry entry in _titles)
         {
-            if (entry.TitleId != null) continue;
+            if (entry.TitleId != null)
+            {
+                continue;
+            }
 
             if (!string.IsNullOrEmpty(entry.ImageUrl))
             {
-                var tag = ExtractTagFromUrl(entry.ImageUrl);
-                if (tag != null && _tagToTitleId.TryGetValue(tag, out var titleId))
+                string? tag = ExtractTagFromUrl(entry.ImageUrl);
+                if (tag != null && _tagToTitleId.TryGetValue(tag, out string? titleId))
                 {
                     entry.TitleId = titleId;
                 }
@@ -170,40 +184,51 @@ public class XemuMetadata
 
     private static List<JsonElement> FindFirstArray(JsonElement obj)
     {
-        foreach (var prop in obj.EnumerateObject())
+        foreach (JsonProperty prop in obj.EnumerateObject())
         {
             if (prop.Value.ValueKind == JsonValueKind.Array)
+            {
                 return prop.Value.EnumerateArray().ToList();
+            }
         }
+
         return new List<JsonElement>();
     }
 
     private static string? GetString(JsonElement obj, params string[] keys)
     {
-        foreach (var key in keys)
+        foreach (string key in keys)
         {
-            if (obj.TryGetProperty(key, out var val))
+            if (obj.TryGetProperty(key, out JsonElement val))
             {
                 if (val.ValueKind == JsonValueKind.String)
+                {
                     return val.GetString();
+                }
+
                 if (val.ValueKind == JsonValueKind.Number)
+                {
                     return val.ToString();
+                }
             }
         }
+
         return null;
     }
 
     public (string? rating, string? titleId) GetCompatibility(string gameName)
     {
         if (string.IsNullOrEmpty(gameName))
+        {
             return (null, null);
+        }
 
-        var entry = FindTitle(gameName);
+        TitleEntry? entry = FindTitle(gameName);
 
         if (entry == null && gameName.Length == 8 && IsHex(gameName))
         {
-            var id = gameName.ToLowerInvariant();
-            foreach (var t in _titles)
+            string id = gameName.ToLowerInvariant();
+            foreach (TitleEntry t in _titles)
             {
                 if (t.TitleId == id)
                 {
@@ -215,10 +240,10 @@ public class XemuMetadata
 
         if (entry == null && gameName.Contains('/'))
         {
-            var resolvedId = ResolveTitleIdFromTag(gameName);
+            string? resolvedId = ResolveTitleIdFromTag(gameName);
             if (resolvedId != null)
             {
-                foreach (var t in _titles)
+                foreach (TitleEntry t in _titles)
                 {
                     if (t.TitleId == resolvedId)
                     {
@@ -230,7 +255,10 @@ public class XemuMetadata
         }
 
         if (entry == null)
+        {
             return (null, null);
+        }
+
         return (entry.Rating, entry.TitleId);
     }
 
@@ -250,25 +278,37 @@ public class XemuMetadata
     public string? ResolveTitleIdFromTag(string tag)
     {
         if (string.IsNullOrEmpty(tag) || !tag.Contains('/'))
+        {
             return null;
+        }
 
-        var parts = tag.Split('/');
+        string[] parts = tag.Split('/');
         if (parts.Length != 2)
+        {
             return null;
+        }
 
-        var normalized = $"{parts[0].Trim().ToUpperInvariant()}/{parts[1].Trim()}";
-        return _tagToTitleId.TryGetValue(normalized, out var id) ? id : null;
+        string normalized = $"{parts[0].Trim().ToUpperInvariant()}/{parts[1].Trim()}";
+        return _tagToTitleId.TryGetValue(normalized, out string? id) ? id : null;
     }
 
     public string? GetTagFromTitleId(string titleId)
     {
-        if (string.IsNullOrEmpty(titleId)) return null;
-        return _titleIdToFolder.TryGetValue(titleId.ToLowerInvariant(), out var folder) ? folder : null;
+        if (string.IsNullOrEmpty(titleId))
+        {
+            return null;
+        }
+
+        return _titleIdToFolder.TryGetValue(titleId.ToLowerInvariant(), out string? folder) ? folder : null;
     }
 
     public (string? name, string? rating, string? titleId)? Lookup(string input)
     {
-        if (string.IsNullOrEmpty(input)) return null;
+        if (string.IsNullOrEmpty(input))
+        {
+            return null;
+        }
+
         input = input.Trim();
 
         if (input.StartsWith("titleid:", StringComparison.OrdinalIgnoreCase))
@@ -283,35 +323,50 @@ public class XemuMetadata
         // Title ID (8 hex)
         if (input.Length == 8 && IsHex(input))
         {
-            var id = input.ToLowerInvariant();
-            foreach (var t in _titles)
+            string id = input.ToLowerInvariant();
+            foreach (TitleEntry t in _titles)
+            {
                 if (t.TitleId == id)
+                {
                     return (t.Name, t.Rating, t.TitleId);
+                }
+            }
+
             return (null, null, id);
         }
 
         // Tag (e.g. "US/067" or "US_067")
         if (input.Contains('/') || input.Contains('_'))
         {
-            var normalized = input.Replace('_', '/');
-            var parts = normalized.Split('/');
+            string normalized = input.Replace('_', '/');
+            string[] parts = normalized.Split('/');
             if (parts.Length == 2)
-                normalized = $"{parts[0].Trim().ToUpperInvariant()}/{parts[1].Trim()}";
-
-            if (_tagToTitleId.TryGetValue(normalized, out var titleId))
             {
-                foreach (var t in _titles)
+                normalized = $"{parts[0].Trim().ToUpperInvariant()}/{parts[1].Trim()}";
+            }
+
+            if (_tagToTitleId.TryGetValue(normalized, out string? titleId))
+            {
+                foreach (TitleEntry t in _titles)
+                {
                     if (t.TitleId == titleId)
+                    {
                         return (t.Name, t.Rating, t.TitleId);
+                    }
+                }
+
                 return (null, null, titleId);
             }
+
             return null;
         }
 
         // Name (fuzzy)
-        var entry = FindTitle(input);
+        TitleEntry? entry = FindTitle(input);
         if (entry != null)
+        {
             return (entry.Name, entry.Rating, entry.TitleId);
+        }
 
         return null;
     }
@@ -319,55 +374,92 @@ public class XemuMetadata
     public string? GetBoxArtPath(string gameName)
     {
         if (string.IsNullOrEmpty(gameName))
+        {
             return null;
+        }
 
         if (gameName.Length == 8 && IsHex(gameName))
         {
-            var byId = Path.Combine(_coversDir, $"{gameName.ToLowerInvariant()}.jpg");
-            if (File.Exists(byId)) return byId;
-            var byIdPng = Path.Combine(_coversDir, $"{gameName.ToLowerInvariant()}.png");
-            if (File.Exists(byIdPng)) return byIdPng;
+            string byId = Path.Combine(_coversDir, $"{gameName.ToLowerInvariant()}.jpg");
+            if (File.Exists(byId))
+            {
+                return byId;
+            }
+
+            string byIdPng = Path.Combine(_coversDir, $"{gameName.ToLowerInvariant()}.png");
+            if (File.Exists(byIdPng))
+            {
+                return byIdPng;
+            }
         }
 
         if (gameName.Contains("/"))
         {
-            var tagFile = Path.Combine(_coversDir, $"{gameName.Replace("/", "_")}.jpg");
-            if (File.Exists(tagFile)) return tagFile;
-            var tagFilePng = Path.Combine(_coversDir, $"{gameName.Replace("/", "_")}.png");
-            if (File.Exists(tagFilePng)) return tagFilePng;
+            string tagFile = Path.Combine(_coversDir, $"{gameName.Replace("/", "_")}.jpg");
+            if (File.Exists(tagFile))
+            {
+                return tagFile;
+            }
 
-            var resolvedId = ResolveTitleIdFromTag(gameName);
+            string tagFilePng = Path.Combine(_coversDir, $"{gameName.Replace("/", "_")}.png");
+            if (File.Exists(tagFilePng))
+            {
+                return tagFilePng;
+            }
+
+            string? resolvedId = ResolveTitleIdFromTag(gameName);
             if (resolvedId != null)
             {
-                var byResolved = Path.Combine(_coversDir, $"{resolvedId}.jpg");
-                if (File.Exists(byResolved)) return byResolved;
-                var byResolvedPng = Path.Combine(_coversDir, $"{resolvedId}.png");
-                if (File.Exists(byResolvedPng)) return byResolvedPng;
+                string byResolved = Path.Combine(_coversDir, $"{resolvedId}.jpg");
+                if (File.Exists(byResolved))
+                {
+                    return byResolved;
+                }
+
+                string byResolvedPng = Path.Combine(_coversDir, $"{resolvedId}.png");
+                if (File.Exists(byResolvedPng))
+                {
+                    return byResolvedPng;
+                }
             }
         }
 
         // By title ID from lookup
-        var entry = FindTitle(gameName);
+        TitleEntry? entry = FindTitle(gameName);
         if (entry != null)
         {
             if (entry.TitleId != null)
             {
-                var byId = Path.Combine(_coversDir, $"{entry.TitleId}.jpg");
-                if (File.Exists(byId)) return byId;
-                var byIdPng = Path.Combine(_coversDir, $"{entry.TitleId}.png");
-                if (File.Exists(byIdPng)) return byIdPng;
+                string byId = Path.Combine(_coversDir, $"{entry.TitleId}.jpg");
+                if (File.Exists(byId))
+                {
+                    return byId;
+                }
+
+                string byIdPng = Path.Combine(_coversDir, $"{entry.TitleId}.png");
+                if (File.Exists(byIdPng))
+                {
+                    return byIdPng;
+                }
             }
 
             // By tag extracted from image URL (e.g. "TC_013.jpg")
             if (!string.IsNullOrEmpty(entry.ImageUrl))
             {
-                var tag = ExtractTagFromUrl(entry.ImageUrl);
+                string? tag = ExtractTagFromUrl(entry.ImageUrl);
                 if (tag != null)
                 {
-                    var byTag = Path.Combine(_coversDir, $"{tag.Replace("/", "_")}.jpg");
-                    if (File.Exists(byTag)) return byTag;
-                    var byTagPng = Path.Combine(_coversDir, $"{tag.Replace("/", "_")}.png");
-                    if (File.Exists(byTagPng)) return byTagPng;
+                    string byTag = Path.Combine(_coversDir, $"{tag.Replace("/", "_")}.jpg");
+                    if (File.Exists(byTag))
+                    {
+                        return byTag;
+                    }
+
+                    string byTagPng = Path.Combine(_coversDir, $"{tag.Replace("/", "_")}.png");
+                    if (File.Exists(byTagPng))
+                    {
+                        return byTagPng;
+                    }
                 }
             }
         }
@@ -388,45 +480,57 @@ public class XemuMetadata
         else if (gameName.Length == 8 && IsHex(gameName))
         {
             titleId = gameName.ToLowerInvariant();
-            if (_titleIdToFolder.TryGetValue(titleId, out var mapped))
+            if (_titleIdToFolder.TryGetValue(titleId, out string? mapped))
+            {
                 folder = mapped;
+            }
         }
         else
         {
-            var entry = FindTitle(gameName);
+            TitleEntry? entry = FindTitle(gameName);
             if (entry == null)
+            {
                 return;
+            }
 
             if (!string.IsNullOrEmpty(entry.ImageUrl))
             {
-                var extracted = ExtractTagFromUrl(entry.ImageUrl);
+                string? extracted = ExtractTagFromUrl(entry.ImageUrl);
                 if (extracted != null)
+                {
                     folder = extracted;
+                }
             }
 
             if (folder == null && entry.TitleId != null)
             {
                 titleId = entry.TitleId.ToLowerInvariant();
-                if (_titleIdToFolder.TryGetValue(titleId, out var mapped))
+                if (_titleIdToFolder.TryGetValue(titleId, out string? mapped))
+                {
                     folder = mapped;
+                }
             }
         }
 
         if (folder == null)
+        {
             return;
+        }
 
-        var localPath = titleId != null
+        string localPath = titleId != null
             ? Path.Combine(_coversDir, $"{titleId}.jpg")
             : Path.Combine(_coversDir, $"{folder.Replace("/", "_")}.jpg");
 
         if (File.Exists(localPath))
+        {
             return;
+        }
 
-        var url = $"{XdbBase}titles/{folder.Replace('_', '/')}/cover_front.jpg";
+        string url = $"{XdbBase}titles/{folder.Replace('_', '/')}/cover_front.jpg";
 
         try
         {
-            var bytes = await Client.GetByteArrayAsync(url);
+            byte[] bytes = await Client.GetByteArrayAsync(url);
             if (bytes.Length > 100)
             {
                 await File.WriteAllBytesAsync(localPath, bytes);
@@ -437,29 +541,39 @@ public class XemuMetadata
 
     private static string? ExtractTagFromUrl(string url)
     {
-        var marker = "/titles/";
-        var idx = url.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
-        if (idx < 0) return null;
+        string marker = "/titles/";
+        int idx = url.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
+        if (idx < 0)
+        {
+            return null;
+        }
 
-        var afterMarker = url[(idx + marker.Length)..];
+        string afterMarker = url[(idx + marker.Length)..];
 
-        var endIdx = afterMarker.IndexOf("/cover_front", StringComparison.OrdinalIgnoreCase);
-        if (endIdx <= 0) return null;
+        int endIdx = afterMarker.IndexOf("/cover_front", StringComparison.OrdinalIgnoreCase);
+        if (endIdx <= 0)
+        {
+            return null;
+        }
 
         return afterMarker[..endIdx];
     }
 
     private TitleEntry? FindTitle(string gameName)
     {
-        var normalized = NormalizeName(gameName);
+        string normalized = NormalizeName(gameName);
 
-        if (_nameIndex.TryGetValue(normalized, out var exact))
+        if (_nameIndex.TryGetValue(normalized, out TitleEntry? exact))
+        {
             return exact;
+        }
 
-        foreach (var (key, entry) in _nameIndex)
+        foreach ((string key, TitleEntry entry) in _nameIndex)
         {
             if (key.Contains(normalized) || normalized.Contains(key))
+            {
                 return entry;
+            }
         }
 
         return null;
@@ -476,14 +590,24 @@ public class XemuMetadata
     private static string NormalizeTitleId(string id)
     {
         id = id.Trim().ToLowerInvariant();
-        if (id.StartsWith("0x")) id = id[2..];
+        if (id.StartsWith("0x"))
+        {
+            id = id[2..];
+        }
+
         return id.PadLeft(8, '0');
     }
 
     private static bool IsHex(string s)
     {
-        foreach (var c in s)
-            if (!Uri.IsHexDigit(c)) return false;
+        foreach (char c in s)
+        {
+            if (!Uri.IsHexDigit(c))
+            {
+                return false;
+            }
+        }
+
         return true;
     }
 

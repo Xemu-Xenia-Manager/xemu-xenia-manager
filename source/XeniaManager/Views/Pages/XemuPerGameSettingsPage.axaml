@@ -38,7 +38,9 @@
 
             <TextBlock Text="{Binding StatusMessage}"
                        FontSize="12"
-                       Margin="150,4,0,0" />
+                       HorizontalAlignment="Center"
+                       TextAlignment="Center"
+                       Margin="0,4,0,0" />
 
             <Separator />
 
@@ -471,6 +473,12 @@
                         Spacing="12"
                         HorizontalAlignment="Center"
                         Margin="0,16,0,0">
+                <Button Content="Reset To Global"
+                        Command="{Binding ResetToGlobalCommand}"
+                        HorizontalContentAlignment="Center" />
+                <Button Content="Xemu Defaults"
+                        Command="{Binding RestoreDefaultsCommand}"
+                        HorizontalContentAlignment="Center" />
                 <Button Content="Save"
                         Command="{Binding SaveSettingsCommand}" />
                 <Button Content="Save &amp; Launch"

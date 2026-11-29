@@ -22,6 +22,7 @@ public partial class XemuSettingsViewModel : ScreenViewModel
 {
     private readonly IEmulatorBackend _backend;
     private readonly IModalService _modalService;
+    private readonly Task _settingsLoadTask;
     private XemuConfigRowViewModel? _editorRow;
 
     public ObservableCollection<XemuConfigRowViewModel> Rows { get; } = [];
@@ -29,6 +30,7 @@ public partial class XemuSettingsViewModel : ScreenViewModel
     [ObservableProperty] private string _statusMessage = "";
 
     [ObservableProperty] private bool _isSaveNotificationVisible;
+    [ObservableProperty] private string _saveNotificationMessage = "Settings Saved";
 
     public bool HasStatusMessage
     {
@@ -50,7 +52,7 @@ public partial class XemuSettingsViewModel : ScreenViewModel
     {
         _backend = backend;
         _modalService = modalService;
-        _ = LoadSettingsAsync();
+        _settingsLoadTask = LoadSettingsAsync();
     }
 
     private async Task LoadSettingsAsync()
@@ -390,7 +392,62 @@ public partial class XemuSettingsViewModel : ScreenViewModel
         }
     }
 
-    private void SaveSettings()
+    private void SaveSettings() => PersistSettings("Settings Saved");
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private async Task RestoreDefaultsAsync()
+    {
+        StatusMessage = string.Empty;
+        try
+        {
+            await _settingsLoadTask;
+            Dictionary<string, object> defaults = _backend.GetDefaultConfig();
+            Dictionary<string, object>? global = await _backend.ReadGlobalConfigAsync();
+            foreach (string key in new[]
+                     {
+                         "sys.files.bootrom_path", "sys.files.flashrom_path", "sys.files.hdd_path", "sys.files.eeprom_path", "sys.files.dvd_path"
+                     })
+            {
+                if (global != null && global.TryGetValue(key, out object? value) && value != null)
+                {
+                    defaults[key] = value;
+                }
+            }
+
+            await _backend.WriteGlobalConfigAsync(defaults);
+            await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
+            {
+                foreach (XemuConfigRowViewModel row in Rows)
+                {
+                    if (defaults.TryGetValue(row.Key, out object? value) && value != null)
+                    {
+                        row.SetValue(value);
+                    }
+
+                    row.MarkAsSaved();
+                }
+
+                StatusMessage = string.Empty;
+                ShowSaveNotification("Xemu Defaults Restored");
+            });
+        }
+        catch (Exception ex)
+        {
+            Logger.Error<XemuSettingsViewModel>("Failed to restore Xemu defaults");
+            Logger.LogExceptionDetails<XemuSettingsViewModel>(ex);
+            await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
+                StatusMessage = "Could not restore Xemu defaults.");
+        }
+    }
+
+    private void PersistSettings(string notification)
+    {
+        TaskUtilities.RunSafely<XemuSettingsViewModel>(
+            () => PersistSettingsAsync(notification),
+            "Saving Xemu settings");
+    }
+
+    private async Task PersistSettingsAsync(string notification)
     {
         Dictionary<string, object> settings = new Dictionary<string, object>();
         foreach (XemuConfigRowViewModel row in Rows)
@@ -398,36 +455,34 @@ public partial class XemuSettingsViewModel : ScreenViewModel
             settings[row.Key] = row.GetTomlValue();
         }
 
-        TaskUtilities.RunSafely<XemuSettingsViewModel>(async () =>
+        try
         {
-            try
+            await _backend.WriteGlobalConfigAsync(settings);
+            foreach (XemuConfigRowViewModel row in Rows)
             {
-                await _backend.WriteGlobalConfigAsync(settings);
-                foreach (XemuConfigRowViewModel row in Rows)
-                {
-                    row.MarkAsSaved();
-                }
+                row.MarkAsSaved();
+            }
 
-                await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
-                {
-                    StatusMessage = string.Empty;
-                    ShowSaveNotification();
-                });
-            }
-            catch (Exception ex)
+            await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
             {
-                Logger.Error<XemuSettingsViewModel>("Failed to save Xemu settings");
-                Logger.LogExceptionDetails<XemuSettingsViewModel>(ex);
-                await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
-                {
-                    StatusMessage = "Save failed!";
-                });
-            }
-        }, "Saving Xemu settings");
+                StatusMessage = string.Empty;
+                ShowSaveNotification(notification);
+            });
+        }
+        catch (Exception ex)
+        {
+            Logger.Error<XemuSettingsViewModel>("Failed to save Xemu settings");
+            Logger.LogExceptionDetails<XemuSettingsViewModel>(ex);
+            await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
+            {
+                StatusMessage = "Save failed!";
+            });
+        }
     }
 
-    private void ShowSaveNotification()
+    private void ShowSaveNotification(string message)
     {
+        SaveNotificationMessage = message;
         IsSaveNotificationVisible = true;
         TaskUtilities.RunSafely<XemuSettingsViewModel>(async () =>
         {

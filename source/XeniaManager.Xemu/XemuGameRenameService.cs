@@ -41,6 +41,7 @@ public static class XemuGameRenameService
         }
 
         game.Name = newName;
+        game.Id = Path.GetFileNameWithoutExtension(targetPath);
         game.FilePath = targetPath;
         game.CompatibilityStatus = compatibilityStatus;
         game.TitleId = titleId;

@@ -33,12 +33,19 @@
 - **Support for [Canary](https://github.com/xenia-canary/game-patches) & [Netplay](https://github.com/AdrianCassar/Xenia-WebServices/tree/main/patches) game patches**
 - **Advanced Patch Management** – Add, edit, and remove patches in a unified window with duplicate patch support
 - **Per-game configuration profiles** (with [community-optimized settings](https://github.com/xenia-manager/optimized-settings))
+- **Xemu support** with global and per-game settings, game-specific overrides, and Big Screen controls
 - **Xenia Profile Management** – Import, export, and edit profiles with automatic save backups
 - **Dynamic Xenia Settings UI** – Automatically adapts to Xenia's config file structure
 - **Smart Steam Shortcuts** – Creates shortcuts with full artwork support
 - **Cross-platform Input Listener** – Reliable keyboard/mouse input detection using Avalonia
 - **Import and export game saves** with XUID-based backup system
 - **Low resource usage** with on-demand loading and caching
+
+---
+
+## Xemu Configuration
+
+Xemu settings are available in both the desktop interface and Big Screen mode. Global settings can be restored with **Xemu Defaults**. Per-game settings inherit global values unless a game has an explicit override; use **Reset To Global** to remove those overrides, or **Xemu Defaults** to restore Xemu's default values for that game. The manager preserves configured system-file paths when restoring defaults.
 
 ---
 

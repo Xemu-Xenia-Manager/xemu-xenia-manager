@@ -306,16 +306,16 @@ public class XemuBackendConfigTests
         });
 
         Dictionary<string, object> perGame = await backendWithProfile.ReadPerGameConfigAsync(game);
-        Assert.That(perGame["input.gamepad_mappings"], Is.Not.Null);
-        Assert.That(perGame["display.vulkan.preferred_physical_device"], Is.EqualTo("synthetic-gpu"));
-        Assert.That(perGame["sys.files.eeprom_path"], Is.EqualTo(eepromPath));
-        Assert.That(perGame["net.enable"], Is.EqualTo(false));
+        Assert.That(perGame.ContainsKey("input.gamepad_mappings"), Is.False);
+        Assert.That(perGame.ContainsKey("display.vulkan.preferred_physical_device"), Is.False);
+        Assert.That(perGame.ContainsKey("sys.files.eeprom_path"), Is.False);
+        Assert.That(perGame.ContainsKey("net.enable"), Is.False);
         Assert.That(perGame["perf.hard_fpu"], Is.EqualTo(false));
         Assert.That(perGame["display.window.fullscreen_exclusive"], Is.EqualTo(true));
     }
 
     [Test]
-    public async Task WritePerGameConfig_IncludesGlobalSystemFilePaths()
+    public async Task WritePerGameConfig_PersistsOnlySettingsThatDifferFromGlobal()
     {
         GameEntry game = new GameEntry
         {
@@ -335,12 +335,79 @@ public class XemuBackendConfigTests
         });
 
         Dictionary<string, object> settings = await _backend.ReadPerGameConfigAsync(game);
-        Assert.That(settings["sys.files.bootrom_path"], Is.EqualTo(@"C:\Xbox\bootrom.bin"));
-        Assert.That(settings["sys.files.flashrom_path"], Is.EqualTo(@"C:\Xbox\bios.bin"));
-        Assert.That(settings["sys.files.hdd_path"], Is.EqualTo(@"C:\Xbox\hdd.qcow2"));
-        Assert.That(settings["sys.files.eeprom_path"], Is.EqualTo(Path.Combine(_installDirectory, "eeprom.bin")));
-        Assert.That(settings["sys.files.dvd_path"], Is.EqualTo(string.Empty));
+        Assert.That(settings.ContainsKey("sys.files.bootrom_path"), Is.False);
+        Assert.That(settings.ContainsKey("sys.files.flashrom_path"), Is.False);
+        Assert.That(settings.ContainsKey("sys.files.hdd_path"), Is.False);
+        Assert.That(settings.ContainsKey("sys.files.eeprom_path"), Is.False);
+        Assert.That(settings.ContainsKey("sys.files.dvd_path"), Is.False);
         Assert.That(settings["display.window.vsync"], Is.EqualTo(false));
+
+        ProcessStartInfo startInfo = await _backend.BuildLaunchStartInfoAsync(game);
+        string runtimeConfig = await File.ReadAllTextAsync(startInfo.ArgumentList[1]);
+        Assert.That(runtimeConfig, Does.Contain(@"bootrom_path = 'C:\Xbox\bootrom.bin'"));
+        Assert.That(runtimeConfig, Does.Contain(@"flashrom_path = 'C:\Xbox\bios.bin'"));
+        Assert.That(runtimeConfig, Does.Contain(@"hdd_path = 'C:\Xbox\hdd.qcow2'"));
+        Assert.That(runtimeConfig, Does.Contain("vsync = false"));
+    }
+
+    [Test]
+    public async Task ResetPerGameConfig_RemovesOverridesSoCurrentGlobalSettingsApply()
+    {
+        GameEntry game = new GameEntry
+        {
+            Id = "reset-game",
+            FilePath = "reset-game.iso"
+        };
+        await _backend.WriteGlobalConfigAsync(new Dictionary<string, object>
+        {
+            ["display.window.vsync"] = true
+        });
+        await _backend.WritePerGameConfigAsync(game, new Dictionary<string, object>
+        {
+            ["display.window.vsync"] = false
+        });
+
+        await _backend.WriteGlobalConfigAsync(new Dictionary<string, object>
+        {
+            ["display.window.vsync"] = false
+        });
+        await _backend.ResetPerGameConfigAsync(game);
+
+        Assert.That(await _backend.ReadPerGameConfigAsync(game), Is.Empty);
+        ProcessStartInfo startInfo = await _backend.BuildLaunchStartInfoAsync(game);
+        string runtimeConfig = await File.ReadAllTextAsync(startInfo.ArgumentList[1]);
+        Assert.That(runtimeConfig, Does.Contain("vsync = false"));
+    }
+
+    [Test]
+    public async Task DefaultConfig_CanBePersistedDirectlyForGlobalAndPerGameResets()
+    {
+        GameEntry game = new GameEntry
+        {
+            Id = "defaults-game",
+            FilePath = "defaults-game.iso"
+        };
+        Dictionary<string, object> defaults = _backend.GetDefaultConfig();
+
+        await _backend.WriteGlobalConfigAsync(new Dictionary<string, object>
+        {
+            ["display.window.vsync"] = false,
+            ["audio.volume_limit"] = 2.0
+        });
+        await _backend.WriteGlobalConfigAsync(defaults);
+        Dictionary<string, object>? global = await _backend.ReadGlobalConfigAsync();
+        Assert.That(global!["display.window.vsync"], Is.EqualTo(true));
+        Assert.That(Convert.ToDouble(global["audio.volume_limit"]), Is.EqualTo(1.0));
+
+        await _backend.WriteGlobalConfigAsync(new Dictionary<string, object>
+        {
+            ["display.window.vsync"] = false,
+            ["audio.volume_limit"] = 2.0
+        });
+        await _backend.WritePerGameConfigAsync(game, defaults);
+        Dictionary<string, object> perGame = await _backend.ReadPerGameConfigAsync(game);
+        Assert.That(perGame["display.window.vsync"], Is.EqualTo(true));
+        Assert.That(Convert.ToDouble(perGame["audio.volume_limit"]), Is.EqualTo(1.0));
     }
 
     [Test]
@@ -371,7 +438,8 @@ public class XemuBackendConfigTests
         {
             ["display.window.vsync"] = false
         });
-        string perGamePath = Path.Combine(_installDirectory, "per-game", "game.toml");
+        string perGamePath = Directory.GetFiles(
+            Path.Combine(_installDirectory, "per-game"), "game-*.toml").Single();
         string originalPerGameToml = await File.ReadAllTextAsync(perGamePath);
 
         ProcessStartInfo perGameStartInfo = await _backend.BuildLaunchStartInfoAsync(game);
@@ -447,11 +515,11 @@ public class XemuBackendConfigTests
         };
         string perGameDirectory = Path.Combine(_installDirectory, "per-game");
         Directory.CreateDirectory(perGameDirectory);
-        string perGamePath = Path.Combine(perGameDirectory, "game.toml");
-        await File.WriteAllTextAsync(perGamePath, """
-                                                  [display.window]
-                                                  vsync = false
-                                                  """);
+        string legacyPerGamePath = Path.Combine(perGameDirectory, "game.toml");
+        await File.WriteAllTextAsync(legacyPerGamePath, """
+                                                        [display.window]
+                                                        vsync = false
+                                                        """);
 
         ProcessStartInfo startInfo = await backendWithProfile.BuildLaunchStartInfoAsync(game);
         string runtimeConfigPath = startInfo.ArgumentList[1];
@@ -460,17 +528,26 @@ public class XemuBackendConfigTests
         {
             "-config_path", runtimeConfigPath, "-dvd_path", game.FilePath
         }));
-        Assert.That(await File.ReadAllTextAsync(perGamePath), Is.EqualTo("""
-                                                                         [display.window]
-                                                                         vsync = false
-                                                                         """));
+        string perGamePath = Directory.GetFiles(perGameDirectory, "game-*.toml").Single();
+        string sparsePerGameToml = await File.ReadAllTextAsync(perGamePath);
+        Assert.That(sparsePerGameToml, Does.Contain("vsync = false"));
+        Assert.That(sparsePerGameToml, Does.Not.Contain("games_dir"));
+        Assert.That(sparsePerGameToml, Does.Not.Contain("renderer"));
+        Assert.That(File.Exists(legacyPerGamePath), Is.False);
+
+        string runtimeToml = await File.ReadAllTextAsync(runtimeConfigPath);
+        Assert.That(runtimeToml, Does.Contain("games_dir ="));
+        Assert.That(runtimeToml, Does.Contain("renderer = \"VULKAN\""));
+        Assert.That(runtimeToml, Does.Contain(profileEepromPath));
+        Assert.That(runtimeToml, Does.Contain("eeprom_path ="));
+        Assert.That(runtimeToml, Does.Contain("vsync = false"));
 
         await backendWithProfile.PersistExitedConfigAsync(runtimeConfigPath, perGamePath);
         Dictionary<string, object> settings = await backendWithProfile.ReadPerGameConfigAsync(game);
-        Assert.That(settings["general.games_dir"], Is.EqualTo(@"D:\Test Games"));
-        Assert.That(settings["display.renderer"], Is.EqualTo("VULKAN"));
+        Assert.That(settings.ContainsKey("general.games_dir"), Is.False);
+        Assert.That(settings.ContainsKey("display.renderer"), Is.False);
         Assert.That(settings["display.window.vsync"], Is.EqualTo(false));
-        Assert.That(settings["sys.files.eeprom_path"], Is.EqualTo(profileEepromPath));
+        Assert.That(settings.ContainsKey("sys.files.eeprom_path"), Is.False);
     }
 
     [Test]

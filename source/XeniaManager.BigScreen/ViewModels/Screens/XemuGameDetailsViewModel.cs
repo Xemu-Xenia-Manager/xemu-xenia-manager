@@ -34,6 +34,7 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
     private readonly IModalService _modalService;
     private readonly XboxDescriptionMatchStore _descriptionMatchStore;
     private readonly XboxDescriptionSourceFileUpdater _descriptionSourceFileUpdater;
+    private Task _perGameSettingsLoadTask = Task.CompletedTask;
     private XemuConfigRowViewModel? _editorRow;
     private bool _moreInfoLoaded;
     private bool _descriptionLookupCompleted;
@@ -51,6 +52,7 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
     [ObservableProperty] private string _statusMessage = "";
 
     [ObservableProperty] private bool _isSaveNotificationVisible;
+    [ObservableProperty] private string _saveNotificationMessage = "Settings Saved";
 
     [ObservableProperty] private bool _isTabSelecting = true;
     [ObservableProperty] private int _selectedTabIndex;
@@ -72,6 +74,14 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
         get
         {
             return (IsTabSelecting && SelectedTabIndex == 1) || (!IsTabSelecting && IsPerGameTab);
+        }
+    }
+
+    public bool IsPerGameSettingsActive
+    {
+        get
+        {
+            return IsPerGameTab && !IsTabSelecting;
         }
     }
 
@@ -115,7 +125,11 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
         }
     }
 
-    partial void OnIsTabSelectingChanged(bool value) => NotifyActionHints();
+    partial void OnIsTabSelectingChanged(bool value)
+    {
+        OnPropertyChanged(nameof(IsPerGameSettingsActive));
+        NotifyActionHints();
+    }
 
     partial void OnIsGameInfoTabChanged(bool value)
     {
@@ -158,6 +172,8 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
     public void SetCard(XemuCardViewModel card)
     {
         SelectedCard = card;
+        PerGameRows.Clear();
+        _perGameSettingsLoadTask = Task.CompletedTask;
         InvalidateMoreInfo();
         IsMoreInfoExpanded = false;
         IsGameInfoTab = true;
@@ -224,9 +240,10 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
     partial void OnIsPerGameTabChanged(bool value)
     {
         IsGameInfoTab = !value;
+        OnPropertyChanged(nameof(IsPerGameSettingsActive));
         if (value && PerGameRows.Count == 0 && SelectedCard != null)
         {
-            _ = LoadPerGameSettingsAsync();
+            _perGameSettingsLoadTask = LoadPerGameSettingsAsync();
         }
 
         NotifyActionHints();
@@ -428,6 +445,80 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
                 return false;
             default:
                 return false;
+        }
+    }
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private async Task ResetToGlobalAsync()
+    {
+        if (SelectedCard == null)
+        {
+            return;
+        }
+
+        try
+        {
+            if (IsPerGameTab)
+            {
+                await _perGameSettingsLoadTask;
+            }
+
+            await _backend.ResetPerGameConfigAsync(SelectedCard.Game);
+            PerGameRows.Clear();
+            StatusMessage = "Global Settings Restored";
+            await LoadPerGameSettingsAsync();
+        }
+        catch (Exception ex)
+        {
+            Logger.Error<XemuGameDetailsViewModel>("Failed to restore global Xemu settings for this game");
+            Logger.LogExceptionDetails<XemuGameDetailsViewModel>(ex);
+            StatusMessage = "Could not restore global settings.";
+        }
+    }
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private async Task RestoreDefaultsAsync()
+    {
+        if (SelectedCard == null)
+        {
+            return;
+        }
+
+        try
+        {
+            await _perGameSettingsLoadTask;
+            Dictionary<string, object> defaults = _backend.GetDefaultConfig();
+            Dictionary<string, object> global = await _backend.ReadGlobalConfigAsync() ?? new Dictionary<string, object>();
+            foreach (string key in new[]
+                     {
+                         "sys.files.bootrom_path", "sys.files.flashrom_path", "sys.files.hdd_path", "sys.files.eeprom_path", "sys.files.dvd_path"
+                     })
+            {
+                if (global.TryGetValue(key, out object? value) && value != null)
+                {
+                    defaults[key] = value;
+                }
+            }
+
+            await _backend.WritePerGameConfigAsync(SelectedCard.Game, defaults);
+
+            foreach (XemuConfigRowViewModel row in PerGameRows)
+            {
+                if (defaults.TryGetValue(row.Key, out object? value) && value != null)
+                {
+                    row.SetValue(value);
+                    row.MarkAsSaved();
+                }
+            }
+
+            StatusMessage = string.Empty;
+            ShowSaveNotification("Xemu Defaults Restored");
+        }
+        catch (Exception ex)
+        {
+            Logger.Error<XemuGameDetailsViewModel>("Failed to restore Xemu defaults for this game");
+            Logger.LogExceptionDetails<XemuGameDetailsViewModel>(ex);
+            StatusMessage = "Could not restore Xemu defaults.";
         }
     }
 
@@ -1208,12 +1299,27 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
         try
         {
             string originalName = game.Name;
+            string originalId = game.Id;
+            string originalPath = game.FilePath;
             XemuGameRenameResult renameResult = XemuGameRenameService.Rename(
                 game,
                 newName,
                 lookup.Value.rating,
                 resolvedTitleId,
                 _libraryService.Metadata);
+            string? identityMigrationWarning = null;
+            try
+            {
+                await _backend.MigrateGameIdentityAsync(originalPath, originalId, originalName, game);
+            }
+            catch (Exception ex)
+            {
+                Logger.Warning<XemuGameDetailsViewModel>(
+                    "The game was renamed, but its saved settings or playtime could not be migrated.");
+                Logger.LogExceptionDetails<XemuGameDetailsViewModel>(ex);
+                identityMigrationWarning = " Saved settings or playtime could not be migrated.";
+            }
+
             if (game.BoxArtPath == null)
             {
                 _ = _libraryService.Metadata.DownloadBoxArtAsync(newName);
@@ -1240,8 +1346,8 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
             if (descriptionUpdated.HasValue)
             {
                 StatusMessage = !renameResult.FileWasRenamed
-                    ? $"File is already named '{targetFileName}'."
-                    : $"Renamed file to '{targetFileName}'.";
+                    ? $"File is already named '{targetFileName}'.{identityMigrationWarning}"
+                    : $"Renamed file to '{targetFileName}'.{identityMigrationWarning}";
                 if (descriptionUpdated.Value)
                 {
                     StatusMessage += " Linked the Xbox title ID in the descriptions catalog.";
@@ -1353,7 +1459,9 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
         }
     }
 
-    public void SavePerGameSettings()
+    public void SavePerGameSettings() => SavePerGameSettings("Settings Saved");
+
+    private void SavePerGameSettings(string notification)
     {
         if (SelectedCard == null)
         {
@@ -1379,7 +1487,8 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
 
                 await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
                 {
-                    ShowSaveNotification();
+                    StatusMessage = string.Empty;
+                    ShowSaveNotification(notification);
                 });
             }
             catch (Exception ex)
@@ -1394,8 +1503,9 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
         }, "Saving per-game settings");
     }
 
-    private void ShowSaveNotification()
+    private void ShowSaveNotification(string message)
     {
+        SaveNotificationMessage = message;
         IsSaveNotificationVisible = true;
         TaskUtilities.RunSafely<XemuGameDetailsViewModel>(async () =>
         {

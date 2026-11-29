@@ -13,7 +13,13 @@ namespace XeniaManager.ViewModels.Pages;
 
 public partial class XemuSettingsPageViewModel : ObservableObject
 {
+    private static readonly string[] VolumeLimitOptions =
+    {
+        "0.5", "0.75", "1.0", "1.5", "2.0"
+    };
+
     private readonly XemuBackend _backend;
+    private readonly Task _settingsLoadTask;
     private CancellationTokenSource? _statusMessageCancellation;
 
     // Display
@@ -96,63 +102,16 @@ public partial class XemuSettingsPageViewModel : ObservableObject
     public XemuSettingsPageViewModel()
     {
         _backend = App.Services.GetRequiredService<XemuBackend>();
-        _ = LoadSettingsAsync();
+        _settingsLoadTask = LoadSettingsAsync();
     }
 
     private async Task LoadSettingsAsync()
     {
         try
         {
-            Dictionary<string, object>? config = await _backend.ReadGlobalConfigAsync();
-            if (config == null)
-            {
-                IsSettingsLoaded = true;
-                SaveSettingsCommand.NotifyCanExecuteChanged();
-                return;
-            }
-
-            Resolution = GetStr(config, "display.window.startup_size") ?? Resolution;
-            Fullscreen = GetBool(config, "display.window.fullscreen_on_startup") ?? Fullscreen;
-            FullscreenExclusive = GetBool(config, "display.window.fullscreen_exclusive") ?? FullscreenExclusive;
-            Vsync = GetBool(config, "display.window.vsync") ?? Vsync;
-            Renderer = GetStr(config, "display.renderer") ?? Renderer;
-            Filtering = GetStr(config, "display.filtering") ?? Filtering;
-            Fit = GetStr(config, "display.ui.fit") ?? Fit;
-            AspectRatio = GetStr(config, "display.ui.aspect_ratio") ?? AspectRatio;
-            AutoScale = GetBool(config, "display.ui.auto_scale") ?? AutoScale;
-            ShowMenubar = GetBool(config, "display.ui.show_menubar") ?? ShowMenubar;
-            ShowNotifications = GetBool(config, "display.ui.show_notifications") ?? ShowNotifications;
-            UseAnimations = GetBool(config, "display.ui.use_animations") ?? UseAnimations;
-            HideCursor = GetBool(config, "display.ui.hide_cursor") ?? HideCursor;
-            UiScale = GetStr(config, "display.ui.scale") ?? UiScale;
-            SurfaceScale = GetStr(config, "display.quality.surface_scale") ?? SurfaceScale;
-            BootRomPath = GetStr(config, "sys.files.bootrom_path") ?? BootRomPath;
-            BiosPath = GetStr(config, "sys.files.flashrom_path") ?? BiosPath;
-            HddPath = GetStr(config, "sys.files.hdd_path") ?? HddPath;
-            EepromPath = GetStr(config, "sys.files.eeprom_path") ?? EepromPath;
-            CoversDir = GetStr(config, "general.covers_dir") ?? CoversDir;
-            UseDsp = GetBool(config, "audio.use_dsp") ?? UseDsp;
-            UseDspJit = GetBool(config, "audio.use_dsp_jit") ?? UseDspJit;
-            Hrtf = GetBool(config, "audio.hrtf") ?? Hrtf;
-            VolumeLimit = GetStr(config, "audio.volume_limit") ?? VolumeLimit;
-            AudioWorkerCount = GetStr(config, "audio.vp.num_workers") ?? AudioWorkerCount;
-            CacheShaders = GetBool(config, "perf.cache_shaders") ?? CacheShaders;
-            HardFpu = GetBool(config, "perf.hard_fpu") ?? HardFpu;
-            MemLimit = GetStr(config, "sys.mem_limit") ?? MemLimit;
-            Avpack = GetStr(config, "sys.avpack") ?? Avpack;
-            SkipBootAnim = GetBool(config, "general.skip_boot_anim") ?? SkipBootAnim;
-            ShowWelcome = GetBool(config, "general.show_welcome") ?? ShowWelcome;
-            CheckUpdates = GetBool(config, "general.updates.check") ?? CheckUpdates;
-            ScreenshotDir = GetStr(config, "general.screenshot_dir") ?? ScreenshotDir;
-            NetworkEnable = GetBool(config, "net.enable") ?? NetworkEnable;
-            NetworkBackend = GetStr(config, "net.backend") ?? NetworkBackend;
-            NetworkPcapInterface = GetStr(config, "net.pcap.netif") ?? NetworkPcapInterface;
-            NetworkUdpBindAddress = GetStr(config, "net.udp.bind_addr") ?? NetworkUdpBindAddress;
-            NetworkUdpRemoteAddress = GetStr(config, "net.udp.remote_addr") ?? NetworkUdpRemoteAddress;
-            AutoBind = GetBool(config, "input.auto_bind") ?? AutoBind;
-            AllowVibration = GetBool(config, "input.allow_vibration") ?? AllowVibration;
-            BackgroundInputCapture = GetBool(config, "input.background_input_capture") ?? BackgroundInputCapture;
-            GamecontrollerDbPath = GetStr(config, "input.gamecontrollerdb_path") ?? GamecontrollerDbPath;
+            Dictionary<string, object> config = await _backend.ReadGlobalConfigAsync()
+                                                ?? new Dictionary<string, object>();
+            ApplyConfig(config);
 
             StatusMessage = "";
             IsSettingsLoaded = true;
@@ -164,6 +123,52 @@ public partial class XemuSettingsPageViewModel : ObservableObject
             Logger.LogExceptionDetails<XemuSettingsPageViewModel>(ex);
             StatusMessage = "Could not load settings; saving is disabled.";
         }
+    }
+
+    private void ApplyConfig(Dictionary<string, object> config)
+    {
+        Resolution = GetStr(config, "display.window.startup_size") ?? "1280x960";
+        Fullscreen = GetBool(config, "display.window.fullscreen_on_startup") ?? false;
+        FullscreenExclusive = GetBool(config, "display.window.fullscreen_exclusive") ?? false;
+        Vsync = GetBool(config, "display.window.vsync") ?? true;
+        Renderer = GetStr(config, "display.renderer") ?? "OPENGL";
+        Filtering = GetStr(config, "display.filtering") ?? "linear";
+        Fit = GetStr(config, "display.ui.fit") ?? "scale";
+        AspectRatio = GetStr(config, "display.ui.aspect_ratio") ?? "auto";
+        AutoScale = GetBool(config, "display.ui.auto_scale") ?? true;
+        ShowMenubar = GetBool(config, "display.ui.show_menubar") ?? true;
+        ShowNotifications = GetBool(config, "display.ui.show_notifications") ?? true;
+        UseAnimations = GetBool(config, "display.ui.use_animations") ?? true;
+        HideCursor = GetBool(config, "display.ui.hide_cursor") ?? true;
+        UiScale = GetStr(config, "display.ui.scale") ?? "1";
+        SurfaceScale = GetStr(config, "display.quality.surface_scale") ?? "1";
+        BootRomPath = GetStr(config, "sys.files.bootrom_path") ?? "";
+        BiosPath = GetStr(config, "sys.files.flashrom_path") ?? "";
+        HddPath = GetStr(config, "sys.files.hdd_path") ?? "";
+        EepromPath = GetStr(config, "sys.files.eeprom_path") ?? "";
+        CoversDir = GetStr(config, "general.covers_dir") ?? "";
+        UseDsp = GetBool(config, "audio.use_dsp") ?? false;
+        UseDspJit = GetBool(config, "audio.use_dsp_jit") ?? false;
+        Hrtf = GetBool(config, "audio.hrtf") ?? true;
+        VolumeLimit = NormalizeNumericOption(GetStr(config, "audio.volume_limit"), "1.0", VolumeLimitOptions);
+        AudioWorkerCount = GetStr(config, "audio.vp.num_workers") ?? "0";
+        CacheShaders = GetBool(config, "perf.cache_shaders") ?? true;
+        HardFpu = GetBool(config, "perf.hard_fpu") ?? true;
+        MemLimit = GetStr(config, "sys.mem_limit") ?? "64";
+        Avpack = GetStr(config, "sys.avpack") ?? "hdtv";
+        SkipBootAnim = GetBool(config, "general.skip_boot_anim") ?? false;
+        ShowWelcome = GetBool(config, "general.show_welcome") ?? true;
+        CheckUpdates = GetBool(config, "general.updates.check") ?? true;
+        ScreenshotDir = GetStr(config, "general.screenshot_dir") ?? "";
+        NetworkEnable = GetBool(config, "net.enable") ?? false;
+        NetworkBackend = GetStr(config, "net.backend") ?? "nat";
+        NetworkPcapInterface = GetStr(config, "net.pcap.netif") ?? "";
+        NetworkUdpBindAddress = GetStr(config, "net.udp.bind_addr") ?? "0.0.0.0:9368";
+        NetworkUdpRemoteAddress = GetStr(config, "net.udp.remote_addr") ?? "1.2.3.4:9368";
+        AutoBind = GetBool(config, "input.auto_bind") ?? true;
+        AllowVibration = GetBool(config, "input.allow_vibration") ?? true;
+        BackgroundInputCapture = GetBool(config, "input.background_input_capture") ?? false;
+        GamecontrollerDbPath = GetStr(config, "input.gamecontrollerdb_path") ?? "";
     }
 
     private static string? GetStr(Dictionary<string, object> config, string key)
@@ -255,7 +260,41 @@ public partial class XemuSettingsPageViewModel : ObservableObject
     }
 
     [RelayCommand(CanExecute = nameof(CanSaveSettings))]
-    private async Task SaveSettingsAsync()
+    private async Task SaveSettingsAsync() => await PersistSettingsAsync("Settings Saved");
+
+    [RelayCommand]
+    private async Task RestoreDefaultsAsync()
+    {
+        StatusMessage = "";
+        try
+        {
+            await _settingsLoadTask;
+            Dictionary<string, object> defaults = _backend.GetDefaultConfig();
+            Dictionary<string, object>? global = await _backend.ReadGlobalConfigAsync();
+            foreach (string key in new[]
+                     {
+                         "sys.files.bootrom_path", "sys.files.flashrom_path", "sys.files.hdd_path", "sys.files.eeprom_path", "sys.files.dvd_path"
+                     })
+            {
+                if (global != null && global.TryGetValue(key, out object? value) && value != null)
+                {
+                    defaults[key] = value;
+                }
+            }
+
+            await _backend.WriteGlobalConfigAsync(defaults);
+            ApplyConfig(defaults);
+            ShowSavedMessage("Xemu Defaults Restored");
+        }
+        catch (Exception ex)
+        {
+            Logger.Error<XemuSettingsPageViewModel>("Failed to restore Xemu defaults.");
+            Logger.LogExceptionDetails<XemuSettingsPageViewModel>(ex);
+            StatusMessage = "Could not restore Xemu defaults.";
+        }
+    }
+
+    private async Task PersistSettingsAsync(string successMessage)
     {
         if (!TryBuildSettings(out Dictionary<string, object> settings))
         {
@@ -266,7 +305,7 @@ public partial class XemuSettingsPageViewModel : ObservableObject
         try
         {
             await _backend.WriteGlobalConfigAsync(settings);
-            ShowSavedMessage();
+            ShowSavedMessage(successMessage);
         }
         catch (Exception ex)
         {
@@ -278,14 +317,42 @@ public partial class XemuSettingsPageViewModel : ObservableObject
 
     private bool CanSaveSettings() => IsSettingsLoaded;
 
-    private void ShowSavedMessage()
+    private static string NormalizeNumericOption(
+        string? value,
+        string fallback,
+        IReadOnlyList<string> options)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return fallback;
+        }
+
+        foreach (string option in options)
+        {
+            if (string.Equals(value, option, StringComparison.Ordinal))
+            {
+                return option;
+            }
+
+            if (double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out double numericValue)
+                && double.TryParse(option, NumberStyles.Float, CultureInfo.InvariantCulture, out double numericOption)
+                && numericValue.Equals(numericOption))
+            {
+                return option;
+            }
+        }
+
+        return value;
+    }
+
+    private void ShowSavedMessage(string message)
     {
         CancellationTokenSource cancellation = new CancellationTokenSource();
         CancellationTokenSource? previousCancellation = _statusMessageCancellation;
         _statusMessageCancellation = cancellation;
         previousCancellation?.Cancel();
 
-        StatusMessage = "Settings Saved";
+        StatusMessage = message;
         _ = ClearSavedMessageAsync(cancellation);
     }
 

@@ -17,15 +17,19 @@ public class GameEntry : INotifyPropertyChanged
     public string Emulator { get; set; } = "xemu";
     public string? CompatibilityStatus { get; set; }
     public string? TitleId { get; set; }
-	public string? Tag { get; set; }
+    public string? Tag { get; set; }
     public DateTime? LastPlayed { get; set; }
     public TimeSpan TimePlayed { get; set; }
-	public XemuMetadata? Metadata { get; set; }
-	
-	private bool _isSelected;
+    public XemuMetadata? Metadata { get; set; }
+
+    private bool _isSelected;
+
     public bool IsSelected
     {
-        get => _isSelected;
+        get
+        {
+            return _isSelected;
+        }
         set
         {
             if (_isSelected != value)
@@ -35,15 +39,25 @@ public class GameEntry : INotifyPropertyChanged
             }
         }
     }
-	
-	public string? BackCoverUrl => Tag != null
-    ? $"https://raw.githubusercontent.com/xemu-project/xdb/master/titles/{Tag}/cover_back.jpg"
-    : null;
+
+    public string? BackCoverUrl
+    {
+        get
+        {
+            return Tag != null
+                ? $"https://raw.githubusercontent.com/xemu-project/xdb/master/titles/{Tag}/cover_back.jpg"
+                : null;
+        }
+    }
 
     private string? _boxArtPath;
+
     public string? BoxArtPath
     {
-        get => _boxArtPath;
+        get
+        {
+            return _boxArtPath;
+        }
         set
         {
             _boxArtPath = value;
@@ -52,29 +66,45 @@ public class GameEntry : INotifyPropertyChanged
         }
     }
 
-    public bool HasBoxArt => !string.IsNullOrEmpty(BoxArtPath);
-	
-	public string PlaytimeDisplay
-	{
-		get
-		{
-			if (TimePlayed == TimeSpan.Zero && LastPlayed == null)
-				return "";
+    public bool HasBoxArt
+    {
+        get
+        {
+            return !string.IsNullOrEmpty(BoxArtPath);
+        }
+    }
 
-			var parts = new List<string>();
-			if (TimePlayed > TimeSpan.Zero)
-				parts.Add(FormatTimeSpan(TimePlayed));
-			if (LastPlayed.HasValue)
-				parts.Add($"Last: {LastPlayed.Value:MMM d}");
+    public string PlaytimeDisplay
+    {
+        get
+        {
+            if (TimePlayed == TimeSpan.Zero && LastPlayed == null)
+            {
+                return "";
+            }
 
-			return string.Join(" · ", parts);
-		}
-	}
+            List<string> parts = new List<string>();
+            if (TimePlayed > TimeSpan.Zero)
+            {
+                parts.Add(FormatTimeSpan(TimePlayed));
+            }
 
-	private static string FormatTimeSpan(TimeSpan ts)
-	{
-		if (ts.TotalHours >= 1)
-			return $"{(int)ts.TotalHours}h {ts.Minutes}m";
-		return $"{ts.Minutes}m";
-	}
+            if (LastPlayed.HasValue)
+            {
+                parts.Add($"Last: {LastPlayed.Value:MMM d}");
+            }
+
+            return string.Join(" · ", parts);
+        }
+    }
+
+    private static string FormatTimeSpan(TimeSpan ts)
+    {
+        if (ts.TotalHours >= 1)
+        {
+            return $"{(int)ts.TotalHours}h {ts.Minutes}m";
+        }
+
+        return $"{ts.Minutes}m";
+    }
 }

@@ -785,12 +785,27 @@ public partial class XemuLibraryPageViewModel : ObservableObject
         try
         {
             string originalName = game.Name;
+            string originalId = game.Id;
+            string originalPath = game.FilePath;
             XemuGameRenameResult result = XemuGameRenameService.Rename(
                 game,
                 newName,
                 lookup.Value.rating,
                 resolvedTitleId,
                 _metadata);
+            string? identityMigrationWarning = null;
+            try
+            {
+                await _backend.MigrateGameIdentityAsync(originalPath, originalId, originalName, game);
+            }
+            catch (Exception ex)
+            {
+                Logger.Warning<XemuLibraryPageViewModel>(
+                    "The game was renamed, but its saved settings or playtime could not be migrated.");
+                Logger.LogExceptionDetails<XemuLibraryPageViewModel>(ex);
+                identityMigrationWarning =
+                    $"{Environment.NewLine}Saved settings or playtime could not be migrated.";
+            }
 
             if (game.BoxArtPath == null)
             {
@@ -822,8 +837,8 @@ public partial class XemuLibraryPageViewModel : ObservableObject
             await messageBoxService.ShowInfoAsync(
                 "Game Renamed",
                 result.FileWasRenamed
-                    ? $"Renamed the game file to '{Path.GetFileName(result.FilePath)}'."
-                    : $"The game file is already named '{Path.GetFileName(result.FilePath)}'.");
+                    ? $"Renamed the game file to '{Path.GetFileName(result.FilePath)}'.{identityMigrationWarning}"
+                    : $"The game file is already named '{Path.GetFileName(result.FilePath)}'.{identityMigrationWarning}");
             return true;
         }
         catch (Exception ex)

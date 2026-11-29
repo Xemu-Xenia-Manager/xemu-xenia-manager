@@ -26,6 +26,7 @@ public partial class XemuPerGameSettingsPageViewModel : ObservableObject
     private readonly XemuBackend _backend;
     private readonly XemuMetadata _metadata;
     private readonly GameEntry _game;
+    private readonly Task _settingsLoadTask;
 
     [ObservableProperty] private string _gameName = "";
     [ObservableProperty] private string _gameIdInput = "";
@@ -112,7 +113,7 @@ public partial class XemuPerGameSettingsPageViewModel : ObservableObject
         GameName = game.Name;
         GameIdInput = game.Tag ?? game.TitleId ?? "";
 
-        _ = LoadSettingsAsync();
+        _settingsLoadTask = LoadSettingsAsync();
     }
 
     private async Task LoadSettingsAsync()
@@ -121,59 +122,14 @@ public partial class XemuPerGameSettingsPageViewModel : ObservableObject
         {
             Dictionary<string, object> perGame = await _backend.ReadPerGameConfigAsync(_game);
             Dictionary<string, object>? global = await _backend.ReadGlobalConfigAsync();
-
-            Resolution = GetStr(perGame, "display.window.startup_size") ?? GetStr(global, "display.window.startup_size") ?? Resolution;
-            SurfaceScale = GetStr(perGame, "display.quality.surface_scale") ?? GetStr(global, "display.quality.surface_scale") ?? SurfaceScale;
-            Fullscreen = GetBool(perGame, "display.window.fullscreen_on_startup") ?? GetBool(global, "display.window.fullscreen_on_startup") ?? Fullscreen;
-            FullscreenExclusive = GetBool(perGame, "display.window.fullscreen_exclusive") ??
-                                  GetBool(global, "display.window.fullscreen_exclusive") ?? FullscreenExclusive;
-            Vsync = GetBool(perGame, "display.window.vsync") ?? GetBool(global, "display.window.vsync") ?? Vsync;
-            Renderer = GetStr(perGame, "display.renderer") ?? GetStr(global, "display.renderer") ?? Renderer;
-            Filtering = GetStr(perGame, "display.filtering") ?? GetStr(global, "display.filtering") ?? Filtering;
-            Fit = GetStr(perGame, "display.ui.fit") ?? GetStr(global, "display.ui.fit") ?? Fit;
-            AspectRatio = GetStr(perGame, "display.ui.aspect_ratio") ?? GetStr(global, "display.ui.aspect_ratio") ?? AspectRatio;
-            AutoScale = GetBool(perGame, "display.ui.auto_scale") ?? GetBool(global, "display.ui.auto_scale") ?? AutoScale;
-            ShowMenubar = GetBool(perGame, "display.ui.show_menubar") ?? GetBool(global, "display.ui.show_menubar") ?? ShowMenubar;
-            ShowNotifications = GetBool(perGame, "display.ui.show_notifications") ?? GetBool(global, "display.ui.show_notifications") ?? ShowNotifications;
-            UseAnimations = GetBool(perGame, "display.ui.use_animations") ?? GetBool(global, "display.ui.use_animations") ?? UseAnimations;
-            HideCursor = GetBool(perGame, "display.ui.hide_cursor") ?? GetBool(global, "display.ui.hide_cursor") ?? HideCursor;
-            UiScale = NormalizeNumericOption(
-                GetStr(perGame, "display.ui.scale") ?? GetStr(global, "display.ui.scale"),
-                UiScale,
-                UiScaleOptions);
-            HardFpu = GetBool(perGame, "perf.hard_fpu") ?? GetBool(global, "perf.hard_fpu") ?? HardFpu;
-            BootRomPath = GetNonEmptyStr(perGame, "sys.files.bootrom_path") ?? GetNonEmptyStr(global, "sys.files.bootrom_path") ?? BootRomPath;
-            BiosPath = GetNonEmptyStr(perGame, "sys.files.flashrom_path") ?? GetNonEmptyStr(global, "sys.files.flashrom_path") ?? BiosPath;
-            HddPath = GetNonEmptyStr(perGame, "sys.files.hdd_path") ?? GetNonEmptyStr(global, "sys.files.hdd_path") ?? HddPath;
-            EepromPath = GetNonEmptyStr(perGame, "sys.files.eeprom_path") ?? GetNonEmptyStr(global, "sys.files.eeprom_path") ?? EepromPath;
-            UseDsp = GetBool(perGame, "audio.use_dsp") ?? GetBool(global, "audio.use_dsp") ?? UseDsp;
-            Hrtf = GetBool(perGame, "audio.hrtf") ?? GetBool(global, "audio.hrtf") ?? Hrtf;
-            VolumeLimit = NormalizeNumericOption(
-                GetStr(perGame, "audio.volume_limit") ?? GetStr(global, "audio.volume_limit"),
-                VolumeLimit,
-                VolumeLimitOptions);
-            UseDspJit = GetBool(perGame, "audio.use_dsp_jit") ?? GetBool(global, "audio.use_dsp_jit") ?? UseDspJit;
-            AudioWorkerCount = GetStr(perGame, "audio.vp.num_workers") ?? GetStr(global, "audio.vp.num_workers") ?? AudioWorkerCount;
-            CacheShaders = GetBool(perGame, "perf.cache_shaders") ?? GetBool(global, "perf.cache_shaders") ?? CacheShaders;
-            MemLimit = GetStr(perGame, "sys.mem_limit") ?? GetStr(global, "sys.mem_limit") ?? MemLimit;
-            Avpack = GetStr(perGame, "sys.avpack") ?? GetStr(global, "sys.avpack") ?? Avpack;
-            SkipBootAnim = GetBool(perGame, "general.skip_boot_anim") ?? GetBool(global, "general.skip_boot_anim") ?? SkipBootAnim;
-            ShowWelcome = GetBool(perGame, "general.show_welcome") ?? GetBool(global, "general.show_welcome") ?? ShowWelcome;
-            NetworkEnable = GetBool(perGame, "net.enable") ?? GetBool(global, "net.enable") ?? NetworkEnable;
-            NetworkBackend = GetStr(perGame, "net.backend") ?? GetStr(global, "net.backend") ?? NetworkBackend;
-            NetworkPcapInterface = GetStr(perGame, "net.pcap.netif") ?? GetStr(global, "net.pcap.netif") ?? NetworkPcapInterface;
-            NetworkUdpBindAddress = GetStr(perGame, "net.udp.bind_addr") ?? GetStr(global, "net.udp.bind_addr") ?? NetworkUdpBindAddress;
-            NetworkUdpRemoteAddress = GetStr(perGame, "net.udp.remote_addr") ?? GetStr(global, "net.udp.remote_addr") ?? NetworkUdpRemoteAddress;
-            AutoBind = GetBool(perGame, "input.auto_bind") ?? GetBool(global, "input.auto_bind") ?? AutoBind;
-            AllowVibration = GetBool(perGame, "input.allow_vibration") ?? GetBool(global, "input.allow_vibration") ?? AllowVibration;
-            BackgroundInputCapture = GetBool(perGame, "input.background_input_capture") ??
-                                     GetBool(global, "input.background_input_capture") ?? BackgroundInputCapture;
-            GamecontrollerDbPath = GetStr(perGame, "input.gamecontrollerdb_path") ?? GetStr(global, "input.gamecontrollerdb_path") ?? GamecontrollerDbPath;
+            ApplyConfig(perGame, global);
 
             StatusMessage = "";
             IsSettingsLoaded = true;
             SaveSettingsCommand.NotifyCanExecuteChanged();
             SaveAndLaunchCommand.NotifyCanExecuteChanged();
+            ResetToGlobalCommand.NotifyCanExecuteChanged();
+            RestoreDefaultsCommand.NotifyCanExecuteChanged();
         }
         catch (Exception ex)
         {
@@ -181,6 +137,57 @@ public partial class XemuPerGameSettingsPageViewModel : ObservableObject
             Logger.LogExceptionDetails<XemuPerGameSettingsPageViewModel>(ex);
             StatusMessage = "Could not load settings; saving is disabled.";
         }
+    }
+
+    private void ApplyConfig(Dictionary<string, object> perGame, Dictionary<string, object>? global)
+    {
+        Resolution = GetStr(perGame, "display.window.startup_size") ?? GetStr(global, "display.window.startup_size") ?? "1280x960";
+        SurfaceScale = GetStr(perGame, "display.quality.surface_scale") ?? GetStr(global, "display.quality.surface_scale") ?? SurfaceScale;
+        Fullscreen = GetBool(perGame, "display.window.fullscreen_on_startup") ?? GetBool(global, "display.window.fullscreen_on_startup") ?? Fullscreen;
+        FullscreenExclusive = GetBool(perGame, "display.window.fullscreen_exclusive") ??
+                              GetBool(global, "display.window.fullscreen_exclusive") ?? FullscreenExclusive;
+        Vsync = GetBool(perGame, "display.window.vsync") ?? GetBool(global, "display.window.vsync") ?? Vsync;
+        Renderer = GetStr(perGame, "display.renderer") ?? GetStr(global, "display.renderer") ?? Renderer;
+        Filtering = GetStr(perGame, "display.filtering") ?? GetStr(global, "display.filtering") ?? Filtering;
+        Fit = GetStr(perGame, "display.ui.fit") ?? GetStr(global, "display.ui.fit") ?? Fit;
+        AspectRatio = GetStr(perGame, "display.ui.aspect_ratio") ?? GetStr(global, "display.ui.aspect_ratio") ?? AspectRatio;
+        AutoScale = GetBool(perGame, "display.ui.auto_scale") ?? GetBool(global, "display.ui.auto_scale") ?? AutoScale;
+        ShowMenubar = GetBool(perGame, "display.ui.show_menubar") ?? GetBool(global, "display.ui.show_menubar") ?? ShowMenubar;
+        ShowNotifications = GetBool(perGame, "display.ui.show_notifications") ?? GetBool(global, "display.ui.show_notifications") ?? ShowNotifications;
+        UseAnimations = GetBool(perGame, "display.ui.use_animations") ?? GetBool(global, "display.ui.use_animations") ?? UseAnimations;
+        HideCursor = GetBool(perGame, "display.ui.hide_cursor") ?? GetBool(global, "display.ui.hide_cursor") ?? HideCursor;
+        UiScale = NormalizeNumericOption(
+            GetStr(perGame, "display.ui.scale") ?? GetStr(global, "display.ui.scale"),
+            UiScale,
+            UiScaleOptions);
+        HardFpu = GetBool(perGame, "perf.hard_fpu") ?? GetBool(global, "perf.hard_fpu") ?? HardFpu;
+        BootRomPath = GetNonEmptyStr(perGame, "sys.files.bootrom_path") ?? GetNonEmptyStr(global, "sys.files.bootrom_path") ?? BootRomPath;
+        BiosPath = GetNonEmptyStr(perGame, "sys.files.flashrom_path") ?? GetNonEmptyStr(global, "sys.files.flashrom_path") ?? BiosPath;
+        HddPath = GetNonEmptyStr(perGame, "sys.files.hdd_path") ?? GetNonEmptyStr(global, "sys.files.hdd_path") ?? HddPath;
+        EepromPath = GetNonEmptyStr(perGame, "sys.files.eeprom_path") ?? GetNonEmptyStr(global, "sys.files.eeprom_path") ?? EepromPath;
+        UseDsp = GetBool(perGame, "audio.use_dsp") ?? GetBool(global, "audio.use_dsp") ?? UseDsp;
+        Hrtf = GetBool(perGame, "audio.hrtf") ?? GetBool(global, "audio.hrtf") ?? Hrtf;
+        VolumeLimit = NormalizeNumericOption(
+            GetStr(perGame, "audio.volume_limit") ?? GetStr(global, "audio.volume_limit"),
+            VolumeLimit,
+            VolumeLimitOptions);
+        UseDspJit = GetBool(perGame, "audio.use_dsp_jit") ?? GetBool(global, "audio.use_dsp_jit") ?? UseDspJit;
+        AudioWorkerCount = GetStr(perGame, "audio.vp.num_workers") ?? GetStr(global, "audio.vp.num_workers") ?? AudioWorkerCount;
+        CacheShaders = GetBool(perGame, "perf.cache_shaders") ?? GetBool(global, "perf.cache_shaders") ?? CacheShaders;
+        MemLimit = GetStr(perGame, "sys.mem_limit") ?? GetStr(global, "sys.mem_limit") ?? MemLimit;
+        Avpack = GetStr(perGame, "sys.avpack") ?? GetStr(global, "sys.avpack") ?? Avpack;
+        SkipBootAnim = GetBool(perGame, "general.skip_boot_anim") ?? GetBool(global, "general.skip_boot_anim") ?? SkipBootAnim;
+        ShowWelcome = GetBool(perGame, "general.show_welcome") ?? GetBool(global, "general.show_welcome") ?? ShowWelcome;
+        NetworkEnable = GetBool(perGame, "net.enable") ?? GetBool(global, "net.enable") ?? NetworkEnable;
+        NetworkBackend = GetStr(perGame, "net.backend") ?? GetStr(global, "net.backend") ?? NetworkBackend;
+        NetworkPcapInterface = GetStr(perGame, "net.pcap.netif") ?? GetStr(global, "net.pcap.netif") ?? NetworkPcapInterface;
+        NetworkUdpBindAddress = GetStr(perGame, "net.udp.bind_addr") ?? GetStr(global, "net.udp.bind_addr") ?? NetworkUdpBindAddress;
+        NetworkUdpRemoteAddress = GetStr(perGame, "net.udp.remote_addr") ?? GetStr(global, "net.udp.remote_addr") ?? NetworkUdpRemoteAddress;
+        AutoBind = GetBool(perGame, "input.auto_bind") ?? GetBool(global, "input.auto_bind") ?? AutoBind;
+        AllowVibration = GetBool(perGame, "input.allow_vibration") ?? GetBool(global, "input.allow_vibration") ?? AllowVibration;
+        BackgroundInputCapture = GetBool(perGame, "input.background_input_capture") ??
+                                 GetBool(global, "input.background_input_capture") ?? BackgroundInputCapture;
+        GamecontrollerDbPath = GetStr(perGame, "input.gamecontrollerdb_path") ?? GetStr(global, "input.gamecontrollerdb_path") ?? "";
     }
 
     private static string? GetStr(Dictionary<string, object>? config, string key)
@@ -313,6 +320,58 @@ public partial class XemuPerGameSettingsPageViewModel : ObservableObject
             Logger.Error<XemuPerGameSettingsPageViewModel>("Failed to save per-game Xemu settings.");
             Logger.LogExceptionDetails<XemuPerGameSettingsPageViewModel>(ex);
             StatusMessage = "Could not save per-game settings.";
+        }
+    }
+
+    [RelayCommand]
+    private async Task ResetToGlobalAsync()
+    {
+        StatusMessage = "";
+        try
+        {
+            await _settingsLoadTask;
+            await _backend.ResetPerGameConfigAsync(_game);
+            Dictionary<string, object>? global = await _backend.ReadGlobalConfigAsync();
+            ApplyConfig(new Dictionary<string, object>(), global);
+            StatusMessage = "Global Settings Restored";
+        }
+        catch (Exception ex)
+        {
+            Logger.Error<XemuPerGameSettingsPageViewModel>("Failed to restore global Xemu settings for this game.");
+            Logger.LogExceptionDetails<XemuPerGameSettingsPageViewModel>(ex);
+            StatusMessage = "Could not restore global settings.";
+        }
+    }
+
+    [RelayCommand]
+    private async Task RestoreDefaultsAsync()
+    {
+        StatusMessage = "";
+        try
+        {
+            await _settingsLoadTask;
+            Dictionary<string, object> defaults = _backend.GetDefaultConfig();
+            Dictionary<string, object>? global = await _backend.ReadGlobalConfigAsync();
+            foreach (string key in new[]
+                     {
+                         "sys.files.bootrom_path", "sys.files.flashrom_path", "sys.files.hdd_path", "sys.files.eeprom_path", "sys.files.dvd_path"
+                     })
+            {
+                if (global != null && global.TryGetValue(key, out object? value) && value != null)
+                {
+                    defaults[key] = value;
+                }
+            }
+
+            await _backend.WritePerGameConfigAsync(_game, defaults);
+            ApplyConfig(defaults, global);
+            StatusMessage = "Xemu Defaults Restored";
+        }
+        catch (Exception ex)
+        {
+            Logger.Error<XemuPerGameSettingsPageViewModel>("Failed to restore Xemu defaults for this game.");
+            Logger.LogExceptionDetails<XemuPerGameSettingsPageViewModel>(ex);
+            StatusMessage = "Could not restore Xemu defaults.";
         }
     }
 

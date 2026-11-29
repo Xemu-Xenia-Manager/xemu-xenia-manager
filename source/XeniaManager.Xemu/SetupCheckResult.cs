@@ -3,7 +3,7 @@ namespace XeniaManager.Xemu;
 public class SetupCheckResult
 {
     public bool Complete { get; set; }
-    public List<SetupStep> Steps { get; set; } = new();
+    public List<SetupStep> Steps { get; set; } = new List<SetupStep>();
 }
 
 public class SetupStep
@@ -12,4 +12,4 @@ public class SetupStep
     public bool IsComplete { get; set; }
     public string? Path { get; set; }
     public string? Hint { get; set; }
-}   
+}

@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:XeniaManager.BigScreen.ViewModels.Screens"
              xmlns:items="using:XeniaManager.BigScreen.ViewModels.Items"
+             xmlns:models="using:XeniaManager.BigScreen.Models"
              xmlns:prim="using:XeniaManager.BigScreen.Controls.Primitives"
              xmlns:conv="using:Avalonia.Data.Converters"
              mc:Ignorable="d"
@@ -177,6 +178,8 @@
                                            IsVisible="{Binding HasStatusMessage}"
                                            FontSize="14"
                                            Foreground="{DynamicResource TextSecondary}"
+                                           HorizontalAlignment="Center"
+                                           TextAlignment="Center"
                                            TextWrapping="Wrap" />
                                 <StackPanel IsVisible="{Binding CanChangeName}"
                                             Orientation="Horizontal"
@@ -333,7 +336,7 @@
                                 VerticalAlignment="Bottom"
                                 Margin="0,0,0,40"
                                 IsHitTestVisible="False">
-                            <TextBlock Text="Settings Saved"
+                            <TextBlock Text="{Binding SaveNotificationMessage}"
                                        FontSize="18"
                                        FontWeight="SemiBold"
                                        Foreground="White" />
@@ -344,6 +347,7 @@
 
             <StackPanel Grid.Row="3"
                         Classes="hint-bar"
+                        HorizontalAlignment="Center"
                         IsVisible="{Binding IsHintBarVisible}">
                 <prim:InputHint Char="B"
                                 KeyColour="{DynamicResource HintKeyB}"
@@ -355,6 +359,15 @@
                                 KeyColour="{DynamicResource HintKeyX}"
                                 Text="{Binding XHintText}"
                                 IsVisible="{Binding IsXHintVisible}" />
+                <prim:InputHint Char="Y"
+                                KeyColour="{DynamicResource HintKeyY}"
+                                Text="Reset To Global"
+                                IsVisible="{Binding IsPerGameSettingsActive}" />
+                <prim:InputHint Char="Start"
+                                KeyColour="{DynamicResource HintKeyY}"
+                                Text="Xemu Defaults"
+                                Command="{x:Static models:NavigationCommand.Start}"
+                                IsVisible="{Binding IsPerGameSettingsActive}" />
             </StackPanel>
         </Grid>
     </Grid>

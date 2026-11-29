@@ -334,6 +334,12 @@ public class InputRouter(DashboardNavigationController navigation, IModalService
             return;
         }
 
+        if (command == NavigationCommand.Details)
+        {
+            vm.XemuSettings.RestoreDefaultsCommand.Execute(null);
+            return;
+        }
+
         if (fromGamepad)
         {
             vm.XemuSettings.HandleInput(command);
@@ -358,15 +364,7 @@ public class InputRouter(DashboardNavigationController navigation, IModalService
         switch (command)
         {
             case NavigationCommand.Back:
-                if (vm.XemuGameDetails.IsPerGameTab)
-                {
-                    vm.XemuGameDetails.GoBackTab();
-                }
-                else
-                {
-                    vm.ReturnFromXemuGameDetails();
-                }
-
+                vm.XemuGameDetails.GoBackTab();
                 break;
             case NavigationCommand.MoveUp:
             case NavigationCommand.MoveDown:
@@ -407,6 +405,24 @@ public class InputRouter(DashboardNavigationController navigation, IModalService
                 else
                 {
                     vm.XemuGameDetails.ToggleMoreInfo();
+                }
+
+                break;
+            case NavigationCommand.Details:
+                if (vm.XemuGameDetails.IsPerGameTab)
+                {
+                    vm.XemuGameDetails.ResetToGlobalCommand.Execute(null);
+                }
+                else
+                {
+                    vm.XemuGameDetails.ToggleMoreInfo();
+                }
+
+                break;
+            case NavigationCommand.Start:
+                if (vm.XemuGameDetails.IsPerGameTab)
+                {
+                    vm.XemuGameDetails.RestoreDefaultsCommand.Execute(null);
                 }
 
                 break;
