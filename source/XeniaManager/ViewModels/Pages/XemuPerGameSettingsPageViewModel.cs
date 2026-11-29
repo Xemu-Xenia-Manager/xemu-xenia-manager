@@ -73,7 +73,7 @@ public partial class XemuPerGameSettingsPageViewModel : ObservableObject
 
     // General
     [ObservableProperty] private bool _skipBootAnim;
-    [ObservableProperty] private bool _showWelcome = true;
+    [ObservableProperty] private bool _showWelcome;
 
     // Network
     [ObservableProperty] private bool _networkEnable;
@@ -177,7 +177,7 @@ public partial class XemuPerGameSettingsPageViewModel : ObservableObject
         MemLimit = GetStr(perGame, "sys.mem_limit") ?? GetStr(global, "sys.mem_limit") ?? MemLimit;
         Avpack = GetStr(perGame, "sys.avpack") ?? GetStr(global, "sys.avpack") ?? Avpack;
         SkipBootAnim = GetBool(perGame, "general.skip_boot_anim") ?? GetBool(global, "general.skip_boot_anim") ?? SkipBootAnim;
-        ShowWelcome = GetBool(perGame, "general.show_welcome") ?? GetBool(global, "general.show_welcome") ?? ShowWelcome;
+        ShowWelcome = GetBool(perGame, "general.show_welcome") ?? GetBool(global, "general.show_welcome") ?? false;
         NetworkEnable = GetBool(perGame, "net.enable") ?? GetBool(global, "net.enable") ?? NetworkEnable;
         NetworkBackend = GetStr(perGame, "net.backend") ?? GetStr(global, "net.backend") ?? NetworkBackend;
         NetworkPcapInterface = GetStr(perGame, "net.pcap.netif") ?? GetStr(global, "net.pcap.netif") ?? NetworkPcapInterface;

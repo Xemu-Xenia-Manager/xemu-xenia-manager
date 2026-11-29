@@ -31,6 +31,7 @@
                             <!-- Settings card row -->
                             <Border Classes="settings-card settings-row"
                                     Classes.selected="{Binding IsSelected}"
+                                    ToolTip.Tip="{Binding Description}"
                                     Margin="0,0,0,12"
                                     PointerEntered="OnRowPointerEntered"
                                     PointerPressed="OnRowPointerPressed">
@@ -67,10 +68,17 @@
                                                    VerticalAlignment="Center"
                                                    IsVisible="{Binding IsSelected}" />
                                     </StackPanel>
-                                    <TextBlock Text="{Binding Label}"
-                                               Classes="settings-label"
-                                               TextWrapping="Wrap"
-                                               Margin="0,0,12,0" />
+                                    <StackPanel Spacing="4"
+                                                Margin="0,0,12,0">
+                                        <TextBlock Text="{Binding Label}"
+                                                   Classes="settings-label"
+                                                   TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Description}"
+                                                   IsVisible="{Binding IsSelected}"
+                                                   FontSize="14"
+                                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                                   TextWrapping="Wrap" />
+                                    </StackPanel>
                                 </DockPanel>
                             </Border>
                         </StackPanel>
@@ -92,6 +100,8 @@
             <TextBlock Text="{Binding SaveNotificationMessage}"
                        FontSize="18"
                        FontWeight="SemiBold"
+                       TextWrapping="Wrap"
+                       MaxWidth="900"
                        Foreground="White" />
         </Border>
 

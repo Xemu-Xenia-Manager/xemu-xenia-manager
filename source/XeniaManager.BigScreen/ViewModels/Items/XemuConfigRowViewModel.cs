@@ -2,6 +2,7 @@ using System;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
+using XeniaManager.Xemu;
 using XeniaManager.BigScreen.Utilities;
 
 namespace XeniaManager.BigScreen.ViewModels.Items;
@@ -27,6 +28,15 @@ public partial class XemuConfigRowViewModel : ObservableObject, ISelectable
 
     public string Key { get; }
     public string Label { get; }
+
+    public string Description
+    {
+        get
+        {
+            return XemuSettingDescriptions.GetDescription(Key);
+        }
+    }
+
     public string? SectionTitle { get; }
 
     public bool HasSectionTitle

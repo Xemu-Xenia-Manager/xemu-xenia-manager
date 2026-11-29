@@ -180,7 +180,7 @@ public partial class XemuSettingsViewModel : ScreenViewModel
             Rows.Add(new XemuConfigRowViewModel("general.skip_boot_anim", "Skip Boot Anim", "General",
                 GetBool("general.skip_boot_anim", false)));
             Rows.Add(new XemuConfigRowViewModel("general.show_welcome", "Show Welcome", null,
-                GetBool("general.show_welcome", true)));
+                GetBool("general.show_welcome", false)));
 
             // Network
             Rows.Add(new XemuConfigRowViewModel("net.enable", "Enable Network", "Network",
@@ -403,15 +403,10 @@ public partial class XemuSettingsViewModel : ScreenViewModel
             await _settingsLoadTask;
             Dictionary<string, object> defaults = _backend.GetDefaultConfig();
             Dictionary<string, object>? global = await _backend.ReadGlobalConfigAsync();
-            foreach (string key in new[]
-                     {
-                         "sys.files.bootrom_path", "sys.files.flashrom_path", "sys.files.hdd_path", "sys.files.eeprom_path", "sys.files.dvd_path"
-                     })
+            const string eepromKey = "sys.files.eeprom_path";
+            if (global != null && global.TryGetValue(eepromKey, out object? eepromPath) && eepromPath != null)
             {
-                if (global != null && global.TryGetValue(key, out object? value) && value != null)
-                {
-                    defaults[key] = value;
-                }
+                defaults[eepromKey] = eepromPath;
             }
 
             await _backend.WriteGlobalConfigAsync(defaults);
@@ -428,7 +423,7 @@ public partial class XemuSettingsViewModel : ScreenViewModel
                 }
 
                 StatusMessage = string.Empty;
-                ShowSaveNotification("Xemu Defaults Restored");
+                ShowSaveNotification("Xemu Defaults Restored. Re-enter Boot ROM, BIOS, and HDD paths before launching.");
             });
         }
         catch (Exception ex)

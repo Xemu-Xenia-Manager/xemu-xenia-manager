@@ -91,6 +91,20 @@ public class XemuBackendConfigTests
     }
 
     [Test]
+    public void GetDefaultConfig_UsesGameLaunchFriendlyWelcomeAndClearedSystemFilePaths()
+    {
+        Dictionary<string, object> defaults = _backend.GetDefaultConfig();
+
+        Assert.That(defaults["general.show_welcome"], Is.EqualTo(false));
+        Assert.That(defaults["sys.files.bootrom_path"], Is.EqualTo(string.Empty));
+        Assert.That(defaults["sys.files.flashrom_path"], Is.EqualTo(string.Empty));
+        Assert.That(defaults["sys.files.hdd_path"], Is.EqualTo(string.Empty));
+        Assert.That(defaults["sys.files.dvd_path"], Is.EqualTo(string.Empty));
+        Assert.That(defaults["sys.files.eeprom_path"],
+            Is.EqualTo(Path.Combine(_installDirectory, "eeprom.bin")));
+    }
+
+    [Test]
     public async Task GlobalConfig_UsesEscapedStringWhenSystemPathContainsApostrophe()
     {
         const string bootRomPath = "C:\\Xbox's\\bootrom.bin";

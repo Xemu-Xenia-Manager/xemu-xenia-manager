@@ -394,7 +394,7 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
             PerGameRows.Add(new XemuConfigRowViewModel("general.skip_boot_anim", "Skip Boot Anim", "General",
                 GetBool("general.skip_boot_anim", false)));
             PerGameRows.Add(new XemuConfigRowViewModel("general.show_welcome", "Show Welcome", null,
-                GetBool("general.show_welcome", true)));
+                GetBool("general.show_welcome", false)));
 
             // Network
             PerGameRows.Add(new XemuConfigRowViewModel("net.enable", "Enable Network", "Network",

@@ -19,7 +19,7 @@ public class XemuBackend : IEmulatorBackend
 
     private const string DefaultConfigToml = """
                                              [general]
-                                             show_welcome = true
+                                             show_welcome = false
                                              screenshot_dir = ""
                                              games_dir = ""
                                              skip_boot_anim = false

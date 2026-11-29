@@ -157,7 +157,7 @@ public partial class XemuSettingsPageViewModel : ObservableObject
         MemLimit = GetStr(config, "sys.mem_limit") ?? "64";
         Avpack = GetStr(config, "sys.avpack") ?? "hdtv";
         SkipBootAnim = GetBool(config, "general.skip_boot_anim") ?? false;
-        ShowWelcome = GetBool(config, "general.show_welcome") ?? true;
+        ShowWelcome = GetBool(config, "general.show_welcome") ?? false;
         CheckUpdates = GetBool(config, "general.updates.check") ?? true;
         ScreenshotDir = GetStr(config, "general.screenshot_dir") ?? "";
         NetworkEnable = GetBool(config, "net.enable") ?? false;
@@ -271,20 +271,15 @@ public partial class XemuSettingsPageViewModel : ObservableObject
             await _settingsLoadTask;
             Dictionary<string, object> defaults = _backend.GetDefaultConfig();
             Dictionary<string, object>? global = await _backend.ReadGlobalConfigAsync();
-            foreach (string key in new[]
-                     {
-                         "sys.files.bootrom_path", "sys.files.flashrom_path", "sys.files.hdd_path", "sys.files.eeprom_path", "sys.files.dvd_path"
-                     })
+            const string eepromKey = "sys.files.eeprom_path";
+            if (global != null && global.TryGetValue(eepromKey, out object? eepromPath) && eepromPath != null)
             {
-                if (global != null && global.TryGetValue(key, out object? value) && value != null)
-                {
-                    defaults[key] = value;
-                }
+                defaults[eepromKey] = eepromPath;
             }
 
             await _backend.WriteGlobalConfigAsync(defaults);
             ApplyConfig(defaults);
-            ShowSavedMessage("Xemu Defaults Restored");
+            ShowSavedMessage("Xemu Defaults Restored. Re-enter Boot ROM, BIOS, and HDD paths before launching.");
         }
         catch (Exception ex)
         {

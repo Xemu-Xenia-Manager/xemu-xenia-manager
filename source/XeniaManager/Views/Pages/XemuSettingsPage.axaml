@@ -1,8 +1,12 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:XeniaManager.ViewModels.Pages"
+             xmlns:converters="using:XeniaManager.Converters"
              x:Class="XeniaManager.Views.Pages.XemuSettingsPage"
              x:DataType="vm:XemuSettingsPageViewModel">
+    <UserControl.Resources>
+        <converters:XemuSettingDescriptionConverter x:Key="XemuSettingDescription" />
+    </UserControl.Resources>
     <Design.DataContext>
         <vm:XemuSettingsPageViewModel />
     </Design.DataContext>
@@ -21,6 +25,7 @@
                     <Grid ColumnDefinitions="150,*">
                         <TextBlock Grid.Column="0"
                                    Text="Resolution"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=display.window.startup_size}"
                                    VerticalAlignment="Center" />
                         <ComboBox Grid.Column="1"
                                   SelectedItem="{Binding Resolution}"
@@ -29,6 +34,7 @@
                     <Grid ColumnDefinitions="150,*">
                         <TextBlock Grid.Column="0"
                                    Text="Resolution Scale"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=display.quality.surface_scale}"
                                    VerticalAlignment="Center" />
                         <ComboBox Grid.Column="1"
                                   SelectedItem="{Binding SurfaceScale}">
@@ -49,6 +55,7 @@
                     <Grid ColumnDefinitions="150,*">
                         <TextBlock Grid.Column="0"
                                    Text="Fullscreen"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=display.window.fullscreen_on_startup}"
                                    VerticalAlignment="Center" />
                         <CheckBox Grid.Column="1"
                                   IsChecked="{Binding Fullscreen}"
@@ -57,6 +64,7 @@
                     <Grid ColumnDefinitions="150,*">
                         <TextBlock Grid.Column="0"
                                    Text="Exclusive Fullscreen"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=display.window.fullscreen_exclusive}"
                                    VerticalAlignment="Center" />
                         <CheckBox Grid.Column="1"
                                   IsChecked="{Binding FullscreenExclusive}"
@@ -65,6 +73,7 @@
                     <Grid ColumnDefinitions="150,*">
                         <TextBlock Grid.Column="0"
                                    Text="VSync"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=display.window.vsync}"
                                    VerticalAlignment="Center" />
                         <CheckBox Grid.Column="1"
                                   IsChecked="{Binding Vsync}"
@@ -73,6 +82,7 @@
                     <Grid ColumnDefinitions="150,*">
                         <TextBlock Grid.Column="0"
                                    Text="Renderer"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=display.renderer}"
                                    VerticalAlignment="Center" />
                         <ComboBox Grid.Column="1"
                                   SelectedItem="{Binding Renderer}">
@@ -86,6 +96,7 @@
                     <Grid ColumnDefinitions="150,*">
                         <TextBlock Grid.Column="0"
                                    Text="Filtering"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=display.filtering}"
                                    VerticalAlignment="Center" />
                         <ComboBox Grid.Column="1"
                                   SelectedItem="{Binding Filtering}">
@@ -98,6 +109,7 @@
                     <Grid ColumnDefinitions="150,*">
                         <TextBlock Grid.Column="0"
                                    Text="Fit"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=display.ui.fit}"
                                    VerticalAlignment="Center" />
                         <ComboBox Grid.Column="1"
                                   SelectedItem="{Binding Fit}">
@@ -111,6 +123,7 @@
                     <Grid ColumnDefinitions="150,*">
                         <TextBlock Grid.Column="0"
                                    Text="Aspect Ratio"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=display.ui.aspect_ratio}"
                                    VerticalAlignment="Center" />
                         <ComboBox Grid.Column="1"
                                   SelectedItem="{Binding AspectRatio}">
@@ -125,6 +138,7 @@
                     <Grid ColumnDefinitions="150,*">
                         <TextBlock Grid.Column="0"
                                    Text="Auto Scale"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=display.ui.auto_scale}"
                                    VerticalAlignment="Center" />
                         <CheckBox Grid.Column="1"
                                   IsChecked="{Binding AutoScale}"
@@ -133,6 +147,7 @@
                     <Grid ColumnDefinitions="150,*">
                         <TextBlock Grid.Column="0"
                                    Text="Show Menu Bar"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=display.ui.show_menubar}"
                                    VerticalAlignment="Center" />
                         <CheckBox Grid.Column="1"
                                   IsChecked="{Binding ShowMenubar}"
@@ -141,6 +156,7 @@
                     <Grid ColumnDefinitions="150,*">
                         <TextBlock Grid.Column="0"
                                    Text="Show Notifications"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=display.ui.show_notifications}"
                                    VerticalAlignment="Center" />
                         <CheckBox Grid.Column="1"
                                   IsChecked="{Binding ShowNotifications}"
@@ -149,6 +165,7 @@
                     <Grid ColumnDefinitions="150,*">
                         <TextBlock Grid.Column="0"
                                    Text="UI Animations"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=display.ui.use_animations}"
                                    VerticalAlignment="Center" />
                         <CheckBox Grid.Column="1"
                                   IsChecked="{Binding UseAnimations}"
@@ -157,6 +174,7 @@
                     <Grid ColumnDefinitions="150,*">
                         <TextBlock Grid.Column="0"
                                    Text="UI Scale"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=display.ui.scale}"
                                    VerticalAlignment="Center" />
                         <ComboBox Grid.Column="1"
                                   SelectedItem="{Binding UiScale}">
@@ -173,6 +191,7 @@
                     <Grid ColumnDefinitions="150,*">
                         <TextBlock Grid.Column="0"
                                    Text="Hide Cursor"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=display.ui.hide_cursor}"
                                    VerticalAlignment="Center" />
                         <CheckBox Grid.Column="1"
                                   IsChecked="{Binding HideCursor}"
@@ -189,6 +208,7 @@
                     <Grid ColumnDefinitions="150,*,Auto">
                         <TextBlock Grid.Column="0"
                                    Text="Boot ROM"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=sys.files.bootrom_path}"
                                    VerticalAlignment="Center" />
                         <TextBox Grid.Column="1"
                                  Text="{Binding BootRomPath}"
@@ -201,6 +221,7 @@
                     <Grid ColumnDefinitions="150,*,Auto">
                         <TextBlock Grid.Column="0"
                                    Text="BIOS"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=sys.files.flashrom_path}"
                                    VerticalAlignment="Center" />
                         <TextBox Grid.Column="1"
                                  Text="{Binding BiosPath}"
@@ -213,6 +234,7 @@
                     <Grid ColumnDefinitions="150,*,Auto">
                         <TextBlock Grid.Column="0"
                                    Text="EEPROM"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=sys.files.eeprom_path}"
                                    VerticalAlignment="Center" />
                         <TextBox Grid.Column="1"
                                  Text="{Binding EepromPath}"
@@ -225,6 +247,7 @@
                     <Grid ColumnDefinitions="150,*,Auto">
                         <TextBlock Grid.Column="0"
                                    Text="HDD Image"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=sys.files.hdd_path}"
                                    VerticalAlignment="Center" />
                         <TextBox Grid.Column="1"
                                  Text="{Binding HddPath}"
@@ -237,6 +260,7 @@
                     <Grid ColumnDefinitions="150,*,Auto">
                         <TextBlock Grid.Column="0"
                                    Text="Covers Dir"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=general.covers_dir}"
                                    VerticalAlignment="Center" />
                         <TextBox Grid.Column="1"
                                  Text="{Binding CoversDir}"
@@ -256,6 +280,7 @@
                     <Grid ColumnDefinitions="150,*">
                         <TextBlock Grid.Column="0"
                                    Text="Use DSP"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=audio.use_dsp}"
                                    VerticalAlignment="Center" />
                         <CheckBox Grid.Column="1"
                                   IsChecked="{Binding UseDsp}"
@@ -264,6 +289,7 @@
                     <Grid ColumnDefinitions="150,*">
                         <TextBlock Grid.Column="0"
                                    Text="Use DSP JIT"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=audio.use_dsp_jit}"
                                    VerticalAlignment="Center" />
                         <CheckBox Grid.Column="1"
                                   IsChecked="{Binding UseDspJit}"
@@ -272,6 +298,7 @@
                     <Grid ColumnDefinitions="150,*">
                         <TextBlock Grid.Column="0"
                                    Text="HRTF (3D Audio)"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=audio.hrtf}"
                                    VerticalAlignment="Center" />
                         <CheckBox Grid.Column="1"
                                   IsChecked="{Binding Hrtf}"
@@ -280,6 +307,7 @@
                     <Grid ColumnDefinitions="150,*">
                         <TextBlock Grid.Column="0"
                                    Text="Volume Limit"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=audio.volume_limit}"
                                    VerticalAlignment="Center" />
                         <ComboBox Grid.Column="1"
                                   SelectedItem="{Binding VolumeLimit}">
@@ -295,6 +323,7 @@
                     <Grid ColumnDefinitions="150,*">
                         <TextBlock Grid.Column="0"
                                    Text="DSP Worker Threads"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=audio.vp.num_workers}"
                                    VerticalAlignment="Center" />
                         <ComboBox Grid.Column="1"
                                   SelectedItem="{Binding AudioWorkerCount}">
@@ -317,6 +346,7 @@
                     <Grid ColumnDefinitions="150,*">
                         <TextBlock Grid.Column="0"
                                    Text="Cache Shaders"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=perf.cache_shaders}"
                                    VerticalAlignment="Center" />
                         <CheckBox Grid.Column="1"
                                   IsChecked="{Binding CacheShaders}"
@@ -325,6 +355,7 @@
                     <Grid ColumnDefinitions="150,*">
                         <TextBlock Grid.Column="0"
                                    Text="Hard FPU"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=perf.hard_fpu}"
                                    VerticalAlignment="Center" />
                         <CheckBox Grid.Column="1"
                                   IsChecked="{Binding HardFpu}"
@@ -340,6 +371,7 @@
                     <Grid ColumnDefinitions="150,*">
                         <TextBlock Grid.Column="0"
                                    Text="Memory Limit"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=sys.mem_limit}"
                                    VerticalAlignment="Center" />
                         <ComboBox Grid.Column="1"
                                   SelectedItem="{Binding MemLimit}">
@@ -352,6 +384,7 @@
                     <Grid ColumnDefinitions="150,*">
                         <TextBlock Grid.Column="0"
                                    Text="Video Mode"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=sys.avpack}"
                                    VerticalAlignment="Center" />
                         <ComboBox Grid.Column="1"
                                   SelectedItem="{Binding Avpack}">
@@ -376,6 +409,7 @@
                     <Grid ColumnDefinitions="150,*">
                         <TextBlock Grid.Column="0"
                                    Text="Skip Boot Animation"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=general.skip_boot_anim}"
                                    VerticalAlignment="Center" />
                         <CheckBox Grid.Column="1"
                                   IsChecked="{Binding SkipBootAnim}"
@@ -384,6 +418,7 @@
                     <Grid ColumnDefinitions="150,*">
                         <TextBlock Grid.Column="0"
                                    Text="Show Welcome"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=general.show_welcome}"
                                    VerticalAlignment="Center" />
                         <CheckBox Grid.Column="1"
                                   IsChecked="{Binding ShowWelcome}"
@@ -392,6 +427,7 @@
                     <Grid ColumnDefinitions="150,*">
                         <TextBlock Grid.Column="0"
                                    Text="Check for Updates"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=general.updates.check}"
                                    VerticalAlignment="Center" />
                         <CheckBox Grid.Column="1"
                                   IsChecked="{Binding CheckUpdates}"
@@ -400,6 +436,7 @@
                     <Grid ColumnDefinitions="150,*,Auto">
                         <TextBlock Grid.Column="0"
                                    Text="Screenshot Dir"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=general.screenshot_dir}"
                                    VerticalAlignment="Center" />
                         <TextBox Grid.Column="1"
                                  Text="{Binding ScreenshotDir}"
@@ -419,6 +456,7 @@
                     <Grid ColumnDefinitions="150,*">
                         <TextBlock Grid.Column="0"
                                    Text="Enable Network"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=net.enable}"
                                    VerticalAlignment="Center" />
                         <CheckBox Grid.Column="1"
                                   IsChecked="{Binding NetworkEnable}"
@@ -427,6 +465,7 @@
                     <Grid ColumnDefinitions="150,*">
                         <TextBlock Grid.Column="0"
                                    Text="Backend"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=net.backend}"
                                    VerticalAlignment="Center" />
                         <ComboBox Grid.Column="1"
                                   SelectedItem="{Binding NetworkBackend}">
@@ -440,6 +479,7 @@
                     <Grid ColumnDefinitions="150,*">
                         <TextBlock Grid.Column="0"
                                    Text="PCAP Interface"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=net.pcap.netif}"
                                    VerticalAlignment="Center" />
                         <TextBox Grid.Column="1"
                                  Text="{Binding NetworkPcapInterface}" />
@@ -447,6 +487,7 @@
                     <Grid ColumnDefinitions="150,*">
                         <TextBlock Grid.Column="0"
                                    Text="UDP Bind Address"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=net.udp.bind_addr}"
                                    VerticalAlignment="Center" />
                         <TextBox Grid.Column="1"
                                  Text="{Binding NetworkUdpBindAddress}" />
@@ -454,6 +495,7 @@
                     <Grid ColumnDefinitions="150,*">
                         <TextBlock Grid.Column="0"
                                    Text="UDP Remote Address"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=net.udp.remote_addr}"
                                    VerticalAlignment="Center" />
                         <TextBox Grid.Column="1"
                                  Text="{Binding NetworkUdpRemoteAddress}" />
@@ -468,6 +510,7 @@
                     <Grid ColumnDefinitions="150,*">
                         <TextBlock Grid.Column="0"
                                    Text="Auto Bind"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=input.auto_bind}"
                                    VerticalAlignment="Center" />
                         <CheckBox Grid.Column="1"
                                   IsChecked="{Binding AutoBind}"
@@ -476,6 +519,7 @@
                     <Grid ColumnDefinitions="150,*">
                         <TextBlock Grid.Column="0"
                                    Text="Allow Vibration"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=input.allow_vibration}"
                                    VerticalAlignment="Center" />
                         <CheckBox Grid.Column="1"
                                   IsChecked="{Binding AllowVibration}"
@@ -484,6 +528,7 @@
                     <Grid ColumnDefinitions="210,*">
                         <TextBlock Grid.Column="0"
                                    Text="Background Input Capture"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=input.background_input_capture}"
                                    VerticalAlignment="Center" />
                         <CheckBox Grid.Column="1"
                                   IsChecked="{Binding BackgroundInputCapture}"
@@ -492,6 +537,7 @@
                     <Grid ColumnDefinitions="150,*">
                         <TextBlock Grid.Column="0"
                                    Text="Controller Database"
+                                   ToolTip.Tip="{Binding StatusMessage, Converter={StaticResource XemuSettingDescription}, ConverterParameter=input.gamecontrollerdb_path}"
                                    VerticalAlignment="Center" />
                         <TextBox Grid.Column="1"
                                  Text="{Binding GamecontrollerDbPath}" />
@@ -519,6 +565,8 @@
                 <TextBlock Text="{Binding StatusMessage}"
                            HorizontalAlignment="Center"
                            TextAlignment="Center"
+                           TextWrapping="Wrap"
+                           MaxWidth="600"
                            Foreground="{DynamicResource SystemFillColorSuccessBrush}"
                            IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
             </StackPanel>

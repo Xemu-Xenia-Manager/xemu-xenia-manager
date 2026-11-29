@@ -329,7 +329,7 @@ public partial class MainWindowViewModel : ViewModelBase
                 .Concat(_xemuLibraryService.Games
                     .Select(game => (game.LastPlayed, game.Name, (Game?)null, (GameEntry?)game)));
 
-        foreach ((DateTime? LastPlayed, string Name, Game XeniaGame, GameEntry XemuGame) recentGame in DashboardRecentGameSelector.Select(
+        foreach ((DateTime? LastPlayed, string Name, Game? XeniaGame, GameEntry? XemuGame) recentGame in DashboardRecentGameSelector.Select(
                      recentGames,
                      game => game.LastPlayed,
                      game => game.Name,
