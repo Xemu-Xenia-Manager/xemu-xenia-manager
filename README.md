@@ -1,8 +1,8 @@
 # Xemu Xenia Manager
 
-[![Latest Release](https://img.shields.io/github/v/release/xenia-manager/xenia-manager?display_name=tag&style=for-the-badge&label=Latest%20Release&color=2E3440)](https://github.com/xenia-manager/xenia-manager/releases/latest/)
-![Total Downloads](https://img.shields.io/github/downloads/xenia-manager/xenia-manager/total?style=for-the-badge&label=Total%20Downloads&color=2E3440)
-[![Experimental Builds](https://img.shields.io/github/downloads/xenia-manager/experimental-builds/latest/total?style=for-the-badge&label=Experimental%20Builds&color=2E3440)](https://github.com/xenia-manager/experimental-builds/releases)
+[![Latest Release](docs/badges/latest-release.svg)](https://github.com/slohcinnhoj/xemu-xenia-manager/releases)
+[![Total Downloads](docs/badges/total-downloads.svg)](https://github.com/slohcinnhoj/xemu-xenia-manager/releases)
+[![Latest Release Downloads](docs/badges/latest-release-downloads.svg)](https://github.com/slohcinnhoj/xemu-xenia-manager/releases)
 
 > **Note:** This project is **not affiliated** with the official [Xenia Team](https://xenia.jp/) or the official [Xemu Team](https://xemu.app/).
 
@@ -132,6 +132,7 @@ We welcome contributions! Please read our [Contributing Guide](docs/CONTRIBUTING
 - [Team Resurgent](https://github.com/Team-Resurgent/Xbox360Toolkit) – for Xbox360Toolkit
 - [Free60](https://free60.org/) - for documentation on Xbox 360 file formats
 - [LenovoLegionToolkit](https://github.com/BartoszCichecki/LenovoLegionToolkit/) – for configuration/settings inspiration
+- [Xemu Team](https://xemu.app/) - for creating Xemu 
 
 ### Libraries Used
 

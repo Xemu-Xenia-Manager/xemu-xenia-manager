@@ -1,0 +1,56 @@
+name: Update README Release Badges
+
+on:
+  release:
+    types: [published, edited, deleted]
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "README.md"
+      - "scripts/update_readme_badges.py"
+      - ".github/workflows/update_readme_badges.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-readme-badges
+  cancel-in-progress: false
+
+jobs:
+  update_badges:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout default branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.x"
+
+      - name: Generate release badges
+        run: python scripts/update_readme_badges.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Commit and push badge updates
+        shell: pwsh
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add docs/badges/latest-release.svg
+          git add docs/badges/total-downloads.svg
+          git add docs/badges/latest-release-downloads.svg
+          if (-not (git diff --cached --quiet)) {
+            git commit -m "docs: refresh README release badges"
+            git push origin "HEAD:$env:DEFAULT_BRANCH"
+          }

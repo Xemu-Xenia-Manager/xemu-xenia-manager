@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="189" height="28" viewBox="0 0 189 28" role="img" aria-label="Total Downloads: Updating">
+  <title>Total Downloads: Updating</title>
+  <rect width="189" height="28" rx="3" fill="#007ec6"/>
+  <rect width="121" height="28" rx="3" fill="#2E3440"/>
+  <rect x="119" width="2" height="28" fill="#2E3440"/>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11">
+    <text x="59.5" y="18">Total Downloads</text>
+    <text x="154" y="18">Updating</text>
+  </g>
+</svg>
