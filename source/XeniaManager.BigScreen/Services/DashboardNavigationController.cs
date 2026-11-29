@@ -136,14 +136,15 @@ public class DashboardNavigationController
         IsOnProfileRow = false;
 
         int optionIndex = SelectionHelper.IndexOfSelected(dashboard.Options);
+        int firstXemuIndex = FindFirstXemuRecentIndex(dashboard);
         int mapped;
         if (fromProfileRow)
         {
             mapped = _lastSelectedGameIndex;
         }
-        else if (optionIndex is 3 or 4 && dashboard.XemuRecentStartIndex < dashboard.RecentGames.Count)
+        else if (optionIndex is 3 or 4 && firstXemuIndex >= 0)
         {
-            mapped = dashboard.XemuRecentStartIndex;
+            mapped = firstXemuIndex;
         }
         else
         {
@@ -157,6 +158,19 @@ public class DashboardNavigationController
 
         GameFocusRequested?.Invoke(dashboard.RecentGames[target]);
         Logger.Debug<DashboardNavigationController>("Switched to game row");
+    }
+
+    private static int FindFirstXemuRecentIndex(DashboardViewModel dashboard)
+    {
+        for (int index = 0; index < dashboard.RecentGames.Count; index++)
+        {
+            if (dashboard.RecentGames[index] is XemuCardViewModel)
+            {
+                return index;
+            }
+        }
+
+        return -1;
     }
 
     /// <summary>

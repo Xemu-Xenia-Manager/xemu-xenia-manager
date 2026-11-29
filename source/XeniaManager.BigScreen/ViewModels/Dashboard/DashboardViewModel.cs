@@ -87,8 +87,6 @@ public partial class DashboardViewModel : ViewModelBase
     /// </summary>
     public ObservableCollection<ISelectable> RecentGames { get; } = [];
 
-    public int XemuRecentStartIndex { get; set; }
-
     public event Action? RecentGameSelectionChanged;
 
     /// <summary>

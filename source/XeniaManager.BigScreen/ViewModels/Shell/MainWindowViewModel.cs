@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
@@ -46,7 +47,7 @@ public partial class MainWindowViewModel : ViewModelBase
     /// </summary>
     private ISelectable? _lastSelectedGame;
 
-    private const int DashboardRecentGamesPerEmulator = 4;
+    private const int DashboardRecentGamesLimit = 8;
 
     /// <summary>
     /// The screen that was open when the first modal was pushed, restored when
@@ -322,19 +323,26 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         Dashboard.RecentGames.Clear();
 
-        foreach (Game game in _gameLibraryService.GetRecentGames(DashboardRecentGamesPerEmulator))
-        {
-            Dashboard.RecentGames.Add(CreateRecentGameCard(game));
-        }
+        IEnumerable<(DateTime? LastPlayed, string Name, Game? XeniaGame, GameEntry? XemuGame)> recentGames =
+            _gameLibraryService.Games
+                .Select(game => (game.LastPlayed, game.Title, (Game?)game, (GameEntry?)null))
+                .Concat(_xemuLibraryService.Games
+                    .Select(game => (game.LastPlayed, game.Name, (Game?)null, (GameEntry?)game)));
 
-        Dashboard.XemuRecentStartIndex = Dashboard.RecentGames.Count;
-
-        foreach (GameEntry game in _xemuLibraryService.Games
-                     .OrderByDescending(game => game.LastPlayed)
-                     .ThenBy(game => game.Name, StringComparer.OrdinalIgnoreCase)
-                     .Take(DashboardRecentGamesPerEmulator))
+        foreach ((DateTime? LastPlayed, string Name, Game XeniaGame, GameEntry XemuGame) recentGame in DashboardRecentGameSelector.Select(
+                     recentGames,
+                     game => game.LastPlayed,
+                     game => game.Name,
+                     DashboardRecentGamesLimit))
         {
-            Dashboard.RecentGames.Add(CreateRecentXemuGameCard(game));
+            if (recentGame.XeniaGame is { } xeniaGame)
+            {
+                Dashboard.RecentGames.Add(CreateRecentGameCard(xeniaGame));
+            }
+            else if (recentGame.XemuGame is { } xemuGame)
+            {
+                Dashboard.RecentGames.Add(CreateRecentXemuGameCard(xemuGame));
+            }
         }
 
         ISelectable? target = selectedCardKey == null
@@ -383,6 +391,7 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         XemuCardViewModel card = new XemuCardViewModel(game);
         card.PropertyChanged += OnGameCardPropertyChanged;
+        card.EnsureBackgroundLoaded();
         return card;
     }
 
@@ -823,7 +832,7 @@ public partial class MainWindowViewModel : ViewModelBase
                 }
             }
 
-            foreach (Game game in _gameLibraryService.GetRecentGames(DashboardRecentGamesPerEmulator))
+            foreach (Game game in _gameLibraryService.GetRecentGames(DashboardRecentGamesLimit))
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 game.Artwork.PreloadBackground();

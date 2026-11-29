@@ -30,6 +30,7 @@ public partial class XemuGameInfoPageViewModel : ObservableObject
 
     [ObservableProperty] private Bitmap? _backCoverArt;
     [ObservableProperty] private bool _isLoadingMoreInfo;
+    [ObservableProperty] private bool _isMoreInfoExpanded;
     [ObservableProperty] private string _moreInfoMessage = string.Empty;
 
     public GameEntry Game { get; }
@@ -121,6 +122,24 @@ public partial class XemuGameInfoPageViewModel : ObservableObject
         }
     }
 
+    public string MoreInfoActionText
+    {
+        get
+        {
+            if (IsLoadingMoreInfo)
+            {
+                return "Searching...";
+            }
+
+            if (!HasMoreInfoRows)
+            {
+                return "Find Info";
+            }
+
+            return IsMoreInfoExpanded ? "Less Info" : "More Info";
+        }
+    }
+
     public bool HasMoreInfoMessage
     {
         get
@@ -145,13 +164,25 @@ public partial class XemuGameInfoPageViewModel : ObservableObject
     partial void OnMoreInfoMessageChanged(string value)
         => OnPropertyChanged(nameof(HasMoreInfoMessage));
 
+    partial void OnIsLoadingMoreInfoChanged(bool value)
+        => OnPropertyChanged(nameof(MoreInfoActionText));
+
+    partial void OnIsMoreInfoExpandedChanged(bool value)
+        => OnPropertyChanged(nameof(MoreInfoActionText));
+
     public async Task LoadAsync() => await LoadBackCoverAsync();
 
     [RelayCommand]
     private async Task LoadMoreInfoAsync()
     {
-        if (IsLoadingMoreInfo || MoreInfoRows.Count > 0)
+        if (IsLoadingMoreInfo)
         {
+            return;
+        }
+
+        if (HasMoreInfoRows)
+        {
+            IsMoreInfoExpanded = !IsMoreInfoExpanded;
             return;
         }
 
@@ -190,6 +221,7 @@ public partial class XemuGameInfoPageViewModel : ObservableObject
         }
         finally
         {
+            IsMoreInfoExpanded = HasMoreInfoRows;
             IsLoadingMoreInfo = false;
         }
     }
@@ -206,7 +238,9 @@ public partial class XemuGameInfoPageViewModel : ObservableObject
         OnPropertyChanged(nameof(LastPlayed));
         MoreInfoRows.Clear();
         MoreInfoMessage = string.Empty;
+        IsMoreInfoExpanded = false;
         OnPropertyChanged(nameof(HasMoreInfoRows));
+        OnPropertyChanged(nameof(MoreInfoActionText));
         BackCoverArt = null;
         _ = LoadBackCoverAsync();
     }
@@ -321,6 +355,7 @@ public partial class XemuGameInfoPageViewModel : ObservableObject
         {
             MoreInfoRows.Add(new XemuGameInfoRow(label, value.Trim()));
             OnPropertyChanged(nameof(HasMoreInfoRows));
+            OnPropertyChanged(nameof(MoreInfoActionText));
         }
     }
 

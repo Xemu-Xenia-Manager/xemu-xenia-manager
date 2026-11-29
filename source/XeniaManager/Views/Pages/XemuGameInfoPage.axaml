@@ -109,7 +109,7 @@
                         <TextBlock Text="More Game Information"
                                    FontSize="18"
                                    FontWeight="SemiBold" />
-                        <Button Content="Load More Info"
+                        <Button Content="{Binding MoreInfoActionText}"
                                 Command="{Binding LoadMoreInfoCommand}"
                                 IsEnabled="{Binding !IsLoadingMoreInfo}"
                                 HorizontalAlignment="Left" />
@@ -121,7 +121,7 @@
                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                    TextWrapping="Wrap" />
                         <ItemsControl ItemsSource="{Binding MoreInfoRows}"
-                                      IsVisible="{Binding HasMoreInfoRows}">
+                                      IsVisible="{Binding IsMoreInfoExpanded}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <StackPanel Spacing="4"

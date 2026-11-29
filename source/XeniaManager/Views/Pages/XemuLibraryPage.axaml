@@ -201,7 +201,6 @@
                                     CornerRadius="8"
                                     Cursor="Hand"
                                     BorderThickness="3"
-                                    BorderBrush="Transparent"
                                     PointerPressed="OnGameTapped"
                                     DoubleTapped="OnGameDoubleTapped"
                                     Tag="{Binding}"
@@ -209,7 +208,7 @@
                                 <Border.Styles>
                                     <Style Selector="Border.selected">
                                         <Setter Property="BorderBrush"
-                                                Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                                                Value="{Binding CompatibilityStatus, Converter={StaticResource RatingToColor}}" />
                                     </Style>
                                 </Border.Styles>
                                 <Border.ContextFlyout>
@@ -321,22 +320,28 @@
                                           IsVisible="False">
                     <controls:FAItemsRepeater.ItemTemplate>
                         <DataTemplate x:DataType="xemu:GameEntry">
-                            <Border Background="Transparent"
-                                    Padding="8,6"
+                            <Border Padding="8,6"
                                     CornerRadius="0"
-                                    BorderBrush="{DynamicResource ControlStrokeColorSecondaryBrush}"
-                                    BorderThickness="0,0,0,1"
                                     Cursor="Hand"
                                     PointerPressed="OnGameTapped"
                                     DoubleTapped="OnGameDoubleTapped"
                                     Tag="{Binding}"
+                                    Classes="game-list-row"
                                     Classes.selected="{Binding IsSelected}">
                                 <Border.Styles>
-                                    <Style Selector="Border.selected">
+                                    <Style Selector="Border.game-list-row">
+                                        <Setter Property="Background"
+                                                Value="Transparent" />
+                                        <Setter Property="BorderBrush"
+                                                Value="{DynamicResource ControlStrokeColorSecondaryBrush}" />
+                                        <Setter Property="BorderThickness"
+                                                Value="0,0,0,1" />
+                                    </Style>
+                                    <Style Selector="Border.game-list-row.selected">
                                         <Setter Property="Background"
                                                 Value="{DynamicResource ControlFillColorDefaultBrush}" />
                                         <Setter Property="BorderBrush"
-                                                Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                                                Value="{Binding CompatibilityStatus, Converter={StaticResource RatingToColor}}" />
                                         <Setter Property="BorderThickness"
                                                 Value="2,0,0,1" />
                                     </Style>

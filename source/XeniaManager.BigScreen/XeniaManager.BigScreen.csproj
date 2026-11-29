@@ -9,6 +9,10 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <InternalsVisibleTo Include="XeniaManager.Tests" />
+    </ItemGroup>
+
+    <ItemGroup>
         <Folder Include="Factories\" />
         <Folder Include="Models\" />
         <AvaloniaResource Include="Assets\**" />
