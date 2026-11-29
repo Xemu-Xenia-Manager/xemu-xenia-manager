@@ -50,6 +50,16 @@ jobs:
         with:
           python-version: "3.x"
 
+      - name: Validate experimental repository token
+        if: inputs.release_type == 'experimental'
+        shell: pwsh
+        env:
+          REPO_ACCESS_TOKEN: ${{ secrets.REPO_ACCESS_TOKEN }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:REPO_ACCESS_TOKEN)) {
+            throw "Missing REPO_ACCESS_TOKEN Actions secret. Configure it with write access to xenia-manager/experimental-builds."
+          }
+
       # Experimental release
       - name: Get latest experimental release
         id: get_experimental_release
@@ -114,7 +124,7 @@ jobs:
           $url = "https://api.github.com/repos/${{ github.repository }}/releases/latest"
           $headers = @{
             "Accept" = "application/vnd.github+json"
-            "Authorization" = "Bearer ${{ secrets.RELEASE_TOKEN }}"
+            "Authorization" = "Bearer ${{ github.token }}"
             "X-GitHub-Api-Version" = "2022-11-28"
           }
           try {
@@ -155,7 +165,7 @@ jobs:
         if: inputs.release_type == 'stable'
         uses: softprops/action-gh-release@v2
         with:
-          token: ${{ secrets.RELEASE_TOKEN }}
+          token: ${{ github.token }}
           tag_name: ${{ inputs.version_tag }}
           name: Version ${{ inputs.version_tag }}
           body: ${{ env.CHANGELOG }}
