@@ -1,0 +1,260 @@
+﻿XEMU XENIA MANAGER
+XEMU AND BIG SCREEN HOW-TO
+
+This guide covers Xemu (Original Xbox) features in Xemu Xenia Manager. Xenia is
+for Xbox 360; Xemu is for the original Xbox. The manager does not include games,
+BIOS, boot ROMs, or HDD images. Use only files you are legally entitled to use.
+
+1. FIRST-TIME SETUP
+
+1) Open Xemu Xenia Manager and select Xemu Library from the left navigation.
+2) Open the More (three-dot) menu and choose Install Xemu. An internet connection
+   is needed to download the Xemu Windows release. Use Check for Updates later
+   from the same menu to update Xemu.
+3) Open Xemu Settings and expand System Files. Set paths for the Boot ROM, BIOS
+   (flash ROM), and HDD image you intend to use. Use Browse to choose the files.
+   The EEPROM defaults to the manager's Xemu install folder; you can select a
+   different existing EEPROM if needed. The manager can recover a missing or
+   invalid EEPROM from an existing Xemu copy or its bundled seed.
+4) Save Settings. The confirmation appears briefly. Check that the selected
+   system-file paths point to real files before trying to launch a game.
+5) Add your game images as described in Section 2. The manager supports .iso
+   and .xiso files. When you launch a library game, the manager supplies that
+   game's image to Xemu automatically; you do not need to set DVD Path manually.
+
+The manager's Xemu installation and default EEPROM are under:
+  %LOCALAPPDATA%\Xemu-Xenia-manager\xemu\
+
+2. XEMU LIBRARY
+
+Add game folders
+- Add Directory... adds another folder to the saved library folder list.
+- Scan Directory... replaces the saved folder list with the folder you choose.
+  Use Add Directory when you want to keep existing folders.
+- Add File... selects an .iso or .xiso and adds its containing folder to the
+  saved folder list. The library scan can then find supported images there.
+- You can also drag supported game images onto the library.
+- Rescan (the circular-arrow button) refreshes the games in the saved folders.
+  Scanning searches subfolders as well.
+
+Browse and launch
+- Search by game name in the search box.
+- Use the view button to switch between grid and list layouts; adjust card size
+  with the zoom slider.
+- Sort by name, compatibility, title ID, last played, or time played.
+- A game card shows available artwork, playtime, and compatibility information.
+  The compatibility summary at the bottom counts games by status.
+- Double-click a game or choose Launch from its right-click menu to start it.
+- Open Folder opens the folder containing the selected image.
+- Missing artwork or metadata may be unavailable for titles the database cannot
+  match. The game itself can still be launched.
+
+Game actions
+- Select a game to show the footer actions: Settings, Game Info, Remove From
+  Library, and Clear. Right-click a game for the full action menu.
+- Game Info shows the title's available artwork, identifiers, compatibility,
+  file information, and matching game details.
+- Change Name looks up a game by its name, Title ID, or XDB tag. Review and
+  confirm the proposed file rename. The image extension is preserved.
+- Remove From Library hides the entry from this manager but does not delete the
+  image from disk. To add it again, use Add File or drop the image file onto the
+  library; rescanning its folder alone keeps the removal in effect.
+- Delete ISO/XISO File permanently deletes the selected image after a separate
+  confirmation. This cannot be undone. Back up the file first if you may need it.
+- Remove Invalid Games clears library entries whose files are no longer present;
+  it does not delete any game files.
+
+3. GLOBAL XEMU SETTINGS
+
+Open Xemu Settings in the main app. Hover over a setting label for a short
+description, change values, then choose Save Settings. The manager writes the
+settings to its managed Xemu configuration and preserves other Xemu profile data.
+
+Display
+- Resolution sets Xemu's startup window size. Resolution Scale raises the
+  rendering resolution and GPU load as its value increases.
+- Fullscreen starts Xemu fullscreen. Exclusive Fullscreen uses exclusive display
+  mode; turn it off if switching displays or regaining focus causes problems.
+- VSync synchronizes frames with the display to reduce tearing, but may add
+  latency.
+- Renderer choices are OPENGL, VULKAN, and NULL. OPENGL is the default. VULKAN
+  needs compatible graphics drivers. NULL does not render a normal picture and
+  can look like a black screen; do not use it for ordinary play.
+- Filtering chooses linear smoothing or nearest-neighbor pixel edges. Fit chooses
+  how the game image is centered, scaled, or stretched. Aspect Ratio selects the
+  displayed ratio; Auto follows the game's output. Auto Scale adjusts image size
+  to fit the window.
+- Show Menu Bar, Show Notifications, UI Animations, UI Scale, and Hide Cursor
+  control Xemu's interface.
+
+System Files
+- Boot ROM and BIOS (flash ROM) are required Xemu system files. A missing or
+  incorrect path can prevent startup.
+- HDD Image selects the virtual hard disk. Use the intended image and keep a
+  backup to protect its data.
+- EEPROM stores console settings. Keep the manager's default EEPROM path unless
+  you specifically need another one, and back it up before moving or replacing it.
+- Covers Dir is an optional folder for cover artwork.
+
+Audio and Performance
+- Use DSP enables Xemu's DSP audio processing. Use DSP JIT changes how that DSP
+  work is compiled; leave it at its default unless troubleshooting audio.
+- HRTF enables headphone-oriented 3D audio processing.
+- Volume Limit sets the audio multiplier. High values can make sound unexpectedly
+  loud or distorted. DSP Worker Threads sets the worker count; 0 lets Xemu choose.
+- Cache Shaders stores compiled shaders to reduce later compilation and uses disk
+  space. Hard FPU changes floating-point accuracy behavior; keep the default
+  unless troubleshooting a specific game.
+
+System and General
+- Memory Limit selects 64 MB or 128 MB; changing it can affect game compatibility.
+- Video Mode selects the emulated Xbox AV pack; games may respond differently to
+  each mode.
+- Skip Boot Animation skips the Xbox startup animation.
+- Show Welcome displays Xemu's welcome/menu screen. It is off by default; leave
+  it off for direct game launches from the manager, as enabling it can show the
+  Xemu menu instead of immediately booting the selected game.
+- Check for Updates controls Xemu's own update check. Screenshot Dir selects
+  where Xemu saves screenshots; blank uses Xemu's default location.
+
+Network and Input
+- Enable Network turns on emulated networking. NAT is the simplest backend;
+  UDP and PCAP need additional setup. Incorrect settings can prevent connectivity.
+- PCAP Interface selects the interface used by PCAP. UDP Bind Address and UDP
+  Remote Address are used only with UDP and must match the network peer.
+- Auto Bind automatically assigns detected controllers. Allow Vibration enables
+  controller rumble.
+- Background Input Capture accepts input while Xemu is not focused; this can
+  take input away from other apps. Controller Database is an optional mapping
+  file; an incompatible file can cause incorrect mappings.
+- Configure controller mappings in Xemu itself; the manager's settings do not
+  replace Xemu's controller-mapping interface.
+
+Global Xemu Defaults restores the manager's default settings and clears the Boot
+ROM, BIOS, and HDD paths. Re-enter those three paths before launching games.
+The EEPROM path, other existing Xemu paths, and the manager's game-library
+folders are retained. No files are deleted.
+
+4. PER-GAME SETTINGS AND GAME INFO
+
+- Select one game and choose Settings from the footer or right-click menu.
+- Per-game settings begin from the global profile. Change only the values you
+  want to differ for that game, then choose Save. Save & Launch saves the
+  overrides and immediately starts that game.
+- The Game ID lookup accepts a game name, Title ID, or XDB tag and can help fill
+  in the game's metadata.
+- Global settings remain the fallback for values not overridden per game.
+- Hover over setting labels for descriptions. Reset To Global removes this
+  game's overrides. Xemu Defaults restores Xemu's defaults for this game while
+  keeping system-file paths inherited from global settings.
+- Use Game Info to review artwork, compatibility, identifiers, and available
+  catalog details. Change Name may also be started from a game's context menu.
+
+5. BIG SCREEN MODE
+
+Open Big Screen from the main app's left navigation. To start there each time,
+turn on Start in Big Screen in the manager's General Settings. Install Xemu,
+configure its system files, and add game folders in the desktop app first. Big
+Screen uses the same Xemu installation, saved library folders, and settings.
+
+Dashboard
+- The recent-games row shows up to eight most recently played games, mixed
+  across Xenia and Xemu and ordered by last-played time. It scrolls horizontally.
+  Select an Xemu card and activate it to launch; use the Details action to open
+  its game details.
+- With a mouse, click a game card to select it, double-click to launch, or
+  right-click to open its details.
+- Move down to the dashboard option row and choose Xemu Library or Xemu Settings.
+- Choose Quit on the dashboard to exit Big Screen.
+
+Xemu Library
+- The library has Carousel, Grid, and List views. Toggle View cycles between
+  them. Sort cycles through alphabetical, time-played, and last-played order.
+- Click a game card or list row to select it, double-click to launch, or
+  right-click to open Game Details.
+- Use the directional controls to select a game. Activate plays it; Details
+  opens its Game Info / Per-Game Settings screen.
+- The List view also has an inline details panel. Activate the selected row to
+  focus that panel, or click the summary panel with a mouse; use the More Info
+  action there to expand or collapse details.
+- The selected game's back cover is used as the screen background when available.
+  Compatibility counts are shown along the top.
+
+Xemu Settings
+- Move up or down to select a row. Activate toggles a checkbox or opens an editor.
+- The selected row shows its description below the setting name for controller
+  users. Hover over a row with a mouse to see the same description as a tooltip.
+- With a mouse, move over or click a row to select it. Checkboxes and dropdowns
+  respond to normal clicks; click a path row to open the in-app file browser.
+- In a dropdown editor, use directional controls to change the value, Activate
+  to accept, or Back to cancel. A path row opens the in-app file browser; select
+  a file with Activate. Back moves up a folder or cancels the browser.
+- Save commits the changed global settings. Use Back to leave the screen.
+- Xemu Defaults restores global defaults and clears the Boot ROM, BIOS, and HDD
+  paths; enter those paths again before launching. The EEPROM and other existing
+  Xemu paths are retained, as are the manager's game-library folders.
+
+Game Details and Per-Game Settings
+- When the tab chooser is shown, move up or down between Game Info and Per-Game
+  Settings, then Activate to enter the highlighted tab. Back returns to the
+  previous screen.
+- Click a tab to enter it. In Game Info, click Change Name or the More Info hint
+  at the bottom. In Per-Game Settings, click a row to select it, click a path
+  row to browse, and click the bottom Save hint to save changes.
+- In Game Info, Activate opens Change Name; More Info expands or collapses the
+  available catalog details. Use up/down to scroll. Back returns to the library
+  or dashboard that opened the details.
+- In Per-Game Settings, move up or down through rows. Activate toggles a checkbox,
+  opens a dropdown editor, or opens the path browser. Change dropdown values with
+  directional controls; Activate accepts and Back cancels. Save commits the
+  per-game overrides. Back returns to the tab chooser, then back to the library.
+- The selected setting shows its description below the name; mouse users can
+  also hover over a row to see its tooltip.
+- Reset To Global removes this game's overrides. Xemu Defaults restores the
+  per-game defaults while retaining system-file paths inherited from global
+  settings.
+- A saved confirmation appears after a successful settings save. If a game does
+  not have a metadata match, it can still be launched and configured.
+
+6. BIG SCREEN CONTROLS
+
+The bottom hint bar shows the action available on the current screen. Common
+keyboard and controller mappings are:
+  Keyboard arrows / gamepad D-pad : move through cards, rows, and menus
+  Enter or Space / gamepad A      : activate, select, or launch
+  Escape or B                     : go back or cancel
+  X                                : screen-specific action (sort, save, or info)
+  Y                                : open game details
+  V / gamepad View                 : switch Xemu Library view
+
+The meaning of X changes by screen; follow the on-screen hint. In particular,
+X saves on Xemu Settings and Per-Game Settings. B/Escape backs out of an editor
+before leaving its screen.
+In Big Screen, you can also click the displayed A, B, X, Y, View, and other
+controller-action hints at the bottom of a page to perform that action. This
+works on Xenia and Xemu pages as well as dialogs.
+
+7. SETTINGS, FILES, AND TROUBLESHOOTING
+
+- Global settings are stored in the manager's Xemu folder at
+  %LOCALAPPDATA%\Xemu-Xenia-manager\xemu\xemu.toml. Per-game profiles are kept
+  in that folder's per-game subfolder.
+- The manager launches Xemu with a temporary runtime configuration and merges
+  Xemu's exit-time changes back into the managed profile. Normally edit settings
+  in the manager and let Xemu close normally; do not edit the TOML while Xemu is
+  running.
+- If no games appear, add or scan the folder containing .iso/.xiso files and
+  press Rescan. Confirm that the folder is still available.
+- If Xemu will not start, verify the Boot ROM, BIOS, EEPROM, and HDD paths point
+  to the intended files. For a black screen, first check that Renderer is not
+  NULL; try a windowed start and OPENGL if necessary.
+- If a setting should apply to every game, change it in global Xemu Settings.
+  If it should affect one title only, set it in that game's Per-Game Settings.
+- Global Xemu Defaults clears the Boot ROM, BIOS, and HDD paths; set those paths
+  again before launching. It retains the EEPROM and other existing Xemu paths.
+  The manager's game-library folders are not cleared and no files are deleted.
+  Per-game Xemu Defaults keeps using the global system-file paths, and Reset To
+  Global removes only the selected game's overrides.
+- Keep backups of game images and important EEPROM/save data before deleting or
+  moving files. Xemu Xenia Manager does not provide or distribute copyrighted
+  Xbox games or firmware.
