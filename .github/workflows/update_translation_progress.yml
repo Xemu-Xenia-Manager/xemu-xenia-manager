@@ -4,6 +4,10 @@ on:
   workflow_dispatch:
   workflow_call:
 
+concurrency:
+  group: update-translation-progress-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   update_translation_progress:
     runs-on: windows-latest
@@ -46,12 +50,22 @@ jobs:
         id: git-check
         shell: pwsh
         run: |
-          $currentHash = git hash-object assets/translation-progress.png
-          $headHash = git show HEAD:assets/translation-progress.png 2>$null | git hash-object --stdin
+          $branch = "${{ github.ref_name }}"
+          git fetch origin "refs/heads/$branch"
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to fetch the latest $branch branch."
+          }
 
-          if ($currentHash -eq $headHash) {
+          $currentHash = git hash-object assets/translation-progress.png
+          $remoteHash = git rev-parse "FETCH_HEAD:assets/translation-progress.png"
+          $remoteCommit = git rev-parse FETCH_HEAD
+
+          if ($currentHash -eq $remoteHash) {
             echo "changed=false" >> $env:GITHUB_OUTPUT
-            Write-Host "No changes detected in translation progress chart"
+            Write-Host "No changes detected against the latest branch chart"
+          } elseif ($remoteCommit -ne "${{ github.sha }}") {
+            echo "changed=false" >> $env:GITHUB_OUTPUT
+            Write-Host "Skipping stale chart update because the branch advanced during this run"
           } else {
             echo "changed=true" >> $env:GITHUB_OUTPUT
             Write-Host "Translation progress chart has changed"
@@ -67,6 +81,23 @@ jobs:
 
       - name: Push chart
         if: steps.git-check.outputs.changed == 'true'
-        run: git push origin HEAD:${{ github.ref }}
+        shell: pwsh
+        run: |
+          $branch = "${{ github.ref_name }}"
+          git fetch origin "refs/heads/$branch"
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to fetch the latest $branch branch before pushing the chart."
+          }
+
+          $remoteCommit = git rev-parse FETCH_HEAD
+          if ($remoteCommit -ne "${{ github.sha }}") {
+            Write-Host "Skipping stale chart push because the branch advanced after the comparison."
+            exit 0
+          }
+
+          git push origin "HEAD:refs/heads/$branch"
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to push the translation progress chart."
+          }
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
