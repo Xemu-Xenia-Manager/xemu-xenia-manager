@@ -31,8 +31,19 @@ jobs:
           name: xenia_manager_${{ inputs.release_type }}
           path: xenia_manager
 
-      - name: Package
-        run: Compress-Archive -Path .\xenia_manager\* -DestinationPath .\xenia_manager.zip
+      - name: Download self-contained artifact
+        uses: actions/download-artifact@v6
+        with:
+          name: xenia_manager_${{ inputs.release_type }}_portable
+          path: xenia_manager_portable
+
+      - name: Package release archives
+        run: Compress-Archive -Path .\xenia_manager\* -DestinationPath .\xemu_xenia_manager.zip
+        shell: pwsh
+
+      - name: Package self-contained archive
+        run: Compress-Archive -Path .\xenia_manager_portable\* -DestinationPath .\xemu_xenia_manager_portable.zip
+        shell: pwsh
 
       - name: Setup Python
         uses: actions/setup-python@v6
@@ -136,7 +147,9 @@ jobs:
           name: ${{ inputs.version_tag }}
           body: ${{ env.CHANGELOG }}
           make_latest: true
-          files: xenia_manager.zip
+          files: |
+            xemu_xenia_manager.zip
+            xemu_xenia_manager_portable.zip
 
       - name: Create stable release
         if: inputs.release_type == 'stable'
@@ -147,4 +160,6 @@ jobs:
           name: Version ${{ inputs.version_tag }}
           body: ${{ env.CHANGELOG }}
           draft: true
-          files: xenia_manager.zip
+          files: |
+            xemu_xenia_manager.zip
+            xemu_xenia_manager_portable.zip

@@ -71,9 +71,15 @@ Big Screen provides controller-friendly access to the Xemu library, game details
 
 ## Quickstart
 
-1. [**Download the latest release**](https://github.com/xenia-manager/xenia-manager/releases/latest/)
-2. Unzip and run `XeniaManager.exe`.
-3. Follow the [Quickstart guide](https://github.com/xenia-manager/xenia-manager/wiki/Quickstart) for detailed setup instructions.
+1. Download the [latest release](https://github.com/slohcinnhoj/xemu-xenia-manager/releases/latest/).
+2. Choose `xemu_xenia_manager.zip` if you have the .NET 10 Desktop Runtime
+   installed, or `xemu_xenia_manager_portable.zip` to include the runtime.
+3. Extract the archive and run `XeniaManager.exe`.
+4. Follow the [Quickstart guide](https://github.com/xenia-manager/xenia-manager/wiki/Quickstart) for detailed setup instructions.
+
+Both downloads include the desktop and Big Screen apps. Manager data is stored
+alongside the extracted executables; Xemu settings and EEPROM remain under
+`%LOCALAPPDATA%\Xemu-Xenia-manager\xemu\`.
 
 ---
 

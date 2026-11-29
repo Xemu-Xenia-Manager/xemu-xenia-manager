@@ -71,8 +71,45 @@ jobs:
           -o publish/desktop
           source/XeniaManager.BigScreen/XeniaManager.BigScreen.csproj
 
+      - name: Publish self-contained desktop app
+        shell: pwsh
+        run: >
+          dotnet publish -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:InformationalVersion="${{ steps.get_version_info.outputs.VERSION_TAG }}"
+          $defineConstants
+          -o publish/portable
+          source/XeniaManager/XeniaManager.csproj
+
+      - name: Publish self-contained BigScreen app
+        shell: pwsh
+        run: >
+          dotnet publish -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:InformationalVersion="${{ steps.get_version_info.outputs.VERSION_TAG }}"
+          -o publish/portable
+          source/XeniaManager.BigScreen/XeniaManager.BigScreen.csproj
+
       - name: Upload artifact
         uses: actions/upload-artifact@v6
         with:
           name: xenia_manager_${{ inputs.release_type }}
-          path: publish/desktop/*.exe
+          path: |
+            publish/desktop/*.exe
+            publish/desktop/Xbox-Logo-2001-2005-300x300.png
+            publish/desktop/xdb_mapping.json
+            publish/desktop/assets/**
+          if-no-files-found: error
+
+      - name: Upload self-contained artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: xenia_manager_${{ inputs.release_type }}_portable
+          path: |
+            publish/portable/*.exe
+            publish/portable/Xbox-Logo-2001-2005-300x300.png
+            publish/portable/xdb_mapping.json
+            publish/portable/assets/**
+          if-no-files-found: error
