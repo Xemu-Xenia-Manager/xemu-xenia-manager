@@ -4,11 +4,11 @@
 ![Total Downloads](https://img.shields.io/github/downloads/xenia-manager/xenia-manager/total?style=for-the-badge&label=Total%20Downloads&color=2E3440)
 [![Experimental Builds](https://img.shields.io/github/downloads/xenia-manager/experimental-builds/latest/total?style=for-the-badge&label=Experimental%20Builds&color=2E3440)](https://github.com/xenia-manager/experimental-builds/releases)
 
-> **Note:** This project is **not affiliated** with the official [Xenia Team](https://xenia.jp/).
+> **Note:** This project is **not affiliated** with the official [Xenia Team](https://xenia.jp/) or the official [Xemu Team](https://xemu.app/).
 
 ---
 
-**Xemu Xenia Manager** is a user-friendly tool designed to simplify the use of the [Xenia Emulator](https://xenia.jp/). It streamlines game management, patch installation, and configuration, all through an intuitive interface.
+**Xemu Xenia Manager** is a user-friendly tool designed to simplify the use of the [Xenia Emulator](https://xenia.jp/) and [Xemu](https://xemu.app/). It streamlines game management, patch installation, and configuration, all through an intuitive interface.
 
 ---
 
@@ -16,6 +16,7 @@
 
 - [Main Features](#main-features)
 - [Quickstart](#quickstart)
+- [Xemu Configuration](#xemu-configuration)
 - [FAQ](#faq)
 - [Contributing](#contributing)
 - [Screenshots](#screenshots)
@@ -45,7 +46,26 @@
 
 ## Xemu Configuration
 
-Xemu settings are available in both the desktop interface and Big Screen mode. Global settings can be restored with **Xemu Defaults**. Per-game settings inherit global values unless a game has an explicit override; use **Reset To Global** to remove those overrides, or **Xemu Defaults** to restore Xemu's default values for that game. The manager preserves configured system-file paths when restoring defaults.
+Xemu emulates the original Xbox, while Xenia is for Xbox 360. The manager supports a separate Xemu library for `.iso` and `.xiso` images, installation and updates for Xemu, and game-specific settings. Launching a library game supplies its image to Xemu automatically.
+
+### Getting started
+
+1. Open **Xemu Library** and choose **Install Xemu** from the More menu.
+2. In **Xemu Settings**, set the Boot ROM, BIOS (flash ROM), and HDD image paths. These files are not included with the manager; use files you are legally entitled to use.
+3. Add or scan folders containing `.iso` or `.xiso` images, then launch a game from the library.
+
+The manager keeps Xemu's managed configuration and EEPROM under `%LOCALAPPDATA%\Xemu-Xenia-manager\xemu\`. It also keeps per-game profiles in that folder. The EEPROM path is retained when restoring defaults.
+
+### Settings and defaults
+
+- Xemu settings are available in both the desktop interface and Big Screen mode. Setting labels provide descriptions; Big Screen also shows the selected setting's description for controller users.
+- **Show Welcome** is off by default so games launched from the manager can boot directly. Turning it on displays Xemu's welcome/menu screen.
+- Global **Xemu Defaults** restores Xemu's default settings and clears the Boot ROM, BIOS, and HDD paths. Re-enter those paths before launching. EEPROM, other existing Xemu paths, and the manager's game-library folders are preserved; no files are deleted.
+- Per-game settings use global settings unless the game has an override. **Reset To Global** removes that game's overrides. Per-game **Xemu Defaults** restores the game's settings to defaults while keeping system-file paths inherited from global settings.
+
+### Big Screen
+
+Big Screen provides controller-friendly access to the Xemu library, game details, file browser, and global and per-game settings. Its dashboard mixes the most recently played Xenia and Xemu games in one list.
 
 ---
 
