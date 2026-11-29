@@ -401,13 +401,10 @@ public partial class XemuSettingsViewModel : ScreenViewModel
         try
         {
             await _settingsLoadTask;
-            Dictionary<string, object> defaults = _backend.GetDefaultConfig();
             Dictionary<string, object>? global = await _backend.ReadGlobalConfigAsync();
-            const string eepromKey = "sys.files.eeprom_path";
-            if (global != null && global.TryGetValue(eepromKey, out object? eepromPath) && eepromPath != null)
-            {
-                defaults[eepromKey] = eepromPath;
-            }
+            Dictionary<string, object> defaults = XemuBackend.WithPreservedNonFirmwarePaths(
+                _backend.GetDefaultConfig(),
+                global);
 
             await _backend.WriteGlobalConfigAsync(defaults);
             await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>

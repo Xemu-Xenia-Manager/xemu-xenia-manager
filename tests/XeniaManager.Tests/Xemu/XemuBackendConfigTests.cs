@@ -105,6 +105,37 @@ public class XemuBackendConfigTests
     }
 
     [Test]
+    public void GetGlobalDefaultsPreservingNonFirmwarePaths_ClearsFirmwareAndRetainsOtherPaths()
+    {
+        Dictionary<string, object> currentSettings = new Dictionary<string, object>
+        {
+            ["sys.files.bootrom_path"] = @"C:\Xbox\bootrom.bin",
+            ["sys.files.flashrom_path"] = @"C:\Xbox\bios.bin",
+            ["sys.files.hdd_path"] = @"C:\Xbox\hdd.qcow",
+            ["sys.files.eeprom_path"] = @"C:\Xbox\eeprom.bin",
+            ["sys.files.dvd_path"] = @"C:\Games\disc.iso",
+            ["general.covers_dir"] = @"C:\Artwork\Covers",
+            ["general.screenshot_dir"] = @"C:\Artwork\Screenshots",
+            ["general.games_dir"] = @"C:\Games",
+            ["input.gamecontrollerdb_path"] = @"C:\Controllers\gamecontrollerdb.txt"
+        };
+
+        Dictionary<string, object> defaults = XemuBackend.WithPreservedNonFirmwarePaths(
+            _backend.GetDefaultConfig(),
+            currentSettings);
+
+        Assert.That(defaults["sys.files.bootrom_path"], Is.EqualTo(string.Empty));
+        Assert.That(defaults["sys.files.flashrom_path"], Is.EqualTo(string.Empty));
+        Assert.That(defaults["sys.files.hdd_path"], Is.EqualTo(string.Empty));
+        Assert.That(defaults["sys.files.eeprom_path"], Is.EqualTo(currentSettings["sys.files.eeprom_path"]));
+        Assert.That(defaults["sys.files.dvd_path"], Is.EqualTo(currentSettings["sys.files.dvd_path"]));
+        Assert.That(defaults["general.covers_dir"], Is.EqualTo(currentSettings["general.covers_dir"]));
+        Assert.That(defaults["general.screenshot_dir"], Is.EqualTo(currentSettings["general.screenshot_dir"]));
+        Assert.That(defaults["general.games_dir"], Is.EqualTo(currentSettings["general.games_dir"]));
+        Assert.That(defaults["input.gamecontrollerdb_path"], Is.EqualTo(currentSettings["input.gamecontrollerdb_path"]));
+    }
+
+    [Test]
     public async Task GlobalConfig_UsesEscapedStringWhenSystemPathContainsApostrophe()
     {
         const string bootRomPath = "C:\\Xbox's\\bootrom.bin";

@@ -188,6 +188,11 @@ public class XemuBackend : IEmulatorBackend
         "bootrom_path", "flashrom_path", "eeprom_path", "hdd_path", "dvd_path"
     };
 
+    private static readonly string[] GlobalDefaultPathKeysToPreserve =
+    {
+        "sys.files.eeprom_path", "sys.files.dvd_path", "general.covers_dir", "general.screenshot_dir", "general.games_dir", "input.gamecontrollerdb_path"
+    };
+
     public static string InstallDir
     {
         get
@@ -646,6 +651,27 @@ public class XemuBackend : IEmulatorBackend
         EnsureSystemFileEntries(config);
         NormalizeKnownTypes(config);
         return FlattenToml(config);
+    }
+
+    public static Dictionary<string, object> WithPreservedNonFirmwarePaths(
+        Dictionary<string, object> defaults,
+        Dictionary<string, object>? currentSettings)
+    {
+        Dictionary<string, object> preservedDefaults = new Dictionary<string, object>(defaults);
+        if (currentSettings == null)
+        {
+            return preservedDefaults;
+        }
+
+        foreach (string key in GlobalDefaultPathKeysToPreserve)
+        {
+            if (currentSettings.TryGetValue(key, out object? value) && value != null)
+            {
+                preservedDefaults[key] = value;
+            }
+        }
+
+        return preservedDefaults;
     }
 
     public async Task WritePerGameConfigAsync(GameEntry game, Dictionary<string, object> settings)
