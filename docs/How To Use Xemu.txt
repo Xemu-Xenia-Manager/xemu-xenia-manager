@@ -1,6 +1,8 @@
 ﻿XEMU XENIA MANAGER
 XEMU AND BIG SCREEN HOW-TO
 
+!!Xenia must be installed first!!
+
 This guide covers Xemu (Original Xbox) features in Xemu Xenia Manager. Xenia is
 for Xbox 360; Xemu is for the original Xbox. The manager does not include games,
 BIOS, boot ROMs, or HDD images. Use only files you are legally entitled to use.
