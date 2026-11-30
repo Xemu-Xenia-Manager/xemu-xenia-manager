@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="196" height="28" viewBox="0 0 196 28" role="img" aria-label="Latest Release: No release">
-  <title>Latest Release: No release</title>
-  <rect width="196" height="28" rx="3" fill="#4c1"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="252" height="28" viewBox="0 0 252 28" role="img" aria-label="Latest Release: 2026-11-30-1c45e15">
+  <title>Latest Release: 2026-11-30-1c45e15</title>
+  <rect width="252" height="28" rx="3" fill="#4c1"/>
   <rect width="114" height="28" rx="3" fill="#2E3440"/>
   <rect x="112" width="2" height="28" fill="#2E3440"/>
   <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11">
     <text x="56.0" y="18">Latest Release</text>
-    <text x="154.0" y="18">No release</text>
+    <text x="182.0" y="18">2026-11-30-1c45e15</text>
   </g>
 </svg>
