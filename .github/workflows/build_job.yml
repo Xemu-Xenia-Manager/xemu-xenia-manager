@@ -45,6 +45,9 @@ jobs:
           $sha = git log -1 --pretty=%H
           $shortSha = $sha.Substring(0, 7)
           $versionTag = "$currentDate-$shortSha"
+          if ("${{ inputs.release_type }}" -eq "experimental") {
+            $versionTag += "-exp"
+          }
 
           "COMMIT_SHA_SHORT=$shortSha" >> $env:GITHUB_OUTPUT
           "VERSION_TAG=$versionTag" >> $env:GITHUB_OUTPUT

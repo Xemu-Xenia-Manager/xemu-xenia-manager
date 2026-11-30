@@ -40,6 +40,11 @@ public class Urls
         $"{Base.GITHUB_RAW}/xenia-manager/database/main/data/version.json"
     ];
 
+    public const string XeniaManagerReleasesApi =
+        "https://api.github.com/repos/slohcinnhoj/xemu-xenia-manager/releases?per_page=100";
+
+    public const string XeniaManagerReleaseArchive = "xemu_xenia_manager.zip";
+
     /// <summary>
     /// Array of URLs to fetch the "gamecontrollerdb.txt" file containing game controller mappings for Xenia SDL
     /// Multiple URLs are provided as fallbacks in case the primary source is unavailable
