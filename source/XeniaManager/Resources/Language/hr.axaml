@@ -1311,6 +1311,10 @@
 
     <!-- About Page -->
     <sys:String x:Key="AboutPage.App.Description">Sveobuhvatan alat za upravljanje emulatorima Xenia (Xbox 360) i Xemu (izvorni Xbox). Upravljajte instalacijama emulatora, zbirkama igara te globalnim postavkama i postavkama za pojedinu igru u aplikaciji ili načinu rada Veliki zaslon.</sys:String>
+    <sys:String x:Key="AboutPage.Version.Manager">Xenia Manager:</sys:String>
+    <sys:String x:Key="AboutPage.Version.Xemu">Xemu:</sys:String>
+    <sys:String x:Key="AboutPage.Version.Xenia">Xenia:</sys:String>
+    <sys:String x:Key="AboutPage.Version.NotInstalled">Nije instalirano</sys:String>
     <sys:String x:Key="AboutPage.WebsiteButton.Text">Web stranica</sys:String>
     <sys:String x:Key="AboutPage.GithubButton.Text">GitHub</sys:String>
     <sys:String x:Key="AboutPage.CheckForUpdatesButton.Text">Provjeri ažuriranja</sys:String>

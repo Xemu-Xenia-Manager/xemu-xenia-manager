@@ -159,7 +159,6 @@ We welcome contributions! Please read our [Contributing Guide](docs/CONTRIBUTING
 - [SharpCompress](https://github.com/adamhathcock/sharpcompress) – archive compression handling
 - [System.IO.Hashing](https://learn.microsoft.com/en-us/dotnet/api/system.io.hashing) – fast hashing algorithms (XxHash)
 - [Tomlyn](https://github.com/xoofx/Tomlyn) – TOML parsing and serialization for Xemu configuration
-- [Tmds.DBus.Protocol](https://github.com/tmds/Tmds.DBus) – D-Bus protocol library declared by the Core project
 - [TweenAvalonia](https://github.com/SBUplakankus/tween-avalonia) – programmatic tween animations for Avalonia
 - [ZstdSharp.Port](https://github.com/oleg-st/ZstdSharp) – Zstandard compression for .NET
 

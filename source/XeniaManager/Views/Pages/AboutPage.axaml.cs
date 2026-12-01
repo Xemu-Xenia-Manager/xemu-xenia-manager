@@ -15,5 +15,6 @@ public partial class AboutPage : UserControl
         InitializeComponent();
         _viewModel = App.Services.GetRequiredService<AboutPageViewModel>();
         DataContext = _viewModel;
+        _viewModel.RefreshVersions();
     }
 }

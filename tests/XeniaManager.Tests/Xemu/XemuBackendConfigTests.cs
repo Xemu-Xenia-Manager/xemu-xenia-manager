@@ -91,6 +91,39 @@ public class XemuBackendConfigTests
     }
 
     [Test]
+    public async Task GlobalAndPerGameConfig_PersistAcrossBackendInstances()
+    {
+        GameEntry game = new GameEntry
+        {
+            Id = "restart-game",
+            FilePath = "restart-game.iso"
+        };
+        await _backend.WriteGlobalConfigAsync(new Dictionary<string, object>
+        {
+            ["display.window.vsync"] = true,
+            ["sys.files.bootrom_path"] = @"C:\Xbox\bootrom.bin"
+        });
+        await _backend.WritePerGameConfigAsync(game, new Dictionary<string, object>
+        {
+            ["display.window.vsync"] = false
+        });
+
+        XemuBackend restartedBackend = new XemuBackend(_installDirectory, Array.Empty<string>());
+        Dictionary<string, object>? global = await restartedBackend.ReadGlobalConfigAsync();
+        Dictionary<string, object> perGame = await restartedBackend.ReadPerGameConfigAsync(game);
+
+        Assert.That(global, Is.Not.Null);
+        Assert.That(global!["display.window.vsync"], Is.EqualTo(true));
+        Assert.That(global["sys.files.bootrom_path"], Is.EqualTo(@"C:\Xbox\bootrom.bin"));
+        Assert.That(perGame["display.window.vsync"], Is.EqualTo(false));
+
+        ProcessStartInfo startInfo = await restartedBackend.BuildLaunchStartInfoAsync(game);
+        string runtimeConfig = await File.ReadAllTextAsync(startInfo.ArgumentList[1]);
+        Assert.That(runtimeConfig, Does.Contain(@"bootrom_path = 'C:\Xbox\bootrom.bin'"));
+        Assert.That(runtimeConfig, Does.Contain("vsync = false"));
+    }
+
+    [Test]
     public void GetDefaultConfig_UsesGameLaunchFriendlyWelcomeAndClearedSystemFilePaths()
     {
         Dictionary<string, object> defaults = _backend.GetDefaultConfig();

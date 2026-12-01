@@ -1311,6 +1311,10 @@
 
     <!-- About Page -->
     <sys:String x:Key="AboutPage.App.Description">Xenia (Xbox 360) ve Xemu (orijinal Xbox) için kapsamlı bir yönetim aracı. Emülatör kurulumlarını, oyun kitaplıklarını ve genel ya da oyun başına ayarları masaüstü uygulamasında veya Big Screen modunda yönetin.</sys:String>
+    <sys:String x:Key="AboutPage.Version.Manager">Xenia Manager:</sys:String>
+    <sys:String x:Key="AboutPage.Version.Xemu">Xemu:</sys:String>
+    <sys:String x:Key="AboutPage.Version.Xenia">Xenia:</sys:String>
+    <sys:String x:Key="AboutPage.Version.NotInstalled">Yüklü değil</sys:String>
     <sys:String x:Key="AboutPage.WebsiteButton.Text">Web Sitesi</sys:String>
     <sys:String x:Key="AboutPage.GithubButton.Text">GitHub</sys:String>
     <sys:String x:Key="AboutPage.CheckForUpdatesButton.Text">Güncellemeleri Denetle</sys:String>

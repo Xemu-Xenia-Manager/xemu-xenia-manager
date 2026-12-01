@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
@@ -12,9 +13,11 @@ using XeniaManager.Logging;
 using XeniaManager.Core.Models;
 using XeniaManager.Core.Services;
 using XeniaManager.Core.Settings;
+using XeniaManager.Core.Settings.Sections;
 using XeniaManager.Core.Utilities;
 using XeniaManager.Files.Utilities;
 using XeniaManager.Services;
+using XeniaManager.Xemu;
 
 namespace XeniaManager.ViewModels.Pages;
 
@@ -24,9 +27,14 @@ public partial class AboutPageViewModel : ViewModelBase
     private readonly INotificationService _notificationService;
     private readonly IMessageBoxService _messageBoxService;
     private readonly Settings _settings;
+    private readonly XemuBackend _xemuBackend;
     private bool _isInitialized = false;
 
     [ObservableProperty] private string _applicationVersion = string.Empty;
+    [ObservableProperty] private string _xeniaManagerVersion = string.Empty;
+    [ObservableProperty] private string _xemuVersion = string.Empty;
+    [ObservableProperty] private string _installedXeniaVersions = string.Empty;
+    [ObservableProperty] private bool _hasInstalledXenia;
     [ObservableProperty] private bool _isDownloading;
     [ObservableProperty] private double _downloadProgress;
     [ObservableProperty] private string _downloadProgressStatus = string.Empty;
@@ -70,6 +78,52 @@ public partial class AboutPageViewModel : ViewModelBase
     [ObservableProperty] private bool _updateManagerButtonVisible;
     [ObservableProperty] private bool _checkForUpdatesButtonVisible = true;
 
+    private static string GetVersionOrNotInstalled(string? version)
+    {
+        return string.IsNullOrWhiteSpace(version)
+            ? LocalizationHelper.GetText("AboutPage.Version.NotInstalled")
+            : version;
+    }
+
+    private string GetInstalledXeniaVersions()
+    {
+        List<string> installedVersions = new List<string>();
+        EmulatorSettings emulatorSettings = _settings.Settings.Emulator;
+
+        foreach (XeniaVersion version in _settings.GetInstalledVersions(_settings))
+        {
+            EmulatorInfo? emulator = version switch
+            {
+                XeniaVersion.Canary => emulatorSettings.Canary,
+                XeniaVersion.Mousehook => emulatorSettings.Mousehook,
+                XeniaVersion.Netplay => emulatorSettings.Netplay,
+                _ => null
+            };
+
+            if (emulator != null)
+            {
+                installedVersions.Add($"{version}: {emulator.CurrentVersion}");
+            }
+        }
+
+        return string.Join(", ", installedVersions);
+    }
+
+    public void RefreshVersions()
+    {
+        ApplicationVersion = _settings.GetVersion();
+        Version? upstreamVersion = typeof(Settings).Assembly.GetName().Version;
+        XeniaManagerVersion = upstreamVersion == null
+            ? "0.0.0"
+            : $"{upstreamVersion.Major}.{upstreamVersion.Minor}.{upstreamVersion.Build}";
+        XemuVersion = GetVersionOrNotInstalled(_xemuBackend.GetInstalledVersion());
+        InstalledXeniaVersions = GetInstalledXeniaVersions();
+        HasInstalledXenia = !string.IsNullOrEmpty(InstalledXeniaVersions);
+
+        Logger.Debug<AboutPageViewModel>($"Application version: {ApplicationVersion}");
+        Logger.Debug<AboutPageViewModel>($"Upstream Xenia Manager version: {XeniaManagerVersion}");
+    }
+
     public AboutPageViewModel()
     {
         Logger.Debug<AboutPageViewModel>("AboutPageViewModel constructor called");
@@ -77,11 +131,10 @@ public partial class AboutPageViewModel : ViewModelBase
         _notificationService = App.Services.GetRequiredService<INotificationService>();
         _messageBoxService = App.Services.GetRequiredService<IMessageBoxService>();
         _settings = App.Services.GetRequiredService<Settings>();
+        _xemuBackend = App.Services.GetRequiredService<XemuBackend>();
         _releaseService = App.Services.GetRequiredService<IReleaseService>();
 
-        // Get the application version from Settings
-        ApplicationVersion = _settings.GetVersion();
-        Logger.Debug<AboutPageViewModel>($"Application version: {ApplicationVersion}");
+        RefreshVersions();
 
         // Load experimental build setting
         UseExperimentalBuilds = _settings.Settings.UpdateChecks.UseExperimentalBuild;

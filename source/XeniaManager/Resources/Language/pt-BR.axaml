@@ -1311,6 +1311,10 @@
 
     <!-- About Page -->
     <sys:String x:Key="AboutPage.App.Description">Uma ferramenta completa para gerenciar Xenia (Xbox 360) e Xemu (Xbox original). Gerencie instalações dos emuladores, bibliotecas de jogos e configurações globais ou por jogo no aplicativo desktop ou no modo Big Screen.</sys:String>
+    <sys:String x:Key="AboutPage.Version.Manager">Xenia Manager:</sys:String>
+    <sys:String x:Key="AboutPage.Version.Xemu">Xemu:</sys:String>
+    <sys:String x:Key="AboutPage.Version.Xenia">Xenia:</sys:String>
+    <sys:String x:Key="AboutPage.Version.NotInstalled">Não instalado</sys:String>
     <sys:String x:Key="AboutPage.WebsiteButton.Text">Website</sys:String>
     <sys:String x:Key="AboutPage.GithubButton.Text">GitHub</sys:String>
     <sys:String x:Key="AboutPage.CheckForUpdatesButton.Text">Verificar atualizações</sys:String>

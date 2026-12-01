@@ -1311,6 +1311,10 @@
 
     <!-- About Page -->
     <sys:String x:Key="AboutPage.App.Description">用于管理 Xenia（Xbox 360）和 Xemu（初代 Xbox）的综合工具。可在桌面应用或 Big Screen 模式下管理模拟器安装、游戏库以及全局或单个游戏设置。</sys:String>
+    <sys:String x:Key="AboutPage.Version.Manager">Xenia Manager：</sys:String>
+    <sys:String x:Key="AboutPage.Version.Xemu">Xemu：</sys:String>
+    <sys:String x:Key="AboutPage.Version.Xenia">Xenia：</sys:String>
+    <sys:String x:Key="AboutPage.Version.NotInstalled">未安装</sys:String>
     <sys:String x:Key="AboutPage.WebsiteButton.Text">网站</sys:String>
     <sys:String x:Key="AboutPage.GithubButton.Text">GitHub</sys:String>
     <sys:String x:Key="AboutPage.CheckForUpdatesButton.Text">检查更新</sys:String>

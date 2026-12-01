@@ -1313,6 +1313,10 @@
 
     <!-- About Page -->
     <sys:String x:Key="AboutPage.App.Description">A comprehensive manager for Xenia (Xbox 360) and Xemu (Original Xbox). Manage emulator installations, game libraries, and global or per-game settings in the desktop app or Big Screen.</sys:String>
+    <sys:String x:Key="AboutPage.Version.Manager">Xenia Manager:</sys:String>
+    <sys:String x:Key="AboutPage.Version.Xemu">Xemu:</sys:String>
+    <sys:String x:Key="AboutPage.Version.Xenia">Xenia:</sys:String>
+    <sys:String x:Key="AboutPage.Version.NotInstalled">Not installed</sys:String>
     <sys:String x:Key="AboutPage.WebsiteButton.Text">Website</sys:String>
     <sys:String x:Key="AboutPage.GithubButton.Text">GitHub</sys:String>
     <sys:String x:Key="AboutPage.CheckForUpdatesButton.Text">Check For Updates</sys:String>

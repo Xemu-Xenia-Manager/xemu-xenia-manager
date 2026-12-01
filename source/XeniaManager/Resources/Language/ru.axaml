@@ -1311,6 +1311,10 @@
 
     <!-- About Page -->
     <sys:String x:Key="AboutPage.App.Description">Комплексный инструмент для управления Xenia (Xbox 360) и Xemu (оригинальный Xbox). Управляйте установками эмуляторов, библиотеками игр и общими или индивидуальными настройками в настольном приложении или режиме Big Screen.</sys:String>
+    <sys:String x:Key="AboutPage.Version.Manager">Xenia Manager:</sys:String>
+    <sys:String x:Key="AboutPage.Version.Xemu">Xemu:</sys:String>
+    <sys:String x:Key="AboutPage.Version.Xenia">Xenia:</sys:String>
+    <sys:String x:Key="AboutPage.Version.NotInstalled">Не установлено</sys:String>
     <sys:String x:Key="AboutPage.WebsiteButton.Text">Веб-сайт</sys:String>
     <sys:String x:Key="AboutPage.GithubButton.Text">GitHub</sys:String>
     <sys:String x:Key="AboutPage.CheckForUpdatesButton.Text">Проверить обновления</sys:String>

@@ -134,6 +134,24 @@ jobs:
             }
           }
 
+      - name: Smoke-test release archives
+        shell: pwsh
+        run: |
+          $archiveDirectory = Join-Path $env:RUNNER_TEMP "xemu-package-smoke-$([Guid]::NewGuid().ToString('N'))"
+          New-Item -ItemType Directory -Path $archiveDirectory | Out-Null
+          try {
+            $desktopArchive = Join-Path $archiveDirectory "xemu_xenia_manager.zip"
+            $portableArchive = Join-Path $archiveDirectory "xemu_xenia_manager_portable.zip"
+            Compress-Archive -Path "publish/desktop/*" -DestinationPath $desktopArchive
+            Compress-Archive -Path "publish/portable/*" -DestinationPath $portableArchive
+            .\scripts\smoke_test_release.ps1 -ArchivePaths @($desktopArchive, $portableArchive)
+          }
+          finally {
+            if (Test-Path -LiteralPath $archiveDirectory) {
+              Remove-Item -LiteralPath $archiveDirectory -Recurse -Force
+            }
+          }
+
       - name: Upload artifact
         uses: actions/upload-artifact@v6
         with:
