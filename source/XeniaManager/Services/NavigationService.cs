@@ -26,7 +26,11 @@ public class NavigationService
     /// <summary>
     /// File name of the BigScreen companion executable, launched side-by-side.
     /// </summary>
-    private const string BigScreenExecutable = "XeniaManager.BigScreen.exe";
+    private static readonly string[] BigScreenExecutableNames =
+    [
+        AppExecutableNames.BigScreen,
+        AppExecutableNames.LegacyBigScreen
+    ];
 
     // Properties
     /// <summary>
@@ -152,10 +156,10 @@ public class NavigationService
     /// </summary>
     private static string? ResolveBigScreenPath()
     {
-        // 1. Side-by-side deployment: XeniaManager.BigScreen.exe next to this app
+        // 1. Side-by-side deployment
         string baseDirectory = AppPathResolver.BaseDirectory();
-        string sideBySide = Path.Combine(baseDirectory, BigScreenExecutable);
-        if (File.Exists(sideBySide))
+        string? sideBySide = FindBigScreenExecutable(baseDirectory);
+        if (sideBySide != null)
         {
             return sideBySide;
         }
@@ -170,10 +174,26 @@ public class NavigationService
         for (int i = 0; i < 6 && current != null; i++, current = current.Parent!)
         {
             string sibling = Path.Combine(current.FullName, "XeniaManager.BigScreen", "bin", config ?? string.Empty, tfm);
-            string siblingPath = Path.Combine(sibling, BigScreenExecutable);
-            if (File.Exists(siblingPath))
+            string? siblingPath = FindBigScreenExecutable(sibling);
+            if (siblingPath != null)
             {
                 return siblingPath;
+            }
+        }
+
+        return null;
+    }
+
+    private static string? FindBigScreenExecutable(string directory)
+    {
+        foreach (string executableName in BigScreenExecutableNames)
+        {
+            string executablePath = Path.Combine(directory, executableName);
+            if (File.Exists(executablePath) &&
+                (!File.Exists(Path.ChangeExtension(executablePath, ".runtimeconfig.json")) ||
+                 File.Exists(Path.ChangeExtension(executablePath, ".dll"))))
+            {
+                return executablePath;
             }
         }
 

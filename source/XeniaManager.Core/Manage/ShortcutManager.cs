@@ -60,8 +60,8 @@ public class ShortcutManager
         Logger.Info<ShortcutManager>($"Creating Windows shortcut for game: '{game.Title}'");
         IShellLink link = (IShellLink)new ShellLink();
 
-        // Set the target path (XeniaManager.exe)
-        string targetPath = Environment.ProcessPath ?? AppPathResolver.GetFullPath("XeniaManager.exe");
+        // Set the target path to the running Manager executable.
+        string targetPath = Environment.ProcessPath ?? AppPaths.ManagerExecutable;
         link.SetPath(targetPath);
         Logger.Debug<ShortcutManager>($"Shortcut target path set to: {targetPath}");
 

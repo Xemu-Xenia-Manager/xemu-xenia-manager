@@ -40,5 +40,13 @@ public class AppPaths
     // Logging
     public static readonly string LogsDirectory = AppPathResolver.GetFullPath("Logs");
 
-    public static readonly string ManagerExecutable = AppPathResolver.GetFullPath("XeniaManager.exe");
+    public static readonly string ManagerExecutable = ResolveManagerExecutable();
+
+    private static string ResolveManagerExecutable()
+    {
+        string managerPath = AppPathResolver.GetFullPath(AppExecutableNames.Manager);
+        return File.Exists(managerPath)
+            ? managerPath
+            : AppPathResolver.GetFullPath(AppExecutableNames.LegacyManager);
+    }
 }

@@ -230,16 +230,21 @@ public partial class AboutPageViewModel : ViewModelBase
                 string managerExecutable = AppPaths.ManagerExecutable;
                 if (File.Exists(managerExecutable))
                 {
-                    string backupPath = Path.Combine(backupDir, $"XeniaManager.exe");
+                    string backupPath = Path.Combine(backupDir, Path.GetFileName(managerExecutable));
                     File.Copy(managerExecutable, backupPath, true);
                     Logger.Info<AboutPageViewModel>($"Backed up old executable to {backupPath}");
                 }
 
                 // Back up the old BigScreen executable if it exists
-                string bigScreenExecutable = AppPathResolver.GetFullPath("XeniaManager.BigScreen.exe");
+                string bigScreenExecutable = AppPathResolver.GetFullPath(AppExecutableNames.BigScreen);
+                if (!File.Exists(bigScreenExecutable))
+                {
+                    bigScreenExecutable = AppPathResolver.GetFullPath(AppExecutableNames.LegacyBigScreen);
+                }
+
                 if (File.Exists(bigScreenExecutable))
                 {
-                    string backupPath = Path.Combine(backupDir, "XeniaManager.BigScreen.exe");
+                    string backupPath = Path.Combine(backupDir, Path.GetFileName(bigScreenExecutable));
                     File.Copy(bigScreenExecutable, backupPath, true);
                     Logger.Info<AboutPageViewModel>($"Backed up old BigScreen executable to {backupPath}");
                 }
@@ -263,7 +268,8 @@ public partial class AboutPageViewModel : ViewModelBase
                                       )
 
                                       :: Stop BigScreen if it is still running
-                                      taskkill /IM "XeniaManager.BigScreen.exe" /F >nul 2>&1
+                                      taskkill /IM "{{AppExecutableNames.BigScreen}}" /F >nul 2>&1
+                                      taskkill /IM "{{AppExecutableNames.LegacyBigScreen}}" /F >nul 2>&1
 
                                       echo Moving files...
                                       xcopy /E /I /Y "{{extractDir}}\*.*" "{{baseDir}}\"

@@ -539,7 +539,7 @@
     <sys:String x:Key="NavigationService.NoXeniaInstalled.Title">No Xenia Installed</sys:String>
     <sys:String x:Key="NavigationService.NoXeniaInstalled.Message">No Xenia installations were found. Please install Xenia first before trying to launch.</sys:String>
     <sys:String x:Key="NavigationService.BigScreenNotFound.Title">Big Screen Not Found</sys:String>
-    <sys:String x:Key="NavigationService.BigScreenNotFound.Message">Couldn't find XeniaManager.BigScreen.exe next to Xemu Xenia Manager.</sys:String>
+    <sys:String x:Key="NavigationService.BigScreenNotFound.Message">Couldn't find xemu-xenia-manager-bigscreen.exe next to Xemu Xenia Manager.</sys:String>
 
     <!-- Patch Configuration Dialog -->
     <sys:String x:Key="PatchConfigurationDialog.Title">{0} - Patches</sys:String>

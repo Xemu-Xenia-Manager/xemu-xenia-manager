@@ -537,7 +537,7 @@
     <sys:String x:Key="NavigationService.NoXeniaInstalled.Title">Nema instaliranog emulatora</sys:String>
     <sys:String x:Key="NavigationService.NoXeniaInstalled.Message">Nije pronađena nijedna instalacija Xenia emulatora. Molimo instalirajte Xenia emulator.</sys:String>
     <sys:String x:Key="NavigationService.BigScreenNotFound.Title">Veliki zaslon nije pronađen</sys:String>
-    <sys:String x:Key="NavigationService.BigScreenNotFound.Message">Nije moguće pronaći XeniaManager.BigScreen.exe pored Xemu Xenia Managera.</sys:String>
+    <sys:String x:Key="NavigationService.BigScreenNotFound.Message">Nije moguće pronaći xemu-xenia-manager-bigscreen.exe pored Xemu Xenia Managera.</sys:String>
 
     <!-- Patch Configuration Dialog -->
     <sys:String x:Key="PatchConfigurationDialog.Title">{0} - Zakrpe</sys:String>

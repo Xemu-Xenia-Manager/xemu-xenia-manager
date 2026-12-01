@@ -1,5 +1,7 @@
 namespace XeniaManager.BigScreen.Constants;
 
+using XeniaManager.Core.Constants;
+
 /// <summary>
 /// Application-level constants.
 /// </summary>
@@ -8,7 +10,9 @@ public static class AppConstants
     /// <summary>
     /// File name of the base Xenia Manager executable, launched on quit.
     /// </summary>
-    public const string BaseAppExecutable = "XeniaManager.exe";
+    public const string BaseAppExecutable = AppExecutableNames.Manager;
+
+    public const string LegacyBaseAppExecutable = AppExecutableNames.LegacyManager;
 
     /// <summary>
     /// How many games the dashboard's recent-games row shows.

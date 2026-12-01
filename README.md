@@ -71,11 +71,14 @@ Big Screen provides controller-friendly access to the Xemu library, game details
 
 ## Quickstart
 
-1. Download the [latest release](https://github.com/slohcinnhoj/xemu-xenia-manager/releases/latest/).
-2. Choose `xemu_xenia_manager.zip` if you have the .NET 10 Desktop Runtime
-   installed, or `xemu_xenia_manager_portable.zip` to include the runtime.
-3. Extract the archive and run `XeniaManager.exe`.
-4. Follow the [Quickstart guide](https://github.com/xenia-manager/xenia-manager/wiki/Quickstart) for detailed setup instructions.
+Download the latest stable release:
+
+- [Standard download](https://github.com/slohcinnhoj/xemu-xenia-manager/releases/latest/download/xemu_xenia_manager.zip) — requires the .NET 10 Desktop Runtime.
+- [Portable download](https://github.com/slohcinnhoj/xemu-xenia-manager/releases/latest/download/xemu_xenia_manager_portable.zip) — includes the runtime.
+- [All releases](https://github.com/slohcinnhoj/xemu-xenia-manager/releases) — includes experimental builds.
+
+1. Extract the archive and run `xemu-xenia-manager.exe`. To launch Big Screen directly, run `xemu-xenia-manager-bigscreen.exe`.
+2. Follow the [Xemu and Big Screen guide](docs/How%20To%20Use%20Xemu.txt) for setup and usage. For Xenia-specific setup, see the [Xenia Quickstart guide](https://github.com/xenia-manager/xenia-manager/wiki/Quickstart).
 
 Both downloads include the desktop and Big Screen apps. Manager data is stored
 alongside the extracted executables; Xemu settings and EEPROM remain under
@@ -143,14 +146,20 @@ We welcome contributions! Please read our [Contributing Guide](docs/CONTRIBUTING
 ### Libraries Used
 
 - [Avalonia UI](https://avaloniaui.net/) – cross-platform UI framework
+- [Avalonia.Controls.ColorPicker](https://www.nuget.org/packages/Avalonia.Controls.ColorPicker) – Avalonia color-picker controls
+- [Avalonia.Fonts.Inter](https://www.nuget.org/packages/Avalonia.Fonts.Inter) and [Avalonia.Themes.Fluent](https://www.nuget.org/packages/Avalonia.Themes.Fluent) – font and theme packages for Avalonia
+- [AvaloniaUI.DiagnosticsSupport](https://www.nuget.org/packages/AvaloniaUI.DiagnosticsSupport) – Avalonia diagnostics support in Debug builds
 - [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) – MVVM framework for .NET
-- [FluentAvalonia](https://github.com/amwx/FluentAvalonia/) – Fluent Design controls for Avalonia
-- [FluentIcons](https://github.com/davidxuang/FluentIcons) – Fluent Design icon library
+- [FluentAvaloniaUI](https://github.com/amwx/FluentAvalonia/) – Fluent Design controls for Avalonia
+- [FluentIcons.Avalonia.Fluent](https://github.com/davidxuang/FluentIcons) – Fluent Design icon library
 - [Microsoft.Extensions.DependencyInjection](https://github.com/dotnet/runtime) – dependency injection container
 - [NLog](https://github.com/NLog/NLog) – logging and diagnostics
 - [ppy.SDL3-CS](https://github.com/ppy/SDL3-CS) – SDL3 bindings for gamepad input support
+- [SkiaSharp](https://github.com/mono/SkiaSharp) – image decoding, resizing, and encoding
 - [SharpCompress](https://github.com/adamhathcock/sharpcompress) – archive compression handling
 - [System.IO.Hashing](https://learn.microsoft.com/en-us/dotnet/api/system.io.hashing) – fast hashing algorithms (XxHash)
+- [Tomlyn](https://github.com/xoofx/Tomlyn) – TOML parsing and serialization for Xemu configuration
+- [Tmds.DBus.Protocol](https://github.com/tmds/Tmds.DBus) – D-Bus protocol library declared by the Core project
 - [TweenAvalonia](https://github.com/SBUplakankus/tween-avalonia) – programmatic tween animations for Avalonia
 - [ZstdSharp.Port](https://github.com/oleg-st/ZstdSharp) – Zstandard compression for .NET
 

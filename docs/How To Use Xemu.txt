@@ -154,10 +154,12 @@ folders are retained. No files are deleted.
 
 5. BIG SCREEN MODE
 
-Open Big Screen from the main app's left navigation. To start there each time,
-turn on Start in Big Screen in the manager's General Settings. Install Xemu,
-configure its system files, and add game folders in the desktop app first. Big
-Screen uses the same Xemu installation, saved library folders, and settings.
+Open Big Screen from the main app's left navigation, or launch
+xemu-xenia-manager-bigscreen.exe from the extracted release folder. To start
+there each time, turn on Start in Big Screen in the manager's General Settings.
+Install Xemu, configure its system files, and add game folders in the desktop
+app first. Big Screen uses the same Xemu installation, saved library folders,
+and settings.
 
 Dashboard
 - The recent-games row shows up to eight most recently played games, mixed

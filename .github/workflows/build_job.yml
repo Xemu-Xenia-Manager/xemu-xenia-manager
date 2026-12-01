@@ -95,6 +95,45 @@ jobs:
           -o publish/portable
           source/XeniaManager.BigScreen/XeniaManager.BigScreen.csproj
 
+      - name: Rename release executables
+        shell: pwsh
+        run: |
+          Move-Item publish/desktop/XeniaManager.exe publish/desktop/xemu-xenia-manager.exe
+          Move-Item publish/desktop/XeniaManager.BigScreen.exe publish/desktop/xemu-xenia-manager-bigscreen.exe
+          Move-Item publish/portable/XeniaManager.exe publish/portable/xemu-xenia-manager.exe
+          Move-Item publish/portable/XeniaManager.BigScreen.exe publish/portable/xemu-xenia-manager-bigscreen.exe
+
+      - name: Publish compatibility launchers
+        shell: pwsh
+        run: |
+          dotnet publish -c Release -r win-x64 --self-contained true `
+            -p:PublishAot=true `
+            -o publish/compatibility `
+            source/XeniaManager.CompatibilityLauncher/XeniaManager.CompatibilityLauncher.csproj
+
+          $launcher = "publish/compatibility/XeniaManager.CompatibilityLauncher.exe"
+          Copy-Item $launcher publish/desktop/XeniaManager.exe
+          Copy-Item $launcher publish/desktop/XeniaManager.BigScreen.exe
+          Copy-Item $launcher publish/portable/XeniaManager.exe
+          Copy-Item $launcher publish/portable/XeniaManager.BigScreen.exe
+
+      - name: Verify release executables
+        shell: pwsh
+        run: |
+          $expected = @(
+            "xemu-xenia-manager.exe",
+            "xemu-xenia-manager-bigscreen.exe",
+            "XeniaManager.exe",
+            "XeniaManager.BigScreen.exe"
+          )
+          foreach ($directory in @("publish/desktop", "publish/portable")) {
+            foreach ($name in $expected) {
+              if (-not (Test-Path (Join-Path $directory $name))) {
+                throw "Expected executable not found: $directory/$name"
+              }
+            }
+          }
+
       - name: Upload artifact
         uses: actions/upload-artifact@v6
         with:

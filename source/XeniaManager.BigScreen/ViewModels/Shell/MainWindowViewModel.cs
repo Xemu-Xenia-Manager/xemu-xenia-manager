@@ -153,7 +153,24 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         get
         {
-            return Process.GetProcessesByName(Path.GetFileNameWithoutExtension(AppConstants.BaseAppExecutable)).Length > 0;
+            return IsProcessRunning(AppConstants.BaseAppExecutable) ||
+                   IsProcessRunning(AppConstants.LegacyBaseAppExecutable);
+        }
+    }
+
+    private static bool IsProcessRunning(string executableName)
+    {
+        Process[] processes = Process.GetProcessesByName(Path.GetFileNameWithoutExtension(executableName));
+        try
+        {
+            return processes.Length > 0;
+        }
+        finally
+        {
+            foreach (Process process in processes)
+            {
+                process.Dispose();
+            }
         }
     }
 

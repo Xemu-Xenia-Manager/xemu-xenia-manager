@@ -110,7 +110,7 @@
     <sys:String x:Key="Settings.Hint.Select">Select</sys:String>
 
     <!-- Splash screen -->
-    <sys:String x:Key="Splash.Title">Xenia Big Screen</sys:String>
+    <sys:String x:Key="Splash.Title">Xemu Xenia Big Screen</sys:String>
     <sys:String x:Key="Splash.Loading">Loading…</sys:String>
     <sys:String x:Key="Splash.LoadingProfile">Loading Profile</sys:String>
     <sys:String x:Key="Splash.LoadingSettings">Loading Settings</sys:String>

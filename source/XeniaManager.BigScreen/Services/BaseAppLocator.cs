@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using XeniaManager.BigScreen.Constants;
+using XeniaManager.Core.Constants;
 
 namespace XeniaManager.BigScreen.Services;
 
@@ -37,11 +38,11 @@ public static class BaseAppLocator
 
     /// <summary>
     /// Resolves the base directory from a side-by-side deployment
-    /// (XeniaManager.exe next to BigScreen.exe).
+    /// (the desktop Manager next to Big Screen).
     /// </summary>
     private static string? ResolveSideBySide(string exeDirectory)
     {
-        if (File.Exists(Path.Combine(exeDirectory, AppConstants.BaseAppExecutable)))
+        if (HasBaseAppExecutable(exeDirectory))
         {
             return exeDirectory;
         }
@@ -65,7 +66,7 @@ public static class BaseAppLocator
         for (int i = 0; i < MaxParentWalkDepth && current != null; i++, current = current.Parent)
         {
             string sibling = Path.Combine(current.FullName, "XeniaManager", "bin", config ?? string.Empty, tfm);
-            if (File.Exists(Path.Combine(sibling, AppConstants.BaseAppExecutable)))
+            if (HasBaseAppExecutable(sibling))
             {
                 return sibling;
             }
@@ -94,4 +95,8 @@ public static class BaseAppLocator
 
         return ResolveSideBySide(exeDirectory) ?? ResolveDevLayout(exeDirectory);
     }
+
+    private static bool HasBaseAppExecutable(string directory) =>
+        File.Exists(Path.Combine(directory, AppConstants.BaseAppExecutable)) ||
+        File.Exists(Path.Combine(directory, AppConstants.LegacyBaseAppExecutable));
 }

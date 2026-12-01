@@ -30,12 +30,22 @@ The project is organized into the following projects:
 
 - **XeniaManager**: Main application project containing Views, ViewModels, and UI-related logic
 - **XeniaManager.BigScreen**: Fullscreen application project for TV/big-screen usage
+- **XeniaManager.Xemu**: Xemu backend, configuration, library, and metadata logic shared by the apps
 - **XeniaManager.Core**: Core library containing business logic, services, and utilities
 - **XeniaManager.Database**: Online database clients and their models for Xbox, compatibility, patches and optimized settings
 - **XeniaManager.Files**: File format parsers and their models for Xbox/Xenia file types (ISO, XEX, STFS, GPD, ZAR, etc.)
 - **XeniaManager.Logging**: Logging infrastructure built on NLog
+- **XeniaManager.CompatibilityLauncher**: Legacy executable-name launchers for existing shortcuts
 
-All core logic should be placed in the appropriate library (**XeniaManager.Core**, **XeniaManager.Database**, **XeniaManager.Files** or **XeniaManager.Logging**) to facilitate easier implementation of features across different UI platforms (Desktop App, Fullscreen App, etc.).
+All core logic should be placed in the appropriate library (**XeniaManager.Core**, **XeniaManager.Xemu**, **XeniaManager.Database**, **XeniaManager.Files** or **XeniaManager.Logging**) to facilitate easier implementation of features across different UI platforms (Desktop App, Fullscreen App, etc.).
+
+### Xemu Development
+
+- Keep Xemu-specific backend, configuration, library, and metadata logic in **XeniaManager.Xemu**. The desktop and Big Screen apps should share that logic rather than implementing separate Xemu settings paths.
+- Use the Xemu backend for global and per-game TOML operations. Global settings live in `%LOCALAPPDATA%\Xemu-Xenia-manager\xemu\xemu.toml`; per-game files store overrides, with global values remaining the fallback.
+- Preserve existing configuration data and system-file path behavior when changing settings, defaults, or serialization. Avoid writing directly to Xemu TOML from UI code.
+- When changing Xemu settings or library behavior, verify it in both the desktop app and Big Screen, including per-game overrides and reset behavior.
+- Keep user-facing Xemu instructions current in [How To Use Xemu.txt](How%20To%20Use%20Xemu.txt).
 
 ---
 
