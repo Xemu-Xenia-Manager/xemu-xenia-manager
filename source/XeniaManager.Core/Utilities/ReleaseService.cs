@@ -120,6 +120,8 @@ public sealed class ReleaseService : IReleaseService
         {
             Timeout = Timeout
         };
+        _httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("XemuXeniaManager/1.0");
+        _httpClient.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
         Logger.Debug<ReleaseService>($"Initialized HTTP client with {Timeout.TotalSeconds}s timeout");
     }
 
@@ -248,8 +250,12 @@ public sealed class ReleaseService : IReleaseService
             if (manifest != null)
             {
                 Logger.Debug<ReleaseService>("Successfully fetched manifest data, building cache");
-                // Parse the manifest data and update the cache
-                _current = BuildCache(manifest);
+                ReleaseCache cache = BuildCache(manifest);
+                (ManagerBuild? Stable, ManagerBuild? Experimental) managerBuilds =
+                    await TryFetchManagerBuildsAsync();
+                cache.XeniaManagerStable = managerBuilds.Stable;
+                cache.XeniaManagerExperimental = managerBuilds.Experimental;
+                _current = cache;
                 _lastFetch = DateTimeOffset.UtcNow;
 
                 Logger.Info<ReleaseService>("Manifest cache updated successfully");
@@ -312,12 +318,117 @@ public sealed class ReleaseService : IReleaseService
         return null;
     }
 
+    private async Task<(ManagerBuild? Stable, ManagerBuild? Experimental)> TryFetchManagerBuildsAsync()
+    {
+        try
+        {
+            using HttpResponseMessage response = await _httpClient.GetAsync(Urls.XeniaManagerReleasesApi);
+            if (!response.IsSuccessStatusCode)
+            {
+                Logger.Warning<ReleaseService>(
+                    $"Failed to fetch Xenia Manager releases, status code: {response.StatusCode}");
+                return (null, null);
+            }
+
+            await using Stream stream = await response.Content.ReadAsStreamAsync();
+            using JsonDocument releases = await JsonDocument.ParseAsync(stream);
+            return BuildManagerBuilds(releases);
+        }
+        catch (HttpRequestException ex)
+        {
+            Logger.Warning<ReleaseService>($"Failed to request Xenia Manager releases: {ex.Message}");
+        }
+        catch (TaskCanceledException ex)
+        {
+            Logger.Warning<ReleaseService>($"Timed out fetching Xenia Manager releases: {ex.Message}");
+        }
+        catch (JsonException ex)
+        {
+            Logger.Warning<ReleaseService>($"Failed to parse Xenia Manager releases: {ex.Message}");
+        }
+
+        return (null, null);
+    }
+
+    private static (ManagerBuild? Stable, ManagerBuild? Experimental) BuildManagerBuilds(JsonDocument doc)
+    {
+        JsonElement releases = doc.RootElement;
+        if (releases.ValueKind != JsonValueKind.Array)
+        {
+            Logger.Warning<ReleaseService>("Xenia Manager releases response was not an array");
+            return (null, null);
+        }
+
+        ManagerBuild? stable = null;
+        ManagerBuild? experimental = null;
+
+        foreach (JsonElement release in releases.EnumerateArray())
+        {
+            if (release.ValueKind != JsonValueKind.Object)
+            {
+                continue;
+            }
+
+            bool isDraft = release.TryGetProperty("draft", out JsonElement draft) &&
+                           draft.ValueKind == JsonValueKind.True;
+            if (isDraft)
+            {
+                continue;
+            }
+
+            bool isExperimental = release.TryGetProperty("prerelease", out JsonElement prerelease) &&
+                                  prerelease.ValueKind == JsonValueKind.True;
+            if ((isExperimental && experimental != null) || (!isExperimental && stable != null))
+            {
+                continue;
+            }
+
+            if (!release.TryGetProperty("tag_name", out JsonElement tag) ||
+                tag.ValueKind != JsonValueKind.String ||
+                string.IsNullOrWhiteSpace(tag.GetString()) ||
+                !release.TryGetProperty("assets", out JsonElement assets) ||
+                assets.ValueKind != JsonValueKind.Array)
+            {
+                continue;
+            }
+
+            foreach (JsonElement asset in assets.EnumerateArray())
+            {
+                if (!asset.TryGetProperty("name", out JsonElement name) ||
+                    name.ValueKind != JsonValueKind.String ||
+                    name.GetString() != Urls.XeniaManagerReleaseArchive ||
+                    !asset.TryGetProperty("browser_download_url", out JsonElement url) ||
+                    url.ValueKind != JsonValueKind.String ||
+                    string.IsNullOrWhiteSpace(url.GetString()))
+                {
+                    continue;
+                }
+
+                ManagerBuild build = new ManagerBuild(tag.GetString()!, url.GetString()!);
+                if (isExperimental)
+                {
+                    experimental = build;
+                }
+                else
+                {
+                    stable = build;
+                }
+
+                break;
+            }
+        }
+
+        Logger.Info<ReleaseService>(
+            $"Found own Manager releases: stable={(stable != null ? stable.Version : "none")}, " +
+            $"experimental={(experimental != null ? experimental.Version : "none")}");
+        return (stable, experimental);
+    }
+
     /// <summary>
-    /// Builds a ManifestCache object from the parsed JSON manifest document
-    /// Extracts information for various Xenia and Xenia Manager releases
+    /// Builds a release cache from the parsed Xenia emulator manifest.
     /// </summary>
     /// <param name="doc">The parsed JSON document containing manifest data</param>
-    /// <returns>A populated ManifestCache object</returns>
+    /// <returns>A populated release cache</returns>
     private static ReleaseCache BuildCache(JsonDocument doc)
     {
         Logger.Debug<ReleaseService>("Building manifest cache from JSON document");
@@ -349,45 +460,9 @@ public sealed class ReleaseService : IReleaseService
             return build;
         }
 
-        // Helper function to extract manager build information (tag_name and url only)
-        ManagerBuild? GetManagerBuild(JsonElement elem)
-        {
-            if (!elem.TryGetProperty("tag_name", out JsonElement tagProp) ||
-                !elem.TryGetProperty("url", out JsonElement urlProp))
-            {
-                Logger.Warning<ReleaseService>("Failed to extract required properties from manager build element");
-                return null;
-            }
-
-            ManagerBuild build = new ManagerBuild(tagProp.GetString() ?? "", urlProp.GetString() ?? "");
-            Logger.Debug<ReleaseService>($"Parsed manager build: {build.Version}");
-            return build;
-        }
-
         // Initialize the cache object
         ReleaseCache cache = new ReleaseCache();
         Logger.Debug<ReleaseService>("Initialized empty manifest cache");
-
-        // Extract Xenia Manager version information from the xenia_manager section
-        if (root.TryGetProperty("xenia_manager", out JsonElement xeniaManager))
-        {
-            Logger.Debug<ReleaseService>("Processing xenia_manager section of manifest");
-
-            // Extract Xenia Manager Stable information
-            if (xeniaManager.TryGetProperty("stable", out JsonElement stable))
-            {
-                cache.XeniaManagerStable = GetManagerBuild(stable);
-                Logger.Debug<ReleaseService>($"Added stable manager version: {(cache.XeniaManagerStable != null ? cache.XeniaManagerStable.Version : "null")}");
-            }
-
-            // Extract Xenia Manager Experimental information
-            if (xeniaManager.TryGetProperty("experimental", out JsonElement experimental))
-            {
-                cache.XeniaManagerExperimental = GetManagerBuild(experimental);
-                Logger.Debug<ReleaseService>(
-                    $"Added experimental manager version: {(cache.XeniaManagerExperimental != null ? cache.XeniaManagerExperimental.Version : "null")}");
-            }
-        }
 
         // Extract Xenia emulator release information from the xenia section
         if (root.TryGetProperty("xenia", out JsonElement xenia))

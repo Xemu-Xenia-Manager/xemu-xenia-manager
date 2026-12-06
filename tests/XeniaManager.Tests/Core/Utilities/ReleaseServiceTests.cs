@@ -19,7 +19,7 @@ public class ReleaseServiceTests
                                                     },
                                                     "experimental": {
                                                       "tag_name": "v1.1.0-exp",
-                                                      "url": "https://github.com/xenia-manager/experimental-builds/releases/download/v1.1.0-exp/xenia_manager.zip"
+                                                      "url": "https://example.com/legacy-experimental.zip"
                                                     }
                                                   },
                                                   "xenia": {
@@ -182,13 +182,8 @@ public class ReleaseServiceTests
 
         // Assert
         Assert.That(cache, Is.Not.Null);
-        Assert.That(cache!.XeniaManagerStable, Is.Not.Null);
-        Assert.That(cache.XeniaManagerStable!.Version, Is.EqualTo("v1.0.0"));
-        Assert.That(cache.XeniaManagerStable!.Url, Is.EqualTo("https://github.com/xenia-manager/xenia-manager/releases/download/v1.0.0/xenia_manager.zip"));
-        Assert.That(cache.XeniaManagerExperimental, Is.Not.Null);
-        Assert.That(cache.XeniaManagerExperimental!.Version, Is.EqualTo("v1.1.0-exp"));
-        Assert.That(cache.XeniaManagerExperimental!.Url,
-            Is.EqualTo("https://github.com/xenia-manager/experimental-builds/releases/download/v1.1.0-exp/xenia_manager.zip"));
+        Assert.That(cache!.XeniaManagerStable, Is.Null);
+        Assert.That(cache.XeniaManagerExperimental, Is.Null);
         Assert.That(cache.XeniaCanary, Is.Not.Null);
         Assert.That(cache.XeniaCanary!.TagName, Is.EqualTo("v2.0.0-canary"));
         Assert.That(cache.NetplayStable, Is.Not.Null);
@@ -199,6 +194,63 @@ public class ReleaseServiceTests
         Assert.That(cache.MousehookStandard!.TagName, Is.EqualTo("v1.4.0-mousehook-standard"));
         Assert.That(cache.MousehookNetplay, Is.Not.Null);
         Assert.That(cache.MousehookNetplay!.TagName, Is.EqualTo("v1.3.0-mousehook-netplay"));
+    }
+
+    [Test]
+    public void BuildManagerBuilds_WithPublishedReleases_SelectsOwnChannelArchives()
+    {
+        string releasesJson = """
+                              [
+                                {
+                                  "tag_name": "2026-11-29-a1b2c3d-exp",
+                                  "draft": true,
+                                  "prerelease": true,
+                                  "assets": [
+                                    {
+                                      "name": "xemu_xenia_manager.zip",
+                                      "browser_download_url": "https://example.com/draft.zip"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "tag_name": "2026-11-28-b2c3d4e-exp",
+                                  "draft": false,
+                                  "prerelease": true,
+                                  "assets": [
+                                    {
+                                      "name": "xemu_xenia_manager_portable.zip",
+                                      "browser_download_url": "https://example.com/portable.zip"
+                                    },
+                                    {
+                                      "name": "xemu_xenia_manager.zip",
+                                      "browser_download_url": "https://example.com/experimental.zip"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "tag_name": "2026-11-27-c3d4e5f",
+                                  "draft": false,
+                                  "prerelease": false,
+                                  "assets": [
+                                    {
+                                      "name": "xemu_xenia_manager.zip",
+                                      "browser_download_url": "https://example.com/stable.zip"
+                                    }
+                                  ]
+                                }
+                              ]
+                              """;
+        using JsonDocument jsonDoc = JsonDocument.Parse(releasesJson);
+        MethodInfo? parser = typeof(ReleaseService)
+            .GetMethod("BuildManagerBuilds", BindingFlags.NonPublic | BindingFlags.Static);
+
+        (ManagerBuild? Stable, ManagerBuild? Experimental) builds =
+            ((ManagerBuild? Stable, ManagerBuild? Experimental))parser!.Invoke(null, [jsonDoc])!;
+
+        Assert.That(builds.Stable!.Version, Is.EqualTo("2026-11-27-c3d4e5f"));
+        Assert.That(builds.Stable.Url, Is.EqualTo("https://example.com/stable.zip"));
+        Assert.That(builds.Experimental!.Version, Is.EqualTo("2026-11-28-b2c3d4e-exp"));
+        Assert.That(builds.Experimental.Url, Is.EqualTo("https://example.com/experimental.zip"));
     }
 
     [Test]
@@ -231,9 +283,8 @@ public class ReleaseServiceTests
 
         // Assert
         Assert.That(cache, Is.Not.Null);
-        Assert.That(cache!.XeniaManagerStable, Is.Not.Null);
-        Assert.That(cache.XeniaManagerStable!.Version, Is.EqualTo("v1.0.0"));
-        Assert.That(cache.XeniaManagerStable!.Url, Is.EqualTo("https://github.com/xenia-manager/xenia-manager/releases/download/v1.0.0/xenia_manager.zip"));
+        Assert.That(cache!.XeniaManagerStable, Is.Null);
+        Assert.That(cache.XeniaManagerExperimental, Is.Null);
         // The canary build should be null because the date is invalid
         Assert.That(cache.XeniaCanary, Is.Null);
     }

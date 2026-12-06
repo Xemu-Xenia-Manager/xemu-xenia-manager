@@ -32,7 +32,7 @@ jobs:
           path: xenia_manager
 
       - name: Package
-        run: Compress-Archive -Path .\xenia_manager\* -DestinationPath .\xenia_manager.zip
+        run: Compress-Archive -Path .\xenia_manager\* -DestinationPath .\xemu_xenia_manager.zip
 
       - name: Setup Python
         uses: actions/setup-python@v6
@@ -45,9 +45,9 @@ jobs:
         if: inputs.release_type == 'experimental'
         uses: octokit/request-action@v2.x
         with:
-          route: GET /repos/xenia-manager/experimental-builds/releases/latest
+          route: GET /repos/${{ github.repository }}/releases?per_page=100
         env:
-          GITHUB_TOKEN: ${{ secrets.REPO_ACCESS_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
         continue-on-error: true
 
       - name: Generate experimental changelog
@@ -61,9 +61,12 @@ jobs:
             $jsonData = @'
           ${{ steps.get_experimental_release.outputs.data }}
           '@
-            $releaseData = $jsonData | ConvertFrom-Json
-            if ($releaseData.tag_name -match '(\d{4}-\d{2}-\d{2})-([a-f0-9]{7})') {
-              $lastCommitSha = $matches[2]
+            $releases = $jsonData | ConvertFrom-Json
+            $latestExperimentalRelease = $releases |
+              Where-Object { $_.prerelease -and -not $_.draft } |
+              Select-Object -First 1
+            if ($latestExperimentalRelease -and $latestExperimentalRelease.tag_name -match '\d{4}-\d{2}-\d{2}-([a-f0-9]{7})-exp$') {
+              $lastCommitSha = $matches[1]
             }
           }
           python ./scripts/generate_changelog.py $lastCommitSha --debug
@@ -73,30 +76,10 @@ jobs:
         if: inputs.release_type == 'experimental'
         uses: octokit/request-action@v2.x
         with:
-          route: GET /repos/xenia-manager/experimental-builds/releases/tags/${{ inputs.version_tag }}
+          route: GET /repos/${{ github.repository }}/releases/tags/${{ inputs.version_tag }}
         env:
-          GITHUB_TOKEN: ${{ secrets.REPO_ACCESS_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
         continue-on-error: true
-
-      - name: Update commit SHA in experimental-builds repo
-        if: inputs.release_type == 'experimental'
-        shell: pwsh
-        env:
-          REPO_ACCESS_TOKEN: ${{ secrets.REPO_ACCESS_TOKEN }}
-        run: |
-          if ([string]::IsNullOrWhiteSpace($env:REPO_ACCESS_TOKEN)) {
-            throw "Set the REPO_ACCESS_TOKEN repository secret with write access to xenia-manager/experimental-builds."
-          }
-          git clone --depth 1 https://github.com/xenia-manager/experimental-builds.git temp-repo
-          cd temp-repo
-          git config user.email "214508751+xeniamanager-ci@users.noreply.github.com"
-          git config user.name "xeniamanager-ci"
-          echo "${{ inputs.commit_sha_short }}" > latest_build_commit.txt
-          git add latest_build_commit.txt
-          if (-not (git diff --staged --quiet)) {
-            git commit -m "Update latest build commit SHA: ${{ inputs.commit_sha_short }}"
-            git push "https://x-access-token:$($env:REPO_ACCESS_TOKEN)@github.com/xenia-manager/experimental-builds.git" main
-          }
 
       # Stable release
       - name: Get latest stable release
@@ -135,13 +118,13 @@ jobs:
         if: inputs.release_type == 'experimental' && steps.check_experimental_release.outputs.status != '200'
         uses: softprops/action-gh-release@v2
         with:
-          token: ${{ secrets.REPO_ACCESS_TOKEN }}
-          repository: xenia-manager/experimental-builds
+          token: ${{ github.token }}
           tag_name: ${{ inputs.version_tag }}
-          name: ${{ inputs.version_tag }}
+          name: Experimental ${{ inputs.version_tag }}
           body: ${{ env.CHANGELOG }}
-          make_latest: true
-          files: xenia_manager.zip
+          prerelease: true
+          make_latest: false
+          files: xemu_xenia_manager.zip
 
       - name: Create stable release
         if: inputs.release_type == 'stable'
@@ -152,4 +135,4 @@ jobs:
           name: Version ${{ inputs.version_tag }}
           body: ${{ env.CHANGELOG }}
           draft: true
-          files: xenia_manager.zip
+          files: xemu_xenia_manager.zip
