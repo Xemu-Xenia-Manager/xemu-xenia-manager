@@ -204,7 +204,7 @@ public partial class XemuPerGameSettingsPageViewModel : ObservableObject
         }
 
         // Try as Name
-        var (rating, titleId) = _metadata.GetCompatibility(input);
+        (string? rating, string? titleId) = _metadata.GetCompatibility(input);
         if (titleId != null)
         {
             _game.TitleId = titleId;

@@ -81,7 +81,7 @@ public partial class XemuSettingsPageViewModel : ObservableObject
 
     private async Task LoadSettingsAsync()
     {
-        var config = await _backend.ReadGlobalConfigAsync();
+        Dictionary<string, object>? config = await _backend.ReadGlobalConfigAsync();
         if (config == null)
         {
             return;

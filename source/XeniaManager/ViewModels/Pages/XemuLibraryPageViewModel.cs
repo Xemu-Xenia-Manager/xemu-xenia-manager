@@ -34,9 +34,9 @@ public partial class XemuLibraryPageViewModel : ObservableObject
         _backend = App.Services.GetRequiredService<XemuBackend>();
         _metadata = new XemuMetadata();
 
-        var config = _backend.ReadGlobalConfigAsync().Result;
+        Dictionary<string, object>? config = _backend.ReadGlobalConfigAsync().Result;
         string? coversDir = null;
-        if (config != null && config.TryGetValue("general.covers_dir", out var cd))
+        if (config != null && config.TryGetValue("general.covers_dir", out object? cd))
         {
             coversDir = cd?.ToString();
         }
@@ -74,7 +74,7 @@ public partial class XemuLibraryPageViewModel : ObservableObject
 
             foreach (GameEntry game in _allGames)
             {
-                var (rating, titleId) = _metadata.GetCompatibility(game.Name);
+                (string? rating, string? titleId) = _metadata.GetCompatibility(game.Name);
                 game.CompatibilityStatus = rating;
                 game.TitleId = titleId;
                 game.BoxArtPath = _metadata.GetBoxArtPath(game.Name);
@@ -116,14 +116,14 @@ public partial class XemuLibraryPageViewModel : ObservableObject
             return;
         }
 
-        TopLevel? topLevel = Avalonia.Controls.TopLevel.GetTopLevel(window);
+        TopLevel? topLevel = TopLevel.GetTopLevel(window);
         if (topLevel == null)
         {
             return;
         }
 
         IReadOnlyList<IStorageFolder>? folders = await topLevel.StorageProvider.OpenFolderPickerAsync(
-            new Avalonia.Platform.Storage.FolderPickerOpenOptions
+            new FolderPickerOpenOptions
             {
                 Title = "Select Xemu Games Folder",
                 AllowMultiple = false
@@ -242,7 +242,7 @@ public partial class XemuLibraryPageViewModel : ObservableObject
             game.BoxArtPath = _metadata.GetBoxArtPath(game.Name);
         }
 
-        var (rating, titleId) = _metadata.GetCompatibility(game.Name);
+        (string? rating, string? titleId) = _metadata.GetCompatibility(game.Name);
         if (rating != null)
         {
             game.CompatibilityStatus = rating;

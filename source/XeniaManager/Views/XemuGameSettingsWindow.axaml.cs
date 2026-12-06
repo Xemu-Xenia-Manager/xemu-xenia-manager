@@ -27,9 +27,9 @@ public partial class XemuGameSettingsWindow : Window
     {
         try
         {
-            var config = await _backend.ReadPerGameConfigAsync(_game);
+            Dictionary<string, object> config = await _backend.ReadPerGameConfigAsync(_game);
 
-            if (config.TryGetValue("display.quality.surface_scale", out var scale))
+            if (config.TryGetValue("display.quality.surface_scale", out object? scale))
             {
                 ResolutionScale.SelectedItem = scale?.ToString();
             }
@@ -38,7 +38,7 @@ public partial class XemuGameSettingsWindow : Window
                 ResolutionScale.SelectedItem = "2";
             }
 
-            if (config.TryGetValue("perf.hard_fpu", out var fpu))
+            if (config.TryGetValue("perf.hard_fpu", out object? fpu))
             {
                 HardFpu.IsChecked = fpu is bool b && b;
             }
@@ -47,7 +47,7 @@ public partial class XemuGameSettingsWindow : Window
                 HardFpu.IsChecked = true;
             }
 
-            if (config.TryGetValue("display.window.fullscreen_on_startup", out var fs))
+            if (config.TryGetValue("display.window.fullscreen_on_startup", out object? fs))
             {
                 Fullscreen.IsChecked = fs is bool b && b;
             }
@@ -56,7 +56,7 @@ public partial class XemuGameSettingsWindow : Window
                 Fullscreen.IsChecked = false;
             }
 
-            if (config.TryGetValue("display.window.vsync", out var vs))
+            if (config.TryGetValue("display.window.vsync", out object? vs))
             {
                 VSync.IsChecked = vs is bool b && b;
             }
@@ -65,7 +65,7 @@ public partial class XemuGameSettingsWindow : Window
                 VSync.IsChecked = true;
             }
 
-            if (config.TryGetValue("display.filtering", out var filt))
+            if (config.TryGetValue("display.filtering", out object? filt))
             {
                 Filtering.SelectedItem = filt?.ToString();
             }
@@ -74,7 +74,7 @@ public partial class XemuGameSettingsWindow : Window
                 Filtering.SelectedItem = "linear";
             }
 
-            if (config.TryGetValue("audio.volume_limit", out var vol))
+            if (config.TryGetValue("audio.volume_limit", out object? vol))
             {
                 VolumeLimit.SelectedItem = vol?.ToString();
             }
