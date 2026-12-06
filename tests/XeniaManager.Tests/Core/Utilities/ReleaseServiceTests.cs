@@ -15,11 +15,11 @@ public class ReleaseServiceTests
                                                   "xenia_manager": {
                                                     "stable": {
                                                       "tag_name": "v1.0.0",
-                                                      "url": "https://github.com/xenia-manager/xenia-manager/releases/download/v1.0.0/xenia_manager.zip"
+                                                      "url": "https://github.com/Xemu-Xenia-Manager/xemu-xenia-manager/releases/download/v1.0.0/xemu_xenia_manager.zip"
                                                     },
                                                     "experimental": {
                                                       "tag_name": "v1.1.0-exp",
-                                                      "url": "https://github.com/xenia-manager/experimental-builds/releases/download/v1.1.0-exp/xenia_manager.zip"
+                                                      "url": "https://github.com/Xemu-Xenia-Manager/xemu-xenia-manager/releases/download/v1.1.0-exp/xemu_xenia_manager.zip"
                                                     }
                                                   },
                                                   "xenia": {

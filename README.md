@@ -1,8 +1,8 @@
 # Xemu Xenia Manager
 
-[![Latest Release](docs/badges/latest-release.svg)](https://github.com/slohcinnhoj/xemu-xenia-manager/releases)
-[![Total Downloads](docs/badges/total-downloads.svg)](https://github.com/slohcinnhoj/xemu-xenia-manager/releases)
-[![Latest Release Downloads](docs/badges/latest-release-downloads.svg)](https://github.com/slohcinnhoj/xemu-xenia-manager/releases)
+[![Latest Release](docs/badges/latest-release.svg)](https://github.com/Xemu-Xenia-Manager/xemu-xenia-manager/releases)
+[![Total Downloads](docs/badges/total-downloads.svg)](https://github.com/Xemu-Xenia-Manager/xemu-xenia-manager/releases)
+[![Latest Release Downloads](docs/badges/latest-release-downloads.svg)](https://github.com/Xemu-Xenia-Manager/xemu-xenia-manager/releases)
 
 > **Note:** This project is **not affiliated** with the official [Xenia Team](https://xenia.jp/) or the official [Xemu Team](https://xemu.app/).
 
@@ -74,9 +74,9 @@ Big Screen provides controller-friendly access to the Xemu library, game details
 
 Download the latest stable release:
 
-- [Standard download](https://github.com/slohcinnhoj/xemu-xenia-manager/releases/latest/download/xemu_xenia_manager.zip) — requires the .NET 10 runtime.
-- [Portable download](https://github.com/slohcinnhoj/xemu-xenia-manager/releases/latest/download/xemu_xenia_manager_portable.zip) — includes the runtime.
-- [All releases](https://github.com/slohcinnhoj/xemu-xenia-manager/releases) — includes experimental builds.
+- [Standard download](https://github.com/Xemu-Xenia-Manager/xemu-xenia-manager/releases/latest/download/xemu_xenia_manager.zip) — requires the .NET 10 runtime.
+- [Portable download](https://github.com/Xemu-Xenia-Manager/xemu-xenia-manager/releases/latest/download/xemu_xenia_manager_portable.zip) — includes the runtime.
+- [All releases](https://github.com/Xemu-Xenia-Manager/xemu-xenia-manager/releases) — includes experimental builds.
 
 1. Extract the archive and run `xemu-xenia-manager.exe`. To launch Big Screen directly, run `xemu-xenia-manager-bigscreen.exe`.
 2. Follow the [Xemu and Big Screen guide](docs/howtouse.txt) for setup and usage. For Xenia-specific setup, see the [Xenia Quickstart guide](https://github.com/xenia-manager/xenia-manager/wiki/Quickstart).

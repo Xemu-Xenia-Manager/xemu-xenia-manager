@@ -41,7 +41,7 @@ public class Urls
     ];
 
     public const string XeniaManagerReleasesApi =
-        "https://api.github.com/repos/slohcinnhoj/xemu-xenia-manager/releases?per_page=100";
+        "https://api.github.com/repos/Xemu-Xenia-Manager/xemu-xenia-manager/releases?per_page=100";
 
     public const string XeniaManagerReleaseArchive = "xemu_xenia_manager.zip";
 
