@@ -81,7 +81,12 @@ jobs:
       - name: Update commit SHA in experimental-builds repo
         if: inputs.release_type == 'experimental'
         shell: pwsh
+        env:
+          REPO_ACCESS_TOKEN: ${{ secrets.REPO_ACCESS_TOKEN }}
         run: |
+          if ([string]::IsNullOrWhiteSpace($env:REPO_ACCESS_TOKEN)) {
+            throw "Set the REPO_ACCESS_TOKEN repository secret with write access to xenia-manager/experimental-builds."
+          }
           git clone --depth 1 https://github.com/xenia-manager/experimental-builds.git temp-repo
           cd temp-repo
           git config user.email "214508751+xeniamanager-ci@users.noreply.github.com"
@@ -90,7 +95,7 @@ jobs:
           git add latest_build_commit.txt
           if (-not (git diff --staged --quiet)) {
             git commit -m "Update latest build commit SHA: ${{ inputs.commit_sha_short }}"
-            git push https://x-access-token:${{ secrets.REPO_ACCESS_TOKEN }}@github.com/xenia-manager/experimental-builds.git main
+            git push "https://x-access-token:$($env:REPO_ACCESS_TOKEN)@github.com/xenia-manager/experimental-builds.git" main
           }
 
       # Stable release
@@ -103,7 +108,7 @@ jobs:
           $url = "https://api.github.com/repos/${{ github.repository }}/releases/latest"
           $headers = @{
             "Accept" = "application/vnd.github+json"
-            "Authorization" = "Bearer ${{ secrets.RELEASE_TOKEN }}"
+            "Authorization" = "Bearer ${{ github.token }}"
             "X-GitHub-Api-Version" = "2022-11-28"
           }
           try {
@@ -142,7 +147,7 @@ jobs:
         if: inputs.release_type == 'stable'
         uses: softprops/action-gh-release@v2
         with:
-          token: ${{ secrets.RELEASE_TOKEN }}
+          token: ${{ github.token }}
           tag_name: ${{ inputs.version_tag }}
           name: Version ${{ inputs.version_tag }}
           body: ${{ env.CHANGELOG }}
