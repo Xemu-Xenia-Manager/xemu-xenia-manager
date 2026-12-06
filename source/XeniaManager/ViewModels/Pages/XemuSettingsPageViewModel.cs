@@ -30,7 +30,7 @@ public partial class XemuSettingsPageViewModel : ObservableObject
     [ObservableProperty] private string _biosPath = "";
     [ObservableProperty] private string _eepromPath = Path.Combine(XemuBackend.InstallDir, "eeprom.bin");
     [ObservableProperty] private string _hddPath = "";
-	[ObservableProperty] private string _coversDir = "";
+    [ObservableProperty] private string _coversDir = "";
 
     // Audio
     [ObservableProperty] private bool _useDsp;
@@ -60,10 +60,17 @@ public partial class XemuSettingsPageViewModel : ObservableObject
     // Status
     [ObservableProperty] private string _statusMessage = "";
 
-    public List<string> Resolutions { get; } = new()
+    public List<string> Resolutions { get; } = new List<string>
     {
-        "640x480", "720x480", "1280x720", "1280x800",
-        "1280x960", "1920x1080", "2560x1440", "2560x1600", "3840x2160"
+        "640x480",
+        "720x480",
+        "1280x720",
+        "1280x800",
+        "1280x960",
+        "1920x1080",
+        "2560x1440",
+        "2560x1600",
+        "3840x2160"
     };
 
     public XemuSettingsPageViewModel()
@@ -73,52 +80,55 @@ public partial class XemuSettingsPageViewModel : ObservableObject
     }
 
     private async Task LoadSettingsAsync()
-	{
-		var config = await _backend.ReadGlobalConfigAsync();
-		if (config == null) return;
+    {
+        var config = await _backend.ReadGlobalConfigAsync();
+        if (config == null)
+        {
+            return;
+        }
 
-		Resolution = GetStr(config, "display.window.startup_size") ?? Resolution;
-		Fullscreen = GetBool(config, "display.window.fullscreen_on_startup") ?? Fullscreen;
-		Vsync = GetBool(config, "display.window.vsync") ?? Vsync;
-		Renderer = GetStr(config, "display.renderer") ?? Renderer;
-		Filtering = GetStr(config, "display.filtering") ?? Filtering;
-		Fit = GetStr(config, "display.ui.fit") ?? Fit;
-		AspectRatio = GetStr(config, "display.ui.aspect_ratio") ?? AspectRatio;
-		AutoScale = GetBool(config, "display.ui.auto_scale") ?? AutoScale;
-		ShowMenubar = GetBool(config, "display.ui.show_menubar") ?? ShowMenubar;
-		HideCursor = GetBool(config, "display.ui.hide_cursor") ?? HideCursor;
-		BootRomPath = GetStr(config, "sys.files.bootrom_path") ?? BootRomPath;
-		BiosPath = GetStr(config, "sys.files.flashrom_path") ?? BiosPath;
-		EepromPath = GetStr(config, "sys.files.eeprom_path") ?? EepromPath;
-		HddPath = GetStr(config, "sys.files.hdd_path") ?? HddPath;
-		CoversDir = GetStr(config, "general.covers_dir") ?? CoversDir;
-		UseDsp = GetBool(config, "audio.use_dsp") ?? UseDsp;
-		Hrtf = GetBool(config, "audio.hrtf") ?? Hrtf;
-		VolumeLimit = GetStr(config, "audio.volume_limit") ?? VolumeLimit;
-		CacheShaders = GetBool(config, "perf.cache_shaders") ?? CacheShaders;
-		MemLimit = GetStr(config, "sys.mem_limit") ?? MemLimit;
-		Avpack = GetStr(config, "sys.avpack") ?? Avpack;
-		SkipBootAnim = GetBool(config, "general.skip_boot_anim") ?? SkipBootAnim;
-		ShowWelcome = GetBool(config, "general.show_welcome") ?? ShowWelcome;
-		CheckUpdates = GetBool(config, "general.updates.check") ?? CheckUpdates;
-		ScreenshotDir = GetStr(config, "general.screenshot_dir") ?? ScreenshotDir;
-		NetworkEnable = GetBool(config, "net.enable") ?? NetworkEnable;
-		AutoBind = GetBool(config, "input.auto_bind") ?? AutoBind;
-		AllowVibration = GetBool(config, "input.allow_vibration") ?? AllowVibration;
+        Resolution = GetStr(config, "display.window.startup_size") ?? Resolution;
+        Fullscreen = GetBool(config, "display.window.fullscreen_on_startup") ?? Fullscreen;
+        Vsync = GetBool(config, "display.window.vsync") ?? Vsync;
+        Renderer = GetStr(config, "display.renderer") ?? Renderer;
+        Filtering = GetStr(config, "display.filtering") ?? Filtering;
+        Fit = GetStr(config, "display.ui.fit") ?? Fit;
+        AspectRatio = GetStr(config, "display.ui.aspect_ratio") ?? AspectRatio;
+        AutoScale = GetBool(config, "display.ui.auto_scale") ?? AutoScale;
+        ShowMenubar = GetBool(config, "display.ui.show_menubar") ?? ShowMenubar;
+        HideCursor = GetBool(config, "display.ui.hide_cursor") ?? HideCursor;
+        BootRomPath = GetStr(config, "sys.files.bootrom_path") ?? BootRomPath;
+        BiosPath = GetStr(config, "sys.files.flashrom_path") ?? BiosPath;
+        EepromPath = GetStr(config, "sys.files.eeprom_path") ?? EepromPath;
+        HddPath = GetStr(config, "sys.files.hdd_path") ?? HddPath;
+        CoversDir = GetStr(config, "general.covers_dir") ?? CoversDir;
+        UseDsp = GetBool(config, "audio.use_dsp") ?? UseDsp;
+        Hrtf = GetBool(config, "audio.hrtf") ?? Hrtf;
+        VolumeLimit = GetStr(config, "audio.volume_limit") ?? VolumeLimit;
+        CacheShaders = GetBool(config, "perf.cache_shaders") ?? CacheShaders;
+        MemLimit = GetStr(config, "sys.mem_limit") ?? MemLimit;
+        Avpack = GetStr(config, "sys.avpack") ?? Avpack;
+        SkipBootAnim = GetBool(config, "general.skip_boot_anim") ?? SkipBootAnim;
+        ShowWelcome = GetBool(config, "general.show_welcome") ?? ShowWelcome;
+        CheckUpdates = GetBool(config, "general.updates.check") ?? CheckUpdates;
+        ScreenshotDir = GetStr(config, "general.screenshot_dir") ?? ScreenshotDir;
+        NetworkEnable = GetBool(config, "net.enable") ?? NetworkEnable;
+        AutoBind = GetBool(config, "input.auto_bind") ?? AutoBind;
+        AllowVibration = GetBool(config, "input.allow_vibration") ?? AllowVibration;
 
-		StatusMessage = "";
-	}
+        StatusMessage = "";
+    }
 
-	private static string? GetStr(Dictionary<string, object> config, string key)
-		=> config.TryGetValue(key, out var val) && val != null ? val.ToString() : null;
+    private static string? GetStr(Dictionary<string, object> config, string key)
+        => config.TryGetValue(key, out object? val) && val != null ? val.ToString() : null;
 
-	private static bool? GetBool(Dictionary<string, object> config, string key)
-		=> config.TryGetValue(key, out var val) && val is bool b ? b : (bool?)null;
+    private static bool? GetBool(Dictionary<string, object> config, string key)
+        => config.TryGetValue(key, out object? val) && val is bool b ? b : (bool?)null;
 
     [RelayCommand]
     private async Task SaveSettingsAsync()
     {
-        var settings = new Dictionary<string, object>
+        Dictionary<string, object> settings = new Dictionary<string, object>
         {
             ["display.window.startup_size"] = Resolution,
             ["display.window.fullscreen_on_startup"] = Fullscreen,
@@ -134,7 +144,7 @@ public partial class XemuSettingsPageViewModel : ObservableObject
             ["sys.files.flashrom_path"] = BiosPath,
             ["sys.files.eeprom_path"] = EepromPath,
             ["sys.files.hdd_path"] = HddPath,
-			["general.covers_dir"] = CoversDir,
+            ["general.covers_dir"] = CoversDir,
             ["audio.use_dsp"] = UseDsp,
             ["audio.hrtf"] = Hrtf,
             ["audio.volume_limit"] = VolumeLimit,

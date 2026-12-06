@@ -60,10 +60,7 @@ public partial class XemuPerGameSettingsPage : UserControl
         }
     }
 
-    private void OnLookupClick(object? sender, RoutedEventArgs e)
-    {
-        _viewModel?.DoLookup();
-    }
+    private void OnLookupClick(object? sender, RoutedEventArgs e) => _viewModel?.DoLookup();
 
     private async void OnBrowseBootRom(object? sender, RoutedEventArgs e)
     {
@@ -106,7 +103,10 @@ public partial class XemuPerGameSettingsPage : UserControl
         try
         {
             TopLevel? topLevel = TopLevel.GetTopLevel(this);
-            if (topLevel == null) return null;
+            if (topLevel == null)
+            {
+                return null;
+            }
 
             IReadOnlyList<IStorageFile>? files = await topLevel.StorageProvider.OpenFilePickerAsync(
                 new FilePickerOpenOptions

@@ -188,6 +188,7 @@ public class NavigationService
                             {
                                 Logger.Info<NavigationService>("Xenia version selection was cancelled by user");
                             }
+
                             break;
                     }
                 }
@@ -197,6 +198,7 @@ public class NavigationService
                     EventManager.Instance.EnableWindow();
                     throw;
                 }
+
                 return;
             case "BigScreen":
                 Logger.Info<NavigationService>("Processing 'BigScreen' tag - attempting to launch BigScreen");
@@ -256,7 +258,7 @@ public class NavigationService
         Logger.Info<NavigationService>($"Navigation to tag '{tag}' completed successfully");
     }
 
-    public void NavigateToPerGameSettings(XeniaManager.Xemu.GameEntry game)
+    public void NavigateToPerGameSettings(GameEntry game)
     {
         if (_contentFrame == null)
         {
@@ -270,7 +272,10 @@ public class NavigationService
 
     private void UpdateSelection(string tag)
     {
-        if (_navigationView == null) return;
+        if (_navigationView == null)
+        {
+            return;
+        }
 
         FANavigationViewItem? item = FindNavigationItemByTag(tag);
         if (item != null)
@@ -287,7 +292,10 @@ public class NavigationService
 
     private void SetSelectedIcon(FANavigationViewItem? selectedItem)
     {
-        if (_navigationView == null) return;
+        if (_navigationView == null)
+        {
+            return;
+        }
 
         Logger.Trace<NavigationService>("Updating icon variants for selected item");
 
@@ -310,7 +318,10 @@ public class NavigationService
 
     private FANavigationViewItem? FindNavigationItemByTag(string tag)
     {
-        if (_navigationView == null) return null;
+        if (_navigationView == null)
+        {
+            return null;
+        }
 
         FANavigationViewItem? menuItem = _navigationView.MenuItems.OfType<FANavigationViewItem>().FirstOrDefault(x => x.Tag?.ToString() == tag);
         if (menuItem != null)

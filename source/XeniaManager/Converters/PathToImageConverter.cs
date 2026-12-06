@@ -18,6 +18,7 @@ public class PathToImageConverter : IValueConverter
             }
             catch { }
         }
+
         return null;
     }
 

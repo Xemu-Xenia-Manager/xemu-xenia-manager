@@ -4,6 +4,8 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using Avalonia.Controls;
+using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,22 +17,17 @@ public partial class XemuLibraryPageViewModel : ObservableObject
 {
     private readonly XemuBackend _backend;
     private readonly XemuMetadata _metadata;
-    private List<GameEntry> _allGames = new();
+    private List<GameEntry> _allGames = new List<GameEntry>();
 
-    [ObservableProperty]
-    private ObservableCollection<GameEntry> _games = new();
+    [ObservableProperty] private ObservableCollection<GameEntry> _games = new ObservableCollection<GameEntry>();
 
-    [ObservableProperty]
-    private string _searchQuery = "";
+    [ObservableProperty] private string _searchQuery = "";
 
-    [ObservableProperty]
-    private string _gamesFolder = "";
+    [ObservableProperty] private string _gamesFolder = "";
 
-    [ObservableProperty]
-    private bool _isScanning;
+    [ObservableProperty] private bool _isScanning;
 
-    [ObservableProperty]
-    private string _footerSummary = "";
+    [ObservableProperty] private string _footerSummary = "";
 
     public XemuLibraryPageViewModel()
     {
@@ -40,7 +37,9 @@ public partial class XemuLibraryPageViewModel : ObservableObject
         var config = _backend.ReadGlobalConfigAsync().Result;
         string? coversDir = null;
         if (config != null && config.TryGetValue("general.covers_dir", out var cd))
+        {
             coversDir = cd?.ToString();
+        }
 
         _metadata.Initialize(coversDir);
         _gamesFolder = GetDefaultFolder();
@@ -52,7 +51,9 @@ public partial class XemuLibraryPageViewModel : ObservableObject
 
     private async Task InitializeAsync()
     {
-        try { await _metadata.LoadAsync(); } catch { }
+        try { await _metadata.LoadAsync(); }
+        catch { }
+
         await LoadGamesAsync();
     }
 
@@ -71,7 +72,7 @@ public partial class XemuLibraryPageViewModel : ObservableObject
                 _allGames = new List<GameEntry>();
             }
 
-            foreach (var game in _allGames)
+            foreach (GameEntry game in _allGames)
             {
                 var (rating, titleId) = _metadata.GetCompatibility(game.Name);
                 game.CompatibilityStatus = rating;
@@ -92,8 +93,8 @@ public partial class XemuLibraryPageViewModel : ObservableObject
 
     private async Task DownloadMissingArtAsync()
     {
-        var missing = _allGames.Where(g => g.BoxArtPath == null).ToList();
-        foreach (var game in missing)
+        List<GameEntry> missing = _allGames.Where(g => g.BoxArtPath == null).ToList();
+        foreach (GameEntry game in missing)
         {
             try
             {
@@ -109,13 +110,19 @@ public partial class XemuLibraryPageViewModel : ObservableObject
     [RelayCommand]
     private async Task ScanDirectoryAsync()
     {
-        var window = App.MainWindow;
-        if (window == null) return;
+        Window? window = App.MainWindow;
+        if (window == null)
+        {
+            return;
+        }
 
-        var topLevel = Avalonia.Controls.TopLevel.GetTopLevel(window);
-        if (topLevel == null) return;
+        TopLevel? topLevel = Avalonia.Controls.TopLevel.GetTopLevel(window);
+        if (topLevel == null)
+        {
+            return;
+        }
 
-        var folders = await topLevel.StorageProvider.OpenFolderPickerAsync(
+        IReadOnlyList<IStorageFolder>? folders = await topLevel.StorageProvider.OpenFolderPickerAsync(
             new Avalonia.Platform.Storage.FolderPickerOpenOptions
             {
                 Title = "Select Xemu Games Folder",
@@ -132,7 +139,11 @@ public partial class XemuLibraryPageViewModel : ObservableObject
     [RelayCommand]
     private async Task LaunchGameAsync(GameEntry? game)
     {
-        if (game == null) return;
+        if (game == null)
+        {
+            return;
+        }
+
         try
         {
             await _backend.LaunchGameAsync(game);
@@ -143,10 +154,7 @@ public partial class XemuLibraryPageViewModel : ObservableObject
         }
     }
 
-    partial void OnSearchQueryChanged(string value)
-    {
-        ApplyFilter();
-    }
+    partial void OnSearchQueryChanged(string value) => ApplyFilter();
 
     private void ApplyFilter()
     {
@@ -171,30 +179,46 @@ public partial class XemuLibraryPageViewModel : ObservableObject
             return;
         }
 
-        var counts = _allGames
+        Dictionary<string, int> counts = _allGames
             .GroupBy(g => g.CompatibilityStatus?.ToLowerInvariant() ?? "unknown")
             .ToDictionary(g => g.Key, g => g.Count());
 
-        var parts = new List<string>();
+        List<string> parts = new List<string>();
 
-        if (counts.TryGetValue("broken", out var broken))
+        if (counts.TryGetValue("broken", out int broken))
+        {
             parts.Add($"{broken} Red");
-        if (counts.TryGetValue("intro", out var intro))
+        }
+
+        if (counts.TryGetValue("intro", out int intro))
+        {
             parts.Add($"{intro} Orange");
-        if (counts.TryGetValue("starts", out var starts))
+        }
+
+        if (counts.TryGetValue("starts", out int starts))
+        {
             parts.Add($"{starts} Yellow");
-        if (counts.TryGetValue("playable", out var playable))
+        }
+
+        if (counts.TryGetValue("playable", out int playable))
+        {
             parts.Add($"{playable} Green");
-        if (counts.TryGetValue("perfect", out var perfect))
+        }
+
+        if (counts.TryGetValue("perfect", out int perfect))
+        {
             parts.Add($"{perfect} Blue");
+        }
 
         int unknown = _allGames.Count(g =>
             string.IsNullOrEmpty(g.CompatibilityStatus) ||
             !counts.ContainsKey(g.CompatibilityStatus.ToLowerInvariant()));
         if (unknown > 0)
+        {
             parts.Add($"{unknown} Grey");
+        }
 
-        var total = _allGames.Count;
+        int total = _allGames.Count;
         FooterSummary = parts.Count > 0
             ? string.Join(" · ", parts) + $" | {total} Xbox Games"
             : $"{total} Xbox Games";
@@ -207,7 +231,9 @@ public partial class XemuLibraryPageViewModel : ObservableObject
             await _metadata.DownloadBoxArtAsync(game.TitleId);
             game.BoxArtPath = _metadata.GetBoxArtPath(game.TitleId);
             if (game.BoxArtPath == null)
+            {
                 game.BoxArtPath = _metadata.GetBoxArtPath(game.Name);
+            }
         }
 
         if (game.BoxArtPath == null)
@@ -217,8 +243,15 @@ public partial class XemuLibraryPageViewModel : ObservableObject
         }
 
         var (rating, titleId) = _metadata.GetCompatibility(game.Name);
-        if (rating != null) game.CompatibilityStatus = rating;
-        if (titleId != null && string.IsNullOrEmpty(game.TitleId)) game.TitleId = titleId;
+        if (rating != null)
+        {
+            game.CompatibilityStatus = rating;
+        }
+
+        if (titleId != null && string.IsNullOrEmpty(game.TitleId))
+        {
+            game.TitleId = titleId;
+        }
 
         Games = new ObservableCollection<GameEntry>(_allGames);
         UpdateFooterSummary();

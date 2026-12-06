@@ -15,7 +15,13 @@ public partial class XemuPerGameSettingsPageViewModel : ObservableObject
     private readonly XemuMetadata _metadata;
     private readonly GameEntry _game;
 
-    public GameEntry Game => _game;
+    public GameEntry Game
+    {
+        get
+        {
+            return _game;
+        }
+    }
 
     [ObservableProperty] private string _gameName = "";
     [ObservableProperty] private string _gameIdInput = "";
@@ -66,8 +72,15 @@ public partial class XemuPerGameSettingsPageViewModel : ObservableObject
 
     public List<string> Resolutions { get; } = new List<string>
     {
-        "640x480", "720x480", "1280x720", "1280x800", "1280x960",
-        "1920x1080", "2560x1440", "2560x1600", "3840x2160"
+        "640x480",
+        "720x480",
+        "1280x720",
+        "1280x800",
+        "1280x960",
+        "1920x1080",
+        "2560x1440",
+        "2560x1600",
+        "3840x2160"
     };
 
     public XemuPerGameSettingsPageViewModel(GameEntry game, XemuMetadata metadata)
@@ -165,7 +178,10 @@ public partial class XemuPerGameSettingsPageViewModel : ObservableObject
     public void DoLookup()
     {
         string input = GameIdInput?.Trim() ?? "";
-        if (string.IsNullOrEmpty(input)) return;
+        if (string.IsNullOrEmpty(input))
+        {
+            return;
+        }
 
         // Try as Title ID (8 hex chars)
         if (input.Length == 8 && IsHex(input))
@@ -196,6 +212,7 @@ public partial class XemuPerGameSettingsPageViewModel : ObservableObject
             {
                 _game.CompatibilityStatus = rating;
             }
+
             StatusMessage = $"Found: Title ID {titleId}{(rating != null ? $", {rating}" : "")}";
             return;
         }
@@ -207,8 +224,12 @@ public partial class XemuPerGameSettingsPageViewModel : ObservableObject
     {
         foreach (char c in s)
         {
-            if (!Uri.IsHexDigit(c)) return false;
+            if (!Uri.IsHexDigit(c))
+            {
+                return false;
+            }
         }
+
         return true;
     }
 }

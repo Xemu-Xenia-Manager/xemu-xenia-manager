@@ -20,7 +20,7 @@ public sealed class XemuEepromTests
     {
         if (Directory.Exists(_tempDirectory))
         {
-            Directory.Delete(_tempDirectory, recursive: true);
+            Directory.Delete(_tempDirectory, true);
         }
     }
 

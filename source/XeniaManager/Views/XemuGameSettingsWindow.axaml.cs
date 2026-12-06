@@ -30,34 +30,58 @@ public partial class XemuGameSettingsWindow : Window
             var config = await _backend.ReadPerGameConfigAsync(_game);
 
             if (config.TryGetValue("display.quality.surface_scale", out var scale))
+            {
                 ResolutionScale.SelectedItem = scale?.ToString();
+            }
             else
+            {
                 ResolutionScale.SelectedItem = "2";
+            }
 
             if (config.TryGetValue("perf.hard_fpu", out var fpu))
+            {
                 HardFpu.IsChecked = fpu is bool b && b;
+            }
             else
+            {
                 HardFpu.IsChecked = true;
+            }
 
             if (config.TryGetValue("display.window.fullscreen_on_startup", out var fs))
+            {
                 Fullscreen.IsChecked = fs is bool b && b;
+            }
             else
+            {
                 Fullscreen.IsChecked = false;
+            }
 
             if (config.TryGetValue("display.window.vsync", out var vs))
+            {
                 VSync.IsChecked = vs is bool b && b;
+            }
             else
+            {
                 VSync.IsChecked = true;
+            }
 
             if (config.TryGetValue("display.filtering", out var filt))
+            {
                 Filtering.SelectedItem = filt?.ToString();
+            }
             else
+            {
                 Filtering.SelectedItem = "linear";
+            }
 
             if (config.TryGetValue("audio.volume_limit", out var vol))
+            {
                 VolumeLimit.SelectedItem = vol?.ToString();
+            }
             else
+            {
                 VolumeLimit.SelectedItem = "1.0";
+            }
 
             TitleId.Text = _game.TitleId ?? "";
         }
@@ -74,7 +98,7 @@ public partial class XemuGameSettingsWindow : Window
         {
             _game.TitleId = TitleId.Text?.Trim() ?? "";
 
-            var settings = new Dictionary<string, object>
+            Dictionary<string, object> settings = new Dictionary<string, object>
             {
                 ["display.quality.surface_scale"] = int.Parse(ResolutionScale.SelectedItem?.ToString() ?? "2"),
                 ["perf.hard_fpu"] = HardFpu.IsChecked ?? true,
@@ -96,8 +120,5 @@ public partial class XemuGameSettingsWindow : Window
         Close();
     }
 
-    private void OnCancelClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        Close();
-    }
+    private void OnCancelClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => Close();
 }

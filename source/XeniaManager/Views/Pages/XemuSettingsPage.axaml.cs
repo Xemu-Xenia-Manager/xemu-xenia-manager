@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
 using Microsoft.Extensions.DependencyInjection;
 using XeniaManager.Logging;
 using XeniaManager.ViewModels.Pages;
@@ -21,36 +23,51 @@ public partial class XemuSettingsPage : UserControl
 
     private async void OnBrowseBootRom(object? sender, RoutedEventArgs e)
     {
-        var path = await PickFile("MCPX Boot ROM");
-        if (path != null) _viewModel.BootRomPath = path;
+        string? path = await PickFile("MCPX Boot ROM");
+        if (path != null)
+        {
+            _viewModel.BootRomPath = path;
+        }
     }
 
     private async void OnBrowseBios(object? sender, RoutedEventArgs e)
     {
-        var path = await PickFile("BIOS (Flash ROM)");
-        if (path != null) _viewModel.BiosPath = path;
+        string? path = await PickFile("BIOS (Flash ROM)");
+        if (path != null)
+        {
+            _viewModel.BiosPath = path;
+        }
     }
 
     private async void OnBrowseEeprom(object? sender, RoutedEventArgs e)
     {
-        var path = await PickFile("EEPROM");
-        if (path != null) _viewModel.EepromPath = path;
+        string? path = await PickFile("EEPROM");
+        if (path != null)
+        {
+            _viewModel.EepromPath = path;
+        }
     }
 
     private async void OnBrowseHdd(object? sender, RoutedEventArgs e)
     {
-        var path = await PickFile("HDD Image");
-        if (path != null) _viewModel.HddPath = path;
+        string? path = await PickFile("HDD Image");
+        if (path != null)
+        {
+            _viewModel.HddPath = path;
+        }
     }
 
     private async void OnBrowseCoversDir(object? sender, RoutedEventArgs e)
     {
         try
         {
-            var topLevel = TopLevel.GetTopLevel(this);
-            if (topLevel == null) return;
+            TopLevel? topLevel = TopLevel.GetTopLevel(this);
+            if (topLevel == null)
+            {
+                return;
+            }
 
-            var folders = await topLevel.StorageProvider.OpenFolderPickerAsync(
+            IReadOnlyList<IStorageFolder>? folders = await topLevel.StorageProvider.OpenFolderPickerAsync(
                 new Avalonia.Platform.Storage.FolderPickerOpenOptions
                 {
                     Title = "Select Covers Folder",
@@ -58,7 +75,9 @@ public partial class XemuSettingsPage : UserControl
                 });
 
             if (folders != null && folders.Count > 0)
+            {
                 _viewModel.CoversDir = folders[0].Path.LocalPath;
+            }
         }
         catch (Exception ex)
         {
@@ -71,10 +90,13 @@ public partial class XemuSettingsPage : UserControl
     {
         try
         {
-            var topLevel = TopLevel.GetTopLevel(this);
-            if (topLevel == null) return;
+            TopLevel? topLevel = TopLevel.GetTopLevel(this);
+            if (topLevel == null)
+            {
+                return;
+            }
 
-            var folders = await topLevel.StorageProvider.OpenFolderPickerAsync(
+            IReadOnlyList<IStorageFolder>? folders = await topLevel.StorageProvider.OpenFolderPickerAsync(
                 new Avalonia.Platform.Storage.FolderPickerOpenOptions
                 {
                     Title = "Select Screenshot Folder",
@@ -82,7 +104,9 @@ public partial class XemuSettingsPage : UserControl
                 });
 
             if (folders != null && folders.Count > 0)
+            {
                 _viewModel.ScreenshotDir = folders[0].Path.LocalPath;
+            }
         }
         catch (Exception ex)
         {
@@ -95,14 +119,14 @@ public partial class XemuSettingsPage : UserControl
     {
         try
         {
-            var topLevel = TopLevel.GetTopLevel(this);
+            TopLevel? topLevel = TopLevel.GetTopLevel(this);
             if (topLevel == null)
             {
                 Logger.Error<XemuSettingsPage>("TopLevel is null, cannot open file picker");
                 return null;
             }
 
-            var files = await topLevel.StorageProvider.OpenFilePickerAsync(
+            IReadOnlyList<IStorageFile>? files = await topLevel.StorageProvider.OpenFilePickerAsync(
                 new Avalonia.Platform.Storage.FilePickerOpenOptions
                 {
                     Title = title,
@@ -111,7 +135,7 @@ public partial class XemuSettingsPage : UserControl
 
             if (files != null && files.Count > 0)
             {
-                var path = files[0].Path.LocalPath;
+                string path = files[0].Path.LocalPath;
                 Logger.Info<XemuSettingsPage>($"Selected {title}: {path}");
                 return path;
             }

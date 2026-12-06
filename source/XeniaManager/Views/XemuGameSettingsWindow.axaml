@@ -15,8 +15,11 @@
                        TextTrimming="CharacterEllipsis" />
 
             <Grid ColumnDefinitions="150,*">
-                <TextBlock Grid.Column="0" Text="Resolution Scale" VerticalAlignment="Center" />
-                <ComboBox Grid.Column="1" x:Name="ResolutionScale">
+                <TextBlock Grid.Column="0"
+                           Text="Resolution Scale"
+                           VerticalAlignment="Center" />
+                <ComboBox Grid.Column="1"
+                          x:Name="ResolutionScale">
                     <ComboBox.Items>
                         <x:String>1</x:String>
                         <x:String>2</x:String>
@@ -33,23 +36,38 @@
             </Grid>
 
             <Grid ColumnDefinitions="150,*">
-                <TextBlock Grid.Column="0" Text="Hard FPU" VerticalAlignment="Center" />
-                <CheckBox Grid.Column="1" x:Name="HardFpu" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="0"
+                           Text="Hard FPU"
+                           VerticalAlignment="Center" />
+                <CheckBox Grid.Column="1"
+                          x:Name="HardFpu"
+                          VerticalAlignment="Center" />
             </Grid>
 
             <Grid ColumnDefinitions="150,*">
-                <TextBlock Grid.Column="0" Text="Fullscreen" VerticalAlignment="Center" />
-                <CheckBox Grid.Column="1" x:Name="Fullscreen" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="0"
+                           Text="Fullscreen"
+                           VerticalAlignment="Center" />
+                <CheckBox Grid.Column="1"
+                          x:Name="Fullscreen"
+                          VerticalAlignment="Center" />
             </Grid>
 
             <Grid ColumnDefinitions="150,*">
-                <TextBlock Grid.Column="0" Text="VSync" VerticalAlignment="Center" />
-                <CheckBox Grid.Column="1" x:Name="VSync" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="0"
+                           Text="VSync"
+                           VerticalAlignment="Center" />
+                <CheckBox Grid.Column="1"
+                          x:Name="VSync"
+                          VerticalAlignment="Center" />
             </Grid>
 
             <Grid ColumnDefinitions="150,*">
-                <TextBlock Grid.Column="0" Text="Filtering" VerticalAlignment="Center" />
-                <ComboBox Grid.Column="1" x:Name="Filtering">
+                <TextBlock Grid.Column="0"
+                           Text="Filtering"
+                           VerticalAlignment="Center" />
+                <ComboBox Grid.Column="1"
+                          x:Name="Filtering">
                     <ComboBox.Items>
                         <x:String>linear</x:String>
                         <x:String>nearest</x:String>
@@ -58,8 +76,11 @@
             </Grid>
 
             <Grid ColumnDefinitions="150,*">
-                <TextBlock Grid.Column="0" Text="Volume Limit" VerticalAlignment="Center" />
-                <ComboBox Grid.Column="1" x:Name="VolumeLimit">
+                <TextBlock Grid.Column="0"
+                           Text="Volume Limit"
+                           VerticalAlignment="Center" />
+                <ComboBox Grid.Column="1"
+                          x:Name="VolumeLimit">
                     <ComboBox.Items>
                         <x:String>0.5</x:String>
                         <x:String>0.75</x:String>
@@ -71,14 +92,18 @@
             </Grid>
 
             <!-- Title ID -->
-            <TextBox Grid.Column="1" x:Name="TitleId"
+            <TextBox x:Name="TitleId"
                      PlaceholderText="Title ID (5443000d) or Tag (TC/013)"
                      VerticalAlignment="Center" />
 
             <Separator />
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-                <Button Content="Save" Click="OnSaveClick" />
-                <Button Content="Cancel" Click="OnCancelClick" />
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Right"
+                        Spacing="8">
+                <Button Content="Save"
+                        Click="OnSaveClick" />
+                <Button Content="Cancel"
+                        Click="OnCancelClick" />
             </StackPanel>
         </StackPanel>
     </ScrollViewer>

@@ -50,7 +50,7 @@ public partial class XemuLibraryPage : UserControl
     {
         if (sender is MenuItem item && item.Tag is GameEntry game)
         {
-            var dialog = new XemuGameSettingsWindow(game);
+            XemuGameSettingsWindow dialog = new XemuGameSettingsWindow(game);
             await dialog.ShowDialog(App.MainWindow!);
             await _viewModel.RefreshGameArtAsync(game);
         }
@@ -76,14 +76,14 @@ public partial class XemuLibraryPage : UserControl
     {
         try
         {
-            var backend = App.Services.GetRequiredService<XemuBackend>();
-            var msgService = App.Services.GetRequiredService<IMessageBoxService>();
+            XemuBackend backend = App.Services.GetRequiredService<XemuBackend>();
+            IMessageBoxService msgService = App.Services.GetRequiredService<IMessageBoxService>();
             await backend.InstallAsync("");
             await msgService.ShowWarningAsync("Xemu Installed", "Xemu installed to:\n" + XemuBackend.InstallDir);
         }
         catch (Exception ex)
         {
-            var msgService = App.Services.GetRequiredService<IMessageBoxService>();
+            IMessageBoxService msgService = App.Services.GetRequiredService<IMessageBoxService>();
             await msgService.ShowErrorAsync("Install Failed", ex.Message);
         }
     }
@@ -92,8 +92,8 @@ public partial class XemuLibraryPage : UserControl
     {
         try
         {
-            var backend = App.Services.GetRequiredService<XemuBackend>();
-            var msgService = App.Services.GetRequiredService<IMessageBoxService>();
+            XemuBackend backend = App.Services.GetRequiredService<XemuBackend>();
+            IMessageBoxService msgService = App.Services.GetRequiredService<IMessageBoxService>();
             if (await backend.IsUpdateAvailableAsync())
             {
                 await backend.UpdateAsync();
@@ -106,7 +106,7 @@ public partial class XemuLibraryPage : UserControl
         }
         catch (Exception ex)
         {
-            var msgService = App.Services.GetRequiredService<IMessageBoxService>();
+            IMessageBoxService msgService = App.Services.GetRequiredService<IMessageBoxService>();
             await msgService.ShowErrorAsync("Update Check Failed", ex.Message);
         }
     }

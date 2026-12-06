@@ -93,11 +93,11 @@ public class ServiceConfigurator
         services.AddSingleton<MainWindowViewModel>();
         services.AddSingleton<MainWindow>();
         // XEMU
-        services.AddSingleton<IEmulatorBackend, XeniaManager.Xemu.XemuBackend>();
-		services.AddSingleton<XemuLibraryPageViewModel>();
-		services.AddSingleton<XeniaManager.Xemu.XemuBackend>();
-		services.AddSingleton<XemuSettingsPageViewModel>();
-		services.AddSingleton<XemuPerGameSettingsPageViewModel>();
+        services.AddSingleton<IEmulatorBackend, XemuBackend>();
+        services.AddSingleton<XemuLibraryPageViewModel>();
+        services.AddSingleton<XemuBackend>();
+        services.AddSingleton<XemuSettingsPageViewModel>();
+        services.AddSingleton<XemuPerGameSettingsPageViewModel>();
 
         // Initialize services
         IServiceProvider serviceProvider = services.BuildServiceProvider();
