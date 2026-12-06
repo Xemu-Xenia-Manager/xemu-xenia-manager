@@ -16,6 +16,7 @@
     <ItemGroup>
       <ProjectReference Include="..\XeniaManager.Core\XeniaManager.Core.csproj" />
       <ProjectReference Include="..\XeniaManager.Database\XeniaManager.Database.csproj" />
+	  <ProjectReference Include="..\XeniaManager.Xemu\XeniaManager.Xemu.csproj" />
     </ItemGroup>
 
     <ItemGroup>

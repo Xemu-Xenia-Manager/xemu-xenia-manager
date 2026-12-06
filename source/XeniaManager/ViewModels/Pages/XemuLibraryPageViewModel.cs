@@ -1,0 +1,226 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Microsoft.Extensions.DependencyInjection;
+using XeniaManager.Xemu;
+
+namespace XeniaManager.ViewModels.Pages;
+
+public partial class XemuLibraryPageViewModel : ObservableObject
+{
+    private readonly XemuBackend _backend;
+    private readonly XemuMetadata _metadata;
+    private List<GameEntry> _allGames = new();
+
+    [ObservableProperty]
+    private ObservableCollection<GameEntry> _games = new();
+
+    [ObservableProperty]
+    private string _searchQuery = "";
+
+    [ObservableProperty]
+    private string _gamesFolder = "";
+
+    [ObservableProperty]
+    private bool _isScanning;
+
+    [ObservableProperty]
+    private string _footerSummary = "";
+
+    public XemuLibraryPageViewModel()
+    {
+        _backend = App.Services.GetRequiredService<XemuBackend>();
+        _metadata = new XemuMetadata();
+
+        var config = _backend.ReadGlobalConfigAsync().Result;
+        string? coversDir = null;
+        if (config != null && config.TryGetValue("general.covers_dir", out var cd))
+            coversDir = cd?.ToString();
+
+        _metadata.Initialize(coversDir);
+        _gamesFolder = GetDefaultFolder();
+        _ = InitializeAsync();
+    }
+
+    private static string GetDefaultFolder()
+        => "";
+
+    private async Task InitializeAsync()
+    {
+        try { await _metadata.LoadAsync(); } catch { }
+        await LoadGamesAsync();
+    }
+
+    [RelayCommand]
+    private async Task LoadGamesAsync()
+    {
+        IsScanning = true;
+        try
+        {
+            if (Directory.Exists(GamesFolder))
+            {
+                _allGames = await _backend.ScanLibraryAsync(GamesFolder);
+            }
+            else
+            {
+                _allGames = new List<GameEntry>();
+            }
+
+            foreach (var game in _allGames)
+            {
+                var (rating, titleId) = _metadata.GetCompatibility(game.Name);
+                game.CompatibilityStatus = rating;
+                game.TitleId = titleId;
+                game.BoxArtPath = _metadata.GetBoxArtPath(game.Name);
+            }
+
+            ApplyFilter();
+
+            // Download missing art in background
+            _ = DownloadMissingArtAsync();
+        }
+        finally
+        {
+            IsScanning = false;
+        }
+    }
+
+    private async Task DownloadMissingArtAsync()
+    {
+        var missing = _allGames.Where(g => g.BoxArtPath == null).ToList();
+        foreach (var game in missing)
+        {
+            try
+            {
+                await _metadata.DownloadBoxArtAsync(game.Name);
+                game.BoxArtPath = _metadata.GetBoxArtPath(game.Name);
+            }
+            catch { }
+        }
+
+        UpdateFooterSummary();
+    }
+
+    [RelayCommand]
+    private async Task ScanDirectoryAsync()
+    {
+        var window = App.MainWindow;
+        if (window == null) return;
+
+        var topLevel = Avalonia.Controls.TopLevel.GetTopLevel(window);
+        if (topLevel == null) return;
+
+        var folders = await topLevel.StorageProvider.OpenFolderPickerAsync(
+            new Avalonia.Platform.Storage.FolderPickerOpenOptions
+            {
+                Title = "Select Xemu Games Folder",
+                AllowMultiple = false
+            });
+
+        if (folders != null && folders.Count > 0)
+        {
+            GamesFolder = folders[0].Path.LocalPath;
+            await LoadGamesAsync();
+        }
+    }
+
+    [RelayCommand]
+    private async Task LaunchGameAsync(GameEntry? game)
+    {
+        if (game == null) return;
+        try
+        {
+            await _backend.LaunchGameAsync(game);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[Launch] Failed: {ex.Message}");
+        }
+    }
+
+    partial void OnSearchQueryChanged(string value)
+    {
+        ApplyFilter();
+    }
+
+    private void ApplyFilter()
+    {
+        if (string.IsNullOrEmpty(SearchQuery))
+        {
+            Games = new ObservableCollection<GameEntry>(_allGames);
+        }
+        else
+        {
+            Games = new ObservableCollection<GameEntry>(
+                _allGames.Where(g => g.Name.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase)));
+        }
+
+        UpdateFooterSummary();
+    }
+
+    private void UpdateFooterSummary()
+    {
+        if (_allGames.Count == 0)
+        {
+            FooterSummary = "0 Xbox Games";
+            return;
+        }
+
+        var counts = _allGames
+            .GroupBy(g => g.CompatibilityStatus?.ToLowerInvariant() ?? "unknown")
+            .ToDictionary(g => g.Key, g => g.Count());
+
+        var parts = new List<string>();
+
+        if (counts.TryGetValue("broken", out var broken))
+            parts.Add($"{broken} Red");
+        if (counts.TryGetValue("intro", out var intro))
+            parts.Add($"{intro} Orange");
+        if (counts.TryGetValue("starts", out var starts))
+            parts.Add($"{starts} Yellow");
+        if (counts.TryGetValue("playable", out var playable))
+            parts.Add($"{playable} Green");
+        if (counts.TryGetValue("perfect", out var perfect))
+            parts.Add($"{perfect} Blue");
+
+        int unknown = _allGames.Count(g =>
+            string.IsNullOrEmpty(g.CompatibilityStatus) ||
+            !counts.ContainsKey(g.CompatibilityStatus.ToLowerInvariant()));
+        if (unknown > 0)
+            parts.Add($"{unknown} Grey");
+
+        var total = _allGames.Count;
+        FooterSummary = parts.Count > 0
+            ? string.Join(" · ", parts) + $" | {total} Xbox Games"
+            : $"{total} Xbox Games";
+    }
+
+    public async Task RefreshGameArtAsync(GameEntry game)
+    {
+        if (!string.IsNullOrEmpty(game.TitleId))
+        {
+            await _metadata.DownloadBoxArtAsync(game.TitleId);
+            game.BoxArtPath = _metadata.GetBoxArtPath(game.TitleId);
+            if (game.BoxArtPath == null)
+                game.BoxArtPath = _metadata.GetBoxArtPath(game.Name);
+        }
+
+        if (game.BoxArtPath == null)
+        {
+            await _metadata.DownloadBoxArtAsync(game.Name);
+            game.BoxArtPath = _metadata.GetBoxArtPath(game.Name);
+        }
+
+        var (rating, titleId) = _metadata.GetCompatibility(game.Name);
+        if (rating != null) game.CompatibilityStatus = rating;
+        if (titleId != null && string.IsNullOrEmpty(game.TitleId)) game.TitleId = titleId;
+
+        Games = new ObservableCollection<GameEntry>(_allGames);
+        UpdateFooterSummary();
+    }
+}

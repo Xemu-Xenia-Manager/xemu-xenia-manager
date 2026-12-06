@@ -66,6 +66,22 @@
                     <ic:SymbolIconSource Symbol="AppsAddIn" />
                 </controls:FANavigationViewItem.IconSource>
             </controls:FANavigationViewItem>
+
+            <!-- Xemu Library -->
+            <controls:FANavigationViewItem Content="Xemu Library"
+                                           Tag="XemuLibrary">
+                <controls:FANavigationViewItem.IconSource>
+                    <ic:SymbolIconSource Symbol="Archive" />
+                </controls:FANavigationViewItem.IconSource>
+            </controls:FANavigationViewItem>
+
+            <!-- Xemu Settings -->
+            <controls:FANavigationViewItem Content="Xemu Settings"
+                                           Tag="XemuSettings">
+                <controls:FANavigationViewItem.IconSource>
+                    <ic:SymbolIconSource Symbol="PlaySettings" />
+                </controls:FANavigationViewItem.IconSource>
+            </controls:FANavigationViewItem>
         </controls:FANavigationView.MenuItems>
 
         <controls:FANavigationView.FooterMenuItems>

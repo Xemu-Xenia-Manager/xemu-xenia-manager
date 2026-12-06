@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using XeniaManager.BigScreen.ViewModels.Shell;
 using XeniaManager.BigScreen.Views.Shell;
 using XeniaManager.Core.Services;
+using XeniaManager.Xemu;
 
 namespace XeniaManager.BigScreen.Services;
 
@@ -32,6 +33,7 @@ public class ServiceConfigurator
 
         services.AddSingleton<MainWindowViewModel>();
         services.AddSingleton<MainWindow>();
+		services.AddSingleton<IEmulatorBackend, XeniaManager.Xemu.XemuBackend>();
 
         return services.BuildServiceProvider();
     }

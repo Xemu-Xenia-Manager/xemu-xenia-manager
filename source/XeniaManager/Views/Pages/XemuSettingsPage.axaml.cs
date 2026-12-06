@@ -1,0 +1,128 @@
+using System;
+using System.Threading.Tasks;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Microsoft.Extensions.DependencyInjection;
+using XeniaManager.Logging;
+using XeniaManager.ViewModels.Pages;
+
+namespace XeniaManager.Views.Pages;
+
+public partial class XemuSettingsPage : UserControl
+{
+    private XemuSettingsPageViewModel _viewModel { get; set; } = null!;
+
+    public XemuSettingsPage()
+    {
+        InitializeComponent();
+        _viewModel = App.Services.GetRequiredService<XemuSettingsPageViewModel>();
+        DataContext = _viewModel;
+    }
+
+    private async void OnBrowseBootRom(object? sender, RoutedEventArgs e)
+    {
+        var path = await PickFile("MCPX Boot ROM");
+        if (path != null) _viewModel.BootRomPath = path;
+    }
+
+    private async void OnBrowseBios(object? sender, RoutedEventArgs e)
+    {
+        var path = await PickFile("BIOS (Flash ROM)");
+        if (path != null) _viewModel.BiosPath = path;
+    }
+
+    private async void OnBrowseEeprom(object? sender, RoutedEventArgs e)
+    {
+        var path = await PickFile("EEPROM");
+        if (path != null) _viewModel.EepromPath = path;
+    }
+
+    private async void OnBrowseHdd(object? sender, RoutedEventArgs e)
+    {
+        var path = await PickFile("HDD Image");
+        if (path != null) _viewModel.HddPath = path;
+    }
+
+    private async void OnBrowseCoversDir(object? sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var topLevel = TopLevel.GetTopLevel(this);
+            if (topLevel == null) return;
+
+            var folders = await topLevel.StorageProvider.OpenFolderPickerAsync(
+                new Avalonia.Platform.Storage.FolderPickerOpenOptions
+                {
+                    Title = "Select Covers Folder",
+                    AllowMultiple = false
+                });
+
+            if (folders != null && folders.Count > 0)
+                _viewModel.CoversDir = folders[0].Path.LocalPath;
+        }
+        catch (Exception ex)
+        {
+            Logger.Error<XemuSettingsPage>("Folder picker failed for covers dir");
+            Logger.LogExceptionDetails<XemuSettingsPage>(ex);
+        }
+    }
+
+    private async void OnBrowseScreenshotDir(object? sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var topLevel = TopLevel.GetTopLevel(this);
+            if (topLevel == null) return;
+
+            var folders = await topLevel.StorageProvider.OpenFolderPickerAsync(
+                new Avalonia.Platform.Storage.FolderPickerOpenOptions
+                {
+                    Title = "Select Screenshot Folder",
+                    AllowMultiple = false
+                });
+
+            if (folders != null && folders.Count > 0)
+                _viewModel.ScreenshotDir = folders[0].Path.LocalPath;
+        }
+        catch (Exception ex)
+        {
+            Logger.Error<XemuSettingsPage>($"Folder picker failed");
+            Logger.LogExceptionDetails<XemuSettingsPage>(ex);
+        }
+    }
+
+    private async Task<string?> PickFile(string title)
+    {
+        try
+        {
+            var topLevel = TopLevel.GetTopLevel(this);
+            if (topLevel == null)
+            {
+                Logger.Error<XemuSettingsPage>("TopLevel is null, cannot open file picker");
+                return null;
+            }
+
+            var files = await topLevel.StorageProvider.OpenFilePickerAsync(
+                new Avalonia.Platform.Storage.FilePickerOpenOptions
+                {
+                    Title = title,
+                    AllowMultiple = false
+                });
+
+            if (files != null && files.Count > 0)
+            {
+                var path = files[0].Path.LocalPath;
+                Logger.Info<XemuSettingsPage>($"Selected {title}: {path}");
+                return path;
+            }
+
+            return null;
+        }
+        catch (Exception ex)
+        {
+            Logger.Error<XemuSettingsPage>($"File picker failed for '{title}'");
+            Logger.LogExceptionDetails<XemuSettingsPage>(ex);
+            return null;
+        }
+    }
+}
