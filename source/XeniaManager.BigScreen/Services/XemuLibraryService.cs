@@ -5,8 +5,6 @@ using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Avalonia.Threading;
-using XeniaManager.Database;
-using XeniaManager.Database.Models.Xbox;
 using XeniaManager.Logging;
 using XeniaManager.Xemu;
 
@@ -24,7 +22,6 @@ public class XemuLibraryService
     private List<GameEntry> _games = new List<GameEntry>();
     private readonly HashSet<string> _excludedGamePaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, SavedGameInfo> _savedGameInfo = new Dictionary<string, SavedGameInfo>(StringComparer.Ordinal);
-    private XboxDescriptionCatalog? _descriptionCatalog;
 
     public IEmulatorBackend Backend
     {
@@ -72,7 +69,6 @@ public class XemuLibraryService
 
         _metadata.Initialize();
         await _metadata.LoadAsync();
-        await LoadDescriptionCatalogAsync();
         LoadSavedGameInfo();
 
         _games = await ScanAllAsync();
@@ -87,7 +83,6 @@ public class XemuLibraryService
     public async Task RefreshAsync()
     {
         LoadExcludedGamePaths();
-        await LoadDescriptionCatalogAsync();
         LoadSavedGameInfo();
         _games = await ScanAllAsync();
         EnrichGames();
@@ -128,19 +123,10 @@ public class XemuLibraryService
         foreach (GameEntry game in _games)
         {
             (string? nameRating, string? nameTitleId) = _metadata.GetCompatibility(game.Name);
-            _savedGameInfo.TryGetValue(XboxDescriptionCatalog.NormalizeName(game.Name), out SavedGameInfo? savedInfo);
+            _savedGameInfo.TryGetValue(XemuMetadata.NormalizeName(game.Name), out SavedGameInfo? savedInfo);
+            XboxGameCatalogEntry? catalogEntry = _metadata.FindCatalogEntry(game.TitleId, game.Tag, game.Name);
 
-            string? descriptionTitleId = null;
-            if (_descriptionCatalog != null)
-            {
-                IReadOnlyList<XboxDescription> descriptions = _descriptionCatalog.FindExactNameMatches(game.Name);
-                if (descriptions.Count == 1)
-                {
-                    descriptionTitleId = descriptions[0].TitleId;
-                }
-            }
-
-            game.TitleId ??= savedInfo?.TitleId ?? descriptionTitleId ?? nameTitleId;
+            game.TitleId ??= savedInfo?.TitleId ?? catalogEntry?.TitleId ?? nameTitleId;
             game.Tag ??= savedInfo?.Tag;
             game.CompatibilityStatus ??= savedInfo?.CompatibilityStatus;
 
@@ -165,24 +151,6 @@ public class XemuLibraryService
             }
 
             game.Metadata = _metadata;
-        }
-    }
-
-    private async Task LoadDescriptionCatalogAsync()
-    {
-        if (_descriptionCatalog != null)
-        {
-            return;
-        }
-
-        try
-        {
-            _descriptionCatalog = await XboxDescriptionDatabase.LoadAsync();
-        }
-        catch (Exception ex)
-        {
-            Logger.Warning<XemuLibraryService>("Could not load Xbox descriptions for library metadata matching");
-            Logger.LogExceptionDetails<XemuLibraryService>(ex);
         }
     }
 
@@ -213,7 +181,7 @@ public class XemuLibraryService
                     continue;
                 }
 
-                string key = XboxDescriptionCatalog.NormalizeName(property.Name);
+                string key = XemuMetadata.NormalizeName(property.Name);
                 if (key.Length == 0)
                 {
                     continue;

@@ -12,10 +12,6 @@
         <PackageReference Include="SkiaSharp" Version="2.88.9" />
     </ItemGroup>
     <ItemGroup>
-        <EmbeddedResource Include="xbox_descriptions.json"
-                          LogicalName="XeniaManager.Database.xbox_descriptions.json" />
-    </ItemGroup>
-    <ItemGroup>
         <ProjectReference Include="..\XeniaManager.Files\XeniaManager.Files.csproj" />
         <ProjectReference Include="..\XeniaManager.Logging\XeniaManager.Logging.csproj" />
     </ItemGroup>

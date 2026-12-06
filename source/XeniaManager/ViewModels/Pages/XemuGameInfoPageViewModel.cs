@@ -26,15 +26,35 @@ public partial class XemuGameInfoPageViewModel : ObservableObject
     };
 
     private readonly XemuMetadata _metadata;
-    private readonly XboxDescriptionMatchStore _descriptionMatchStore;
 
     [ObservableProperty] private Bitmap? _backCoverArt;
     [ObservableProperty] private bool _isLoadingMoreInfo;
     [ObservableProperty] private bool _isMoreInfoExpanded;
     [ObservableProperty] private string _moreInfoMessage = string.Empty;
+    [ObservableProperty] private string _catalogSummary = string.Empty;
+    [ObservableProperty] private string _catalogMetadata = string.Empty;
+    [ObservableProperty] private bool _hasCatalogDetails;
+    [ObservableProperty] private string _catalogErrorMessage = string.Empty;
+    [ObservableProperty] private string _catalogSearchMessage = "Search the bundled local catalog for a game description.";
+    [ObservableProperty] private bool _hasCatalogSearchResults;
+    [ObservableProperty] private XboxGameCatalogEntry? _selectedCatalogSearchEntry;
+    [ObservableProperty] private bool _isSavingCatalogInfo;
+    [ObservableProperty] private string _catalogSaveButtonText = "Keep This Info";
 
     public GameEntry Game { get; }
+
+    public XemuMetadata Metadata
+    {
+        get
+        {
+            return _metadata;
+        }
+    }
+
     public ObservableCollection<XemuGameInfoRow> MoreInfoRows { get; } = new ObservableCollection<XemuGameInfoRow>();
+
+    public ObservableCollection<XboxGameCatalogEntry> CatalogSearchResults { get; }
+        = new ObservableCollection<XboxGameCatalogEntry>();
 
     public string GameName
     {
@@ -148,6 +168,22 @@ public partial class XemuGameInfoPageViewModel : ObservableObject
         }
     }
 
+    public bool HasCatalogErrorMessage
+    {
+        get
+        {
+            return !string.IsNullOrWhiteSpace(CatalogErrorMessage);
+        }
+    }
+
+    public bool HasSelectedCatalogSearchEntry
+    {
+        get
+        {
+            return SelectedCatalogSearchEntry != null;
+        }
+    }
+
     public XemuGameInfoPageViewModel(GameEntry game)
     {
         Game = game;
@@ -157,12 +193,21 @@ public partial class XemuGameInfoPageViewModel : ObservableObject
             _metadata.Initialize();
         }
 
-        _descriptionMatchStore = new XboxDescriptionMatchStore(
-            Path.Combine(AppPaths.ConfigDirectory, "xbox-description-matches.json"));
+        UpdateCatalogDetails();
     }
 
     partial void OnMoreInfoMessageChanged(string value)
         => OnPropertyChanged(nameof(HasMoreInfoMessage));
+
+    partial void OnCatalogErrorMessageChanged(string value)
+        => OnPropertyChanged(nameof(HasCatalogErrorMessage));
+
+    partial void OnSelectedCatalogSearchEntryChanged(XboxGameCatalogEntry? value)
+    {
+        OnPropertyChanged(nameof(HasSelectedCatalogSearchEntry));
+        CatalogSaveButtonText = "Keep This Info";
+        DisplayCatalogDetails(value);
+    }
 
     partial void OnIsLoadingMoreInfoChanged(bool value)
         => OnPropertyChanged(nameof(MoreInfoActionText));
@@ -190,13 +235,6 @@ public partial class XemuGameInfoPageViewModel : ObservableObject
         MoreInfoMessage = string.Empty;
         try
         {
-            XboxDescriptionCatalog catalog = await XboxDescriptionDatabase.LoadAsync();
-            XboxDescription? description = await FindDescriptionAsync(catalog);
-            if (description != null)
-            {
-                AddDescriptionRows(description);
-            }
-
             if (!string.IsNullOrWhiteSpace(TitleId))
             {
                 GameDetailedInfo? details = await XboxDatabase.GetFullGameInfo(
@@ -226,6 +264,44 @@ public partial class XemuGameInfoPageViewModel : ObservableObject
         }
     }
 
+    public void SearchCatalog(string query)
+    {
+        CatalogSearchResults.Clear();
+        HasCatalogSearchResults = false;
+        SelectedCatalogSearchEntry = null;
+        CatalogErrorMessage = string.Empty;
+
+        if (string.IsNullOrWhiteSpace(query))
+        {
+            CatalogSearchMessage = "Enter a game title or description to search.";
+            return;
+        }
+
+        try
+        {
+            foreach (XboxGameCatalogEntry entry in _metadata.SearchCatalog(query))
+            {
+                CatalogSearchResults.Add(entry);
+            }
+
+            HasCatalogSearchResults = CatalogSearchResults.Count > 0;
+            CatalogSearchMessage = CatalogSearchResults.Count switch
+            {
+                0 => "No local catalog matches. Try a shorter title or another keyword.",
+                50 => "Showing the first 50 matches. Refine your search to narrow the results.",
+                _ => $"Found {CatalogSearchResults.Count} match(es). Select one to view its description."
+            };
+            SelectedCatalogSearchEntry = CatalogSearchResults.FirstOrDefault();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidDataException)
+        {
+            CatalogErrorMessage = "Could not search the local game catalog.";
+            CatalogSearchMessage = CatalogErrorMessage;
+            Logger.Error<XemuGameInfoPageViewModel>("Could not search the local game metadata catalog.");
+            Logger.LogExceptionDetails<XemuGameInfoPageViewModel>(ex);
+        }
+    }
+
     public void RefreshGameInfo()
     {
         OnPropertyChanged(nameof(GameName));
@@ -236,6 +312,7 @@ public partial class XemuGameInfoPageViewModel : ObservableObject
         OnPropertyChanged(nameof(Tag));
         OnPropertyChanged(nameof(Playtime));
         OnPropertyChanged(nameof(LastPlayed));
+        UpdateCatalogDetails();
         MoreInfoRows.Clear();
         MoreInfoMessage = string.Empty;
         IsMoreInfoExpanded = false;
@@ -245,94 +322,37 @@ public partial class XemuGameInfoPageViewModel : ObservableObject
         _ = LoadBackCoverAsync();
     }
 
-    private async Task<XboxDescription?> FindDescriptionAsync(XboxDescriptionCatalog catalog)
+    private void UpdateCatalogDetails()
     {
-        int? savedId = await _descriptionMatchStore.FindAsync(TitleId, Game.Name);
-        if (savedId.HasValue)
+        try
         {
-            XboxDescription? saved = catalog.FindById(savedId.Value);
-            if (saved != null)
-            {
-                return saved;
-            }
+            XboxGameCatalogEntry? entry = SelectedCatalogSearchEntry
+                                          ?? _metadata.FindCatalogEntry(TitleId, Tag, Game.Name);
+            DisplayCatalogDetails(entry);
         }
-
-        IReadOnlyList<XboxDescription> titleMatches = catalog.FindByTitleId(TitleId);
-        if (titleMatches.Count == 1)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidDataException)
         {
-            return titleMatches[0];
+            CatalogErrorMessage = "Could not load local game metadata.";
+            Logger.Error<XemuGameInfoPageViewModel>("Could not load the local game metadata catalog.");
+            Logger.LogExceptionDetails<XemuGameInfoPageViewModel>(ex);
         }
-
-        IReadOnlyList<XboxDescription> nameMatches = catalog.FindExactNameMatches(Game.Name);
-        return nameMatches.Count == 1 ? nameMatches[0] : null;
     }
 
-    private void AddDescriptionRows(XboxDescription description)
+    private void DisplayCatalogDetails(XboxGameCatalogEntry? entry)
     {
-        AddRow("IGDB ID", description.Id.ToString(CultureInfo.InvariantCulture));
-        AddRow("Title", description.Name);
-        AddRow("Summary", description.Summary);
-        AddRow("Game Modes", FormatReferences(description.GameModes));
-        AddRow("Genres", FormatReferences(description.Genres));
-        AddRow("Themes", FormatReferences(description.Themes));
-        AddRow("Player Perspectives", FormatReferences(description.PlayerPerspectives));
-        AddRow("Franchises", FormatReferences(description.Franchises));
-        AddRow("Collections", FormatReferences(description.Collections));
-        AddRow("IGDB Rating", description.Rating?.ToString("0.##", CultureInfo.InvariantCulture));
-        AddRow("Aggregated Rating", description.AggregatedRating?.ToString("0.##", CultureInfo.InvariantCulture));
-        AddRow("IGDB URL", description.Url);
-
-        if (description.ReleaseDates is { Count: > 0 })
+        CatalogErrorMessage = string.Empty;
+        CatalogSummary = entry?.Summary ?? string.Empty;
+        CatalogMetadata = string.Join(Environment.NewLine, new string?[]
         {
-            List<string> releaseDates = new List<string>();
-            foreach (XboxDescriptionReleaseDate release in description.ReleaseDates)
-            {
-                List<string> parts = new List<string>();
-                if (release.Date is long epoch && epoch >= -62135596800 && epoch <= 253402300799)
-                {
-                    parts.Add(DateTimeOffset.FromUnixTimeSeconds(epoch)
-                        .ToString("d MMM yyyy", CultureInfo.InvariantCulture));
-                }
-                else if (release.Year.HasValue)
-                {
-                    parts.Add(release.Year.Value.ToString(CultureInfo.InvariantCulture));
-                }
-
-                if (!string.IsNullOrWhiteSpace(release.ReleaseRegion?.Region))
-                {
-                    parts.Add(release.ReleaseRegion.Region);
-                }
-
-                if (parts.Count > 0)
-                {
-                    releaseDates.Add(string.Join(" · ", parts));
-                }
-            }
-
-            AddRow("Release Dates", string.Join(Environment.NewLine, releaseDates));
-        }
-
-        if (description.InvolvedCompanies is { Count: > 0 })
-        {
-            List<string> companies = new List<string>();
-            foreach (XboxDescriptionInvolvedCompany company in description.InvolvedCompanies)
-            {
-                string role = company.Developer == true && company.Publisher == true
-                    ? "Developer / Publisher"
-                    : company.Developer == true
-                        ? "Developer"
-                        : company.Publisher == true
-                            ? "Publisher"
-                            : "Company";
-                string name = company.Company?.Name ?? company.Company?.Id?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
-                if (!string.IsNullOrWhiteSpace(name))
-                {
-                    companies.Add($"{role}: {name}");
-                }
-            }
-
-            AddRow("Companies", string.Join(Environment.NewLine, companies));
-        }
+            FormatCatalogField("Game modes", entry?.GameModes), FormatCatalogField("Title ID", entry?.TitleId), FormatCatalogField("XDB Tag", entry?.Tag),
+            FormatCatalogField("Genres", entry?.Genres), FormatCatalogField("Themes", entry?.Themes),
+            FormatCatalogField("Player perspectives", entry?.PlayerPerspectives), FormatCatalogField("Multiplayer", entry?.MultiplayerModes),
+            FormatCatalogField("Companies", entry?.InvolvedCompanies), FormatCatalogField("Franchises", entry?.Franchises),
+            FormatCatalogField("Age ratings", entry?.AgeRatings), FormatCatalogField("Collections", entry?.Collections),
+            FormatCatalogField("Catalog slug", entry?.Slug)
+        }.Where(field => !string.IsNullOrWhiteSpace(field)));
+        HasCatalogDetails = !string.IsNullOrWhiteSpace(CatalogSummary)
+                            || !string.IsNullOrWhiteSpace(CatalogMetadata);
     }
 
     private void AddDatabaseRows(GameDetailedInfo details)
@@ -359,14 +379,15 @@ public partial class XemuGameInfoPageViewModel : ObservableObject
         }
     }
 
-    private static string FormatReferences(IEnumerable<XboxDescriptionReference>? references)
+    private static string? FormatCatalogValue(string? value)
+        => string.IsNullOrWhiteSpace(value)
+            ? null
+            : value.Trim().Trim('"').Replace("\"\"", ", ", StringComparison.Ordinal);
+
+    private static string? FormatCatalogField(string label, string? value)
     {
-        return references == null
-            ? string.Empty
-            : string.Join(", ", references.Select(reference =>
-                string.IsNullOrWhiteSpace(reference.Name)
-                    ? reference.Id?.ToString(CultureInfo.InvariantCulture)
-                    : reference.Name));
+        string? formatted = FormatCatalogValue(value);
+        return formatted == null ? null : $"{label}: {formatted}";
     }
 
     private async Task LoadBackCoverAsync()

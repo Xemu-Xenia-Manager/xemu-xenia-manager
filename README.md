@@ -35,6 +35,7 @@
 - **Advanced Patch Management** – Add, edit, and remove patches in a unified window with duplicate patch support
 - **Per-game configuration profiles** (with [community-optimized settings](https://github.com/xenia-manager/optimized-settings))
 - **Xemu support** with global and per-game settings, game-specific overrides, and Big Screen controls
+- **Offline Xemu game catalog** with authored summaries, genres, modes, and other metadata
 - **Xenia Profile Management** – Import, export, and edit profiles with automatic save backups
 - **Dynamic Xenia Settings UI** – Automatically adapts to Xenia's config file structure
 - **Smart Steam Shortcuts** – Creates shortcuts with full artwork support
@@ -73,12 +74,12 @@ Big Screen provides controller-friendly access to the Xemu library, game details
 
 Download the latest stable release:
 
-- [Standard download](https://github.com/slohcinnhoj/xemu-xenia-manager/releases/latest/download/xemu_xenia_manager.zip) — requires the .NET 10 Desktop Runtime.
+- [Standard download](https://github.com/slohcinnhoj/xemu-xenia-manager/releases/latest/download/xemu_xenia_manager.zip) — requires the .NET 10 runtime.
 - [Portable download](https://github.com/slohcinnhoj/xemu-xenia-manager/releases/latest/download/xemu_xenia_manager_portable.zip) — includes the runtime.
 - [All releases](https://github.com/slohcinnhoj/xemu-xenia-manager/releases) — includes experimental builds.
 
 1. Extract the archive and run `xemu-xenia-manager.exe`. To launch Big Screen directly, run `xemu-xenia-manager-bigscreen.exe`.
-2. Follow the [Xemu and Big Screen guide](docs/How%20To%20Use%20Xemu.txt) for setup and usage. For Xenia-specific setup, see the [Xenia Quickstart guide](https://github.com/xenia-manager/xenia-manager/wiki/Quickstart).
+2. Follow the [Xemu and Big Screen guide](docs/howtouse.txt) for setup and usage. For Xenia-specific setup, see the [Xenia Quickstart guide](https://github.com/xenia-manager/xenia-manager/wiki/Quickstart).
 
 Both downloads include the desktop and Big Screen apps. Manager data is stored
 alongside the extracted executables; Xemu settings and EEPROM remain under
@@ -119,7 +120,8 @@ We welcome contributions! Please read our [Contributing Guide](docs/CONTRIBUTING
 
 ### Contributors
 
-[![Contributors](https://contrib.rocks/image?repo=xenia-manager/xenia-manager)](https://github.com/xenia-manager/xenia-manager/graphs/contributors)
+[![Contributors](https://contrib.rocks/image?repo=Xemu-Xenia-Manager/xemu-xenia-manager)](https://github.com/Xemu-Xenia-Manager/xemu-xenia-manager/graphs/contributors)
+[![Contributors](https://contrib.rocks/image?repo=Xemu-Xenia-Manager/xemu-xenia-manager)](https://github.com/Xemu-Xenia-Manager/xemu-xenia-manager/graphs/contributors)
 
 ### Translators
 
@@ -138,6 +140,7 @@ We welcome contributions! Please read our [Contributing Guide](docs/CONTRIBUTING
 ### Research & References
 
 - [Xenia Team](https://xenia.jp/) – for creating Xenia
+- [Xemu Project](https://github.com/xemu-project/xemu) – for creating Xemu and the XDB identifier/artwork data used by Xemu features
 - [Team Resurgent](https://github.com/Team-Resurgent/Xbox360Toolkit) – for Xbox360Toolkit
 - [Free60](https://free60.org/) - for documentation on Xbox 360 file formats
 - [LenovoLegionToolkit](https://github.com/BartoszCichecki/LenovoLegionToolkit/) – for configuration/settings inspiration
@@ -175,6 +178,10 @@ We welcome contributions! Please read our [Contributing Guide](docs/CONTRIBUTING
 ## License
 
 This project is licensed under the [BSD-3 License](LICENSE).
+
+The bundled `xboxd_final.json` catalog contains original summaries and metadata
+authored for this project. Separate upstream Xemu license notices are included
+under `LICENSES/xemu-project/` for the corresponding upstream materials.
 
 ---
 

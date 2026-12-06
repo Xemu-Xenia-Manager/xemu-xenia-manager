@@ -4,7 +4,6 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Text.Json;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Extensions.DependencyInjection;
@@ -32,12 +31,9 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
     private readonly XemuLibraryService _libraryService;
     private readonly IEmulatorBackend _backend;
     private readonly IModalService _modalService;
-    private readonly XboxDescriptionMatchStore _descriptionMatchStore;
-    private readonly XboxDescriptionSourceFileUpdater _descriptionSourceFileUpdater;
     private Task _perGameSettingsLoadTask = Task.CompletedTask;
     private XemuConfigRowViewModel? _editorRow;
     private bool _moreInfoLoaded;
-    private bool _descriptionLookupCompleted;
     private int _moreInfoLoadGeneration;
 
     public ObservableCollection<XemuConfigRowViewModel> PerGameRows { get; } = [];
@@ -164,9 +160,6 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
         _libraryService = libraryService;
         _backend = backend;
         _modalService = modalService;
-        _descriptionMatchStore = new XboxDescriptionMatchStore(
-            Path.Combine(AppPaths.ConfigDirectory, "xbox-description-matches.json"));
-        _descriptionSourceFileUpdater = new XboxDescriptionSourceFileUpdater();
     }
 
     public void SetCard(XemuCardViewModel card)
@@ -539,7 +532,7 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
     {
         IsMoreInfoExpanded = !IsMoreInfoExpanded;
         if (IsMoreInfoExpanded
-            && (!_moreInfoLoaded || !_descriptionLookupCompleted)
+            && !_moreInfoLoaded
             && !IsLoadingMoreInfo
             && SelectedCard != null)
         {
@@ -578,42 +571,32 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
         int generation = ++_moreInfoLoadGeneration;
         IsLoadingMoreInfo = true;
         MoreInfoMessage = string.Empty;
-        bool loadedDescription = false;
+        bool loadedCatalogEntry = false;
         bool fetchedXboxDetails = false;
 
         try
         {
-            XboxDescription? description = null;
-            try
-            {
-                description = await ResolveDescriptionAsync(game);
-            }
-            catch (Exception ex)
-            {
-                Logger.Warning<XemuGameDetailsViewModel>(
-                    $"Failed to resolve a local description for '{game.Name}'");
-                Logger.LogExceptionDetails<XemuGameDetailsViewModel>(ex);
-                MoreInfoMessage = "Could not load the bundled game descriptions.";
-            }
+            string? titleId = GetGameTitleId(game);
+            XboxGameCatalogEntry? catalogEntry =
+                _libraryService.Metadata.FindCatalogEntry(titleId, game.Tag, game.Name);
 
             if (generation != _moreInfoLoadGeneration || !ReferenceEquals(SelectedCard?.Game, game))
             {
                 return;
             }
 
-            if (description != null)
+            if (catalogEntry != null)
             {
-                AppendMoreInfoRows(BuildMoreInfoRows(description));
-                loadedDescription = true;
-                _descriptionLookupCompleted = true;
+                AppendMoreInfoRows(BuildMoreInfoRows(catalogEntry));
+                loadedCatalogEntry = true;
             }
 
-            if (loadXboxDetails && !string.IsNullOrWhiteSpace(game.TitleId))
+            if (loadXboxDetails && !string.IsNullOrWhiteSpace(titleId))
             {
                 try
                 {
                     GameDetailedInfo? info = await XboxDatabase.GetFullGameInfo(
-                        game.TitleId,
+                        titleId,
                         cacheDirectory: AppPaths.X360DataBaseCacheDirectory);
 
                     if (generation != _moreInfoLoadGeneration || !ReferenceEquals(SelectedCard?.Game, game))
@@ -658,174 +641,8 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
             if (generation == _moreInfoLoadGeneration && ReferenceEquals(SelectedCard?.Game, game))
             {
                 IsLoadingMoreInfo = false;
-                _moreInfoLoaded |= loadedDescription || fetchedXboxDetails;
-                _descriptionLookupCompleted |= loadedDescription;
+                _moreInfoLoaded |= loadedCatalogEntry || fetchedXboxDetails;
             }
-        }
-    }
-
-    private async Task<XboxDescription?> ResolveDescriptionAsync(GameEntry game)
-    {
-        XboxDescriptionCatalog catalog = await XboxDescriptionDatabase.LoadAsync();
-        int? savedId = null;
-        try
-        {
-            savedId = await _descriptionMatchStore.FindAsync(GetGameTitleId(game), game.Name);
-        }
-        catch (Exception ex)
-        {
-            Logger.Warning<XemuGameDetailsViewModel>("Could not read saved game-description matches");
-            Logger.LogExceptionDetails<XemuGameDetailsViewModel>(ex);
-            MoreInfoMessage = "Saved matches could not be read; matching by title instead.";
-        }
-
-        if (savedId.HasValue)
-        {
-            XboxDescription? savedMatch = catalog.FindById(savedId.Value);
-            if (savedMatch != null)
-            {
-                await RememberDescriptionMatchAsync(game, savedMatch);
-                return savedMatch;
-            }
-
-            Logger.Warning<XemuGameDetailsViewModel>(
-                $"Saved description ID {savedId.Value} was not found for '{game.Name}'");
-        }
-
-        IReadOnlyList<XboxDescription> titleIdMatches = catalog.FindByTitleId(GetGameTitleId(game));
-        if (titleIdMatches.Count == 1)
-        {
-            await RememberDescriptionMatchAsync(game, titleIdMatches[0]);
-            return titleIdMatches[0];
-        }
-
-        IReadOnlyList<XboxDescription> exactMatches = titleIdMatches.Count > 1
-            ? titleIdMatches
-            : catalog.FindExactNameMatches(game.Name);
-        if (exactMatches.Count == 1)
-        {
-            await RememberDescriptionMatchAsync(game, exactMatches[0]);
-            return exactMatches[0];
-        }
-
-        IReadOnlyList<XboxDescription> candidates = exactMatches;
-        if (candidates.Count == 0)
-        {
-            string? query = await _modalService.ShowAsync<string?>(
-                new VirtualKeyboardViewModel("Search Game Descriptions", game.Name, 80));
-            if (string.IsNullOrWhiteSpace(query))
-            {
-                MoreInfoMessage = "No game description was selected.";
-                return null;
-            }
-
-            candidates = catalog.Search(query);
-            if (candidates.Count == 0)
-            {
-                MoreInfoMessage = $"No descriptions matched '{query}'. Press X to try another search.";
-                return null;
-            }
-        }
-
-        int? selectedId = await _modalService.ShowAsync<int?>(
-            new XboxDescriptionPickerViewModel(game.Name, candidates));
-        if (!selectedId.HasValue)
-        {
-            MoreInfoMessage = "No game description was selected.";
-            return null;
-        }
-
-        XboxDescription? selected = catalog.FindById(selectedId.Value);
-        if (selected == null)
-        {
-            throw new InvalidDataException($"Selected Xbox description ID {selectedId.Value} was not found.");
-        }
-
-        await RememberDescriptionMatchAsync(game, selected);
-        return selected;
-    }
-
-    private async Task RememberDescriptionMatchAsync(GameEntry game, XboxDescription description)
-    {
-        string? titleId = GetGameTitleId(game);
-        try
-        {
-            await _descriptionMatchStore.SaveAsync(titleId, game.Name, description.Id);
-        }
-        catch (Exception ex)
-        {
-            Logger.Warning<XemuGameDetailsViewModel>(
-                $"Could not remember the description match for '{game.Name}'");
-            Logger.LogExceptionDetails<XemuGameDetailsViewModel>(ex);
-            MoreInfoMessage = "Description found, but the match could not be saved.";
-            return;
-        }
-
-        if (!string.IsNullOrWhiteSpace(titleId))
-        {
-            try
-            {
-                bool updated = await _descriptionSourceFileUpdater.AddTitleIdAsync(description.Id, titleId);
-                if (updated)
-                {
-                    Logger.Info<XemuGameDetailsViewModel>(
-                        $"Added title ID '{titleId}' to the descriptions source '{_descriptionSourceFileUpdater.SourceFilePath}'");
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.Warning<XemuGameDetailsViewModel>(
-                    $"Could not update the development descriptions source for '{game.Name}'");
-                Logger.LogExceptionDetails<XemuGameDetailsViewModel>(ex);
-                MoreInfoMessage = "Match saved locally, but the development descriptions source could not be updated.";
-            }
-        }
-    }
-
-    private async Task<bool?> TryUpdateDescriptionForRenamedGameAsync(
-        string titleId,
-        string previousName,
-        string resolvedName)
-    {
-        try
-        {
-            XboxDescriptionCatalog catalog = await XboxDescriptionDatabase.LoadAsync();
-            int? descriptionId = await _descriptionMatchStore.FindAsync(titleId, previousName);
-            descriptionId ??= await _descriptionMatchStore.FindAsync(null, previousName);
-
-            if (!descriptionId.HasValue)
-            {
-                IReadOnlyList<XboxDescription> exactMatches = catalog.FindExactNameMatches(resolvedName);
-                if (exactMatches.Count != 1)
-                {
-                    return false;
-                }
-
-                descriptionId = exactMatches[0].Id;
-            }
-
-            if (catalog.FindById(descriptionId.Value) == null)
-            {
-                return false;
-            }
-
-            await _descriptionMatchStore.SaveAsync(titleId, resolvedName, descriptionId.Value);
-            bool updated = await _descriptionSourceFileUpdater.AddTitleIdAsync(descriptionId.Value, titleId);
-            if (updated)
-            {
-                Logger.Info<XemuGameDetailsViewModel>(
-                    $"Added title ID '{titleId}' to the descriptions source '{_descriptionSourceFileUpdater.SourceFilePath}'");
-            }
-
-            return updated;
-        }
-        catch (Exception ex)
-        {
-            Logger.Warning<XemuGameDetailsViewModel>(
-                $"Could not update the descriptions source after renaming '{previousName}'");
-            Logger.LogExceptionDetails<XemuGameDetailsViewModel>(ex);
-            StatusMessage = "The file was renamed, but its descriptions catalog link could not be updated.";
-            return null;
         }
     }
 
@@ -852,7 +669,7 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
         HasMoreInfoRows = MoreInfoRows.Count > 0;
     }
 
-    private static List<GameInfoRow> BuildMoreInfoRows(XboxDescription description)
+    private static List<GameInfoRow> BuildMoreInfoRows(XboxGameCatalogEntry entry)
     {
         List<GameInfoRow> rows = [];
 
@@ -864,199 +681,26 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
             }
         }
 
-        string FormatReferences(IEnumerable<XboxDescriptionReference>? references)
-        {
-            return references == null
-                ? string.Empty
-                : string.Join(", ", references.Select(reference =>
-                    string.IsNullOrWhiteSpace(reference.Name)
-                        ? reference.Id?.ToString(CultureInfo.InvariantCulture)
-                        : reference.Id.HasValue
-                            ? $"{reference.Name} (ID {reference.Id.Value})"
-                            : reference.Name));
-        }
-
-        AddRow("IGDB ID", description.Id.ToString(CultureInfo.InvariantCulture));
-        AddRow("Title", description.Name);
-        AddRow("Summary", description.Summary);
-        AddRow("Game Modes", FormatReferences(description.GameModes));
-        AddRow("Genres", FormatReferences(description.Genres));
-        AddRow("Themes", FormatReferences(description.Themes));
-        AddRow("Player Perspectives", FormatReferences(description.PlayerPerspectives));
-        AddRow("Franchises", FormatReferences(description.Franchises));
-        AddRow("Collections", FormatReferences(description.Collections));
-        AddRow("IGDB Rating", description.Rating?.ToString("0.##", CultureInfo.InvariantCulture));
-        AddRow("Aggregated Rating", description.AggregatedRating?.ToString("0.##", CultureInfo.InvariantCulture));
-        AddRow("IGDB Slug", description.Slug);
-        AddRow("IGDB URL", description.Url);
-
-        if (description.MultiplayerModes is { Count: > 0 })
-        {
-            AddRow("Multiplayer Modes", string.Join(
-                Environment.NewLine,
-                description.MultiplayerModes.Select(mode => JsonSerializer.Serialize(mode, new JsonSerializerOptions
-                {
-                    WriteIndented = true
-                }))));
-        }
-
-        if (description.ReleaseDates is { Count: > 0 })
-        {
-            List<string> releaseDates = [];
-            foreach (XboxDescriptionReleaseDate release in description.ReleaseDates)
-            {
-                List<string> details = [];
-                if (release.Date is long epoch && epoch >= -62135596800 && epoch <= 253402300799)
-                {
-                    details.Add(DateTimeOffset.FromUnixTimeSeconds(epoch)
-                        .ToString("d MMM yyyy", CultureInfo.InvariantCulture));
-                }
-                else if (release.Year.HasValue)
-                {
-                    details.Add(release.Year.Value.ToString(CultureInfo.InvariantCulture));
-                }
-
-                if (release.Platform.HasValue)
-                {
-                    details.Add(release.Platform.Value == 11
-                        ? "Original Xbox"
-                        : $"Platform {release.Platform.Value}");
-                }
-
-                if (!string.IsNullOrWhiteSpace(release.ReleaseRegion?.Region))
-                {
-                    details.Add(release.ReleaseRegion.Region);
-                }
-
-                if (release.Id.HasValue)
-                {
-                    details.Add($"Release ID {release.Id.Value}");
-                }
-
-                if (details.Count > 0)
-                {
-                    releaseDates.Add(string.Join(" · ", details));
-                }
-            }
-
-            AddRow("Release Dates", string.Join(Environment.NewLine, releaseDates));
-        }
-
-        if (description.InvolvedCompanies is { Count: > 0 })
-        {
-            List<string> companies = [];
-            foreach (XboxDescriptionInvolvedCompany involved in description.InvolvedCompanies)
-            {
-                string role = involved.Developer == true && involved.Publisher == true
-                    ? "Developer / Publisher"
-                    : involved.Developer == true
-                        ? "Developer"
-                        : involved.Publisher == true
-                            ? "Publisher"
-                            : "Company";
-                string company = FormatReferences(involved.Company == null ? null : [involved.Company]);
-                if (involved.Id.HasValue)
-                {
-                    company = $"{company} (Credit ID {involved.Id.Value})";
-                }
-
-                if (!string.IsNullOrWhiteSpace(company))
-                {
-                    companies.Add($"{role}: {company}");
-                }
-            }
-
-            AddRow("Involved Companies", string.Join(Environment.NewLine, companies));
-        }
-
-        if (description.Videos is { Count: > 0 })
-        {
-            List<string> videos = [];
-            foreach (XboxDescriptionVideo video in description.Videos)
-            {
-                List<string> details = [];
-                if (!string.IsNullOrWhiteSpace(video.Title))
-                {
-                    details.Add(video.Title);
-                }
-
-                if (!string.IsNullOrWhiteSpace(video.Name))
-                {
-                    details.Add(video.Name);
-                }
-
-                if (!string.IsNullOrWhiteSpace(video.Url))
-                {
-                    details.Add(video.Url);
-                }
-
-                if (!string.IsNullOrWhiteSpace(video.Thumbnail))
-                {
-                    details.Add($"Thumbnail: {video.Thumbnail}");
-                }
-
-                if (!string.IsNullOrWhiteSpace(video.VideoId))
-                {
-                    details.Add($"Video ID: {video.VideoId}");
-                }
-
-                if (video.Id.HasValue)
-                {
-                    details.Add($"IGDB ID: {video.Id.Value}");
-                }
-
-                if (details.Count > 0)
-                {
-                    videos.Add(string.Join(" · ", details));
-                }
-            }
-
-            AddRow("Videos", string.Join(Environment.NewLine, videos));
-        }
-
-        if (description.AgeRatings is { Count: > 0 })
-        {
-            List<string> ageRatings = [];
-            foreach (XboxDescriptionAgeRating ageRating in description.AgeRatings)
-            {
-                List<string> details = [];
-                if (!string.IsNullOrWhiteSpace(ageRating.Organization?.Name))
-                {
-                    details.Add(ageRating.Organization.Name);
-                }
-
-                if (!string.IsNullOrWhiteSpace(ageRating.RatingCategory?.Rating))
-                {
-                    details.Add(ageRating.RatingCategory.Rating);
-                }
-
-                if (ageRating.Id.HasValue)
-                {
-                    details.Add($"Rating ID {ageRating.Id.Value}");
-                }
-
-                if (details.Count > 0)
-                {
-                    ageRatings.Add(string.Join(": ", details));
-                }
-            }
-
-            AddRow("Age Ratings", string.Join(Environment.NewLine, ageRatings));
-        }
-
-        if (description.AdditionalProperties is { Count: > 0 })
-        {
-            foreach ((string key, JsonElement value) in description.AdditionalProperties)
-            {
-                AddRow($"Additional Data: {key}", JsonSerializer.Serialize(value, new JsonSerializerOptions
-                {
-                    WriteIndented = true
-                }));
-            }
-        }
+        AddRow("Catalog Title", entry.Name);
+        AddRow("Summary", entry.Summary);
+        AddRow("Game Modes", FormatCatalogValue(entry.GameModes));
+        AddRow("Genres", FormatCatalogValue(entry.Genres));
+        AddRow("Themes", FormatCatalogValue(entry.Themes));
+        AddRow("Player Perspectives", FormatCatalogValue(entry.PlayerPerspectives));
+        AddRow("Multiplayer Modes", FormatCatalogValue(entry.MultiplayerModes));
+        AddRow("Companies", FormatCatalogValue(entry.InvolvedCompanies));
+        AddRow("Franchises", FormatCatalogValue(entry.Franchises));
+        AddRow("Age Ratings", FormatCatalogValue(entry.AgeRatings));
+        AddRow("Collections", FormatCatalogValue(entry.Collections));
+        AddRow("Catalog Slug", entry.Slug);
 
         return rows;
     }
+
+    private static string? FormatCatalogValue(string? value)
+        => string.IsNullOrWhiteSpace(value)
+            ? null
+            : value.Trim().Trim('"').Replace("\"\"", ", ", StringComparison.Ordinal);
 
     private static List<GameInfoRow> BuildMoreInfoRows(GameDetailedInfo info)
     {
@@ -1239,27 +883,6 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
         }
 
         string? newName = lookup.Value.name;
-        if (string.IsNullOrWhiteSpace(newName) && !string.IsNullOrWhiteSpace(lookup.Value.titleId))
-        {
-            try
-            {
-                int? savedDescriptionId = await _descriptionMatchStore.FindAsync(lookup.Value.titleId, null);
-                savedDescriptionId ??= await _descriptionMatchStore.FindAsync(null, game.Name);
-                if (savedDescriptionId.HasValue)
-                {
-                    XboxDescriptionCatalog catalog = await XboxDescriptionDatabase.LoadAsync();
-                    newName = catalog.FindById(savedDescriptionId.Value)?.Name;
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.Warning<XemuGameDetailsViewModel>(
-                    $"Could not resolve a saved game name for title ID '{lookup.Value.titleId}'");
-                Logger.LogExceptionDetails<XemuGameDetailsViewModel>(ex);
-                StatusMessage = "Could not read the saved game match.";
-                return;
-            }
-        }
 
         if (string.IsNullOrWhiteSpace(newName))
         {
@@ -1336,23 +959,9 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
             }
 
             Logger.Info<XemuGameDetailsViewModel>($"Renamed to '{newName}' → {resolvedTitleId}, {lookup.Value.rating}");
-            bool? descriptionUpdated = string.IsNullOrWhiteSpace(resolvedTitleId)
-                ? false
-                : await TryUpdateDescriptionForRenamedGameAsync(
-                    resolvedTitleId,
-                    originalName,
-                    newName);
-
-            if (descriptionUpdated.HasValue)
-            {
-                StatusMessage = !renameResult.FileWasRenamed
-                    ? $"File is already named '{targetFileName}'.{identityMigrationWarning}"
-                    : $"Renamed file to '{targetFileName}'.{identityMigrationWarning}";
-                if (descriptionUpdated.Value)
-                {
-                    StatusMessage += " Linked the Xbox title ID in the descriptions catalog.";
-                }
-            }
+            StatusMessage = !renameResult.FileWasRenamed
+                ? $"File is already named '{targetFileName}'.{identityMigrationWarning}"
+                : $"Renamed file to '{targetFileName}'.{identityMigrationWarning}";
         }
         catch (Exception ex)
         {
@@ -1519,7 +1128,6 @@ public partial class XemuGameDetailsViewModel : ScreenViewModel
     {
         _moreInfoLoadGeneration++;
         _moreInfoLoaded = false;
-        _descriptionLookupCompleted = false;
         IsLoadingMoreInfo = false;
         HasMoreInfoRows = false;
         MoreInfoRows.Clear();

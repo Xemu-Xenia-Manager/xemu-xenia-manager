@@ -248,7 +248,7 @@
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
-                                    <TextBlock Text="Game data from LizardByte GameDB (based on IGDB)."
+                                    <TextBlock Text="Additional metadata from the bundled project catalog."
                                                IsVisible="{Binding HasMoreInfoRows}"
                                                FontSize="12"
                                                Foreground="{DynamicResource TextSecondary}"

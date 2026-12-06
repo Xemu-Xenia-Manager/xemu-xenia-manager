@@ -45,7 +45,7 @@ All core logic should be placed in the appropriate library (**XeniaManager.Core*
 - Use the Xemu backend for global and per-game TOML operations. Global settings live in `%LOCALAPPDATA%\Xemu-Xenia-manager\xemu\xemu.toml`; per-game files store overrides, with global values remaining the fallback.
 - Preserve existing configuration data and system-file path behavior when changing settings, defaults, or serialization. Avoid writing directly to Xemu TOML from UI code.
 - When changing Xemu settings or library behavior, verify it in both the desktop app and Big Screen, including per-game overrides and reset behavior.
-- Keep user-facing Xemu instructions current in [How To Use Xemu.txt](How%20To%20Use%20Xemu.txt).
+- Keep user-facing Xemu instructions current in [howtouse.txt](howtouse.txt).
 
 ---
 

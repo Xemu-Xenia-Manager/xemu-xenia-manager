@@ -3,7 +3,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
+using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
 namespace XeniaManager.Xemu;
@@ -17,6 +20,18 @@ public class XemuMetadata
 
     private const string CompatListUrl = "https://raw.githubusercontent.com/0ffero/Xemu-Lister/master/xemu_compat_list_20251126.json";
     private const string XdbBase = "https://raw.githubusercontent.com/xemu-project/xdb/master/";
+    private static readonly SemaphoreSlim CatalogSaveLock = new SemaphoreSlim(1, 1);
+
+    private static readonly JsonSerializerOptions CatalogWriteOptions = new JsonSerializerOptions
+    {
+        WriteIndented = true,
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+    };
+
+    private static readonly Lazy<List<XboxGameCatalogEntry>> GameCatalog = new Lazy<List<XboxGameCatalogEntry>>(
+        LoadGameCatalog,
+        LazyThreadSafetyMode.ExecutionAndPublication);
 
     private string _coversDir = "";
     private List<TitleEntry> _titles = new List<TitleEntry>();
@@ -121,6 +136,353 @@ public class XemuMetadata
 
         _titleIdToFolder = titleIdToFolder;
         _tagToTitleId = tagToTitleId;
+    }
+
+    private static List<XboxGameCatalogEntry> LoadGameCatalog()
+    {
+        string path = Path.Combine(AppContext.BaseDirectory, "xboxd_final.json");
+        if (!File.Exists(path))
+        {
+            path = Path.Combine(Directory.GetCurrentDirectory(), "xboxd_final.json");
+        }
+
+        if (!File.Exists(path))
+        {
+            throw new FileNotFoundException("The bundled game catalog was not found.", path);
+        }
+
+        List<XboxGameCatalogEntry>? entries =
+            JsonSerializer.Deserialize<List<XboxGameCatalogEntry>>(File.ReadAllText(path));
+        if (entries == null || entries.Count == 0 || entries.Any(entry => string.IsNullOrWhiteSpace(entry.Name)))
+        {
+            throw new InvalidDataException("The bundled game catalog is empty or contains an unnamed record.");
+        }
+
+        if (FindDevelopmentCatalogPath() == null)
+        {
+            MergeSavedEntries(entries, LoadSavedCatalogEntries(GetUserCatalogPath()));
+        }
+
+        return entries;
+    }
+
+    public async Task<XboxGameCatalogEntry> SaveCatalogEntryAsync(
+        XboxGameCatalogEntry selectedEntry,
+        string? titleId,
+        string? tag,
+        string? gameName,
+        CancellationToken cancellationToken = default)
+        => await SaveCatalogEntryAsync(
+            GameCatalog.Value,
+            selectedEntry,
+            titleId,
+            tag,
+            gameName,
+            FindDevelopmentCatalogPath(),
+            GetUserCatalogPath(),
+            cancellationToken);
+
+    internal static async Task<XboxGameCatalogEntry> SaveCatalogEntryAsync(
+        List<XboxGameCatalogEntry> entries,
+        XboxGameCatalogEntry selectedEntry,
+        string? titleId,
+        string? tag,
+        string? gameName,
+        string? developmentCatalogPath,
+        string userCatalogPath,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(entries);
+        ArgumentNullException.ThrowIfNull(selectedEntry);
+        XboxGameCatalogEntry savedEntry = CreateSavedCatalogEntry(
+            selectedEntry,
+            titleId,
+            tag,
+            gameName);
+
+        await CatalogSaveLock.WaitAsync(cancellationToken);
+        try
+        {
+            int selectedIndex = entries.FindIndex(entry => ReferenceEquals(entry, selectedEntry));
+            if (selectedIndex < 0)
+            {
+                throw new InvalidOperationException("The selected catalog record is no longer available.");
+            }
+
+            if (developmentCatalogPath != null)
+            {
+                List<XboxGameCatalogEntry> updatedEntries = new List<XboxGameCatalogEntry>(entries);
+                updatedEntries[selectedIndex] = savedEntry;
+                await WriteCatalogFileAsync(developmentCatalogPath, updatedEntries, cancellationToken);
+            }
+            else
+            {
+                List<XboxGameCatalogEntry> savedEntries = LoadSavedCatalogEntries(userCatalogPath);
+                MergeSavedEntries(savedEntries, savedEntry);
+                await WriteCatalogFileAsync(userCatalogPath, savedEntries, cancellationToken);
+            }
+
+            CopyCatalogEntry(selectedEntry, savedEntry);
+            return selectedEntry;
+        }
+        finally
+        {
+            CatalogSaveLock.Release();
+        }
+    }
+
+    private static XboxGameCatalogEntry CreateSavedCatalogEntry(
+        XboxGameCatalogEntry selectedEntry,
+        string? titleId,
+        string? tag,
+        string? gameName)
+    {
+        if (!string.IsNullOrWhiteSpace(titleId)
+            && !string.IsNullOrWhiteSpace(selectedEntry.TitleId)
+            && NormalizeCatalogTitleId(titleId) != NormalizeCatalogTitleId(selectedEntry.TitleId))
+        {
+            throw new InvalidOperationException("The selected catalog record already has a different Title ID.");
+        }
+
+        if (!string.IsNullOrWhiteSpace(tag)
+            && !string.IsNullOrWhiteSpace(selectedEntry.Tag)
+            && NormalizeTag(tag) != NormalizeTag(selectedEntry.Tag))
+        {
+            throw new InvalidOperationException("The selected catalog record already has a different XDB tag.");
+        }
+
+        XboxGameCatalogEntry savedEntry = CloneCatalogEntry(selectedEntry);
+        if (!string.IsNullOrWhiteSpace(titleId))
+        {
+            savedEntry.TitleId = titleId.Trim();
+        }
+
+        if (!string.IsNullOrWhiteSpace(tag))
+        {
+            savedEntry.Tag = tag.Trim();
+        }
+
+        AddCatalogAlias(savedEntry, gameName);
+        return savedEntry;
+    }
+
+    private static List<XboxGameCatalogEntry> LoadSavedCatalogEntries(string path)
+    {
+        if (!File.Exists(path))
+        {
+            return new List<XboxGameCatalogEntry>();
+        }
+
+        List<XboxGameCatalogEntry>? entries =
+            JsonSerializer.Deserialize<List<XboxGameCatalogEntry>>(File.ReadAllText(path));
+        if (entries == null || entries.Any(entry => string.IsNullOrWhiteSpace(entry.Name)))
+        {
+            throw new InvalidDataException("The saved game catalog entries file is empty or invalid.");
+        }
+
+        return entries;
+    }
+
+    private static void MergeSavedEntries(
+        List<XboxGameCatalogEntry> entries,
+        IEnumerable<XboxGameCatalogEntry> savedEntries)
+    {
+        foreach (XboxGameCatalogEntry savedEntry in savedEntries)
+        {
+            int index = FindCatalogMergeIndex(entries, savedEntry);
+            if (index < 0)
+            {
+                entries.Add(CloneCatalogEntry(savedEntry));
+                continue;
+            }
+
+            XboxGameCatalogEntry existingEntry = entries[index];
+            if (string.IsNullOrWhiteSpace(existingEntry.TitleId))
+            {
+                existingEntry.TitleId = savedEntry.TitleId;
+            }
+
+            if (string.IsNullOrWhiteSpace(existingEntry.Tag))
+            {
+                existingEntry.Tag = savedEntry.Tag;
+            }
+
+            foreach (string? alias in savedEntry.Aliases ?? new List<string>())
+            {
+                AddCatalogAlias(existingEntry, alias);
+            }
+
+            AddCatalogAlias(existingEntry, savedEntry.Name);
+        }
+    }
+
+    private static void MergeSavedEntries(
+        List<XboxGameCatalogEntry> entries,
+        XboxGameCatalogEntry savedEntry)
+    {
+        int index = FindCatalogMergeIndex(entries, savedEntry);
+        if (index < 0)
+        {
+            entries.Add(CloneCatalogEntry(savedEntry));
+        }
+        else
+        {
+            entries[index] = CloneCatalogEntry(savedEntry);
+        }
+    }
+
+    private static int FindCatalogMergeIndex(
+        IReadOnlyList<XboxGameCatalogEntry> entries,
+        XboxGameCatalogEntry candidate)
+    {
+        string titleId = NormalizeCatalogTitleId(candidate.TitleId);
+        string tag = NormalizeTag(candidate.Tag);
+        string name = NormalizeName(candidate.Name ?? string.Empty);
+
+        for (int i = 0; i < entries.Count; i++)
+        {
+            XboxGameCatalogEntry existing = entries[i];
+            string existingTitleId = NormalizeCatalogTitleId(existing.TitleId);
+            string existingTag = NormalizeTag(existing.Tag);
+            if ((titleId.Length > 0 && titleId == existingTitleId)
+                || (tag.Length > 0 && tag == existingTag))
+            {
+                return i;
+            }
+
+            bool namesMatch = name.Length > 0
+                              && (NormalizeName(existing.Name ?? string.Empty) == name
+                                  || (existing.Aliases ?? new List<string>())
+                                  .Any(alias => NormalizeName(alias) == name));
+            bool identifiersConflict =
+                (titleId.Length > 0 && existingTitleId.Length > 0 && titleId != existingTitleId)
+                || (tag.Length > 0 && existingTag.Length > 0 && tag != existingTag);
+            if (namesMatch && !identifiersConflict)
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    private static XboxGameCatalogEntry CloneCatalogEntry(XboxGameCatalogEntry entry)
+        => new XboxGameCatalogEntry
+        {
+            TitleId = entry.TitleId,
+            Tag = entry.Tag,
+            Name = entry.Name,
+            Summary = entry.Summary,
+            GameModes = entry.GameModes,
+            Genres = entry.Genres,
+            Themes = entry.Themes,
+            PlayerPerspectives = entry.PlayerPerspectives,
+            MultiplayerModes = entry.MultiplayerModes,
+            InvolvedCompanies = entry.InvolvedCompanies,
+            Franchises = entry.Franchises,
+            Slug = entry.Slug,
+            AgeRatings = entry.AgeRatings,
+            Collections = entry.Collections,
+            Aliases = entry.Aliases == null ? null : new List<string>(entry.Aliases)
+        };
+
+    private static void CopyCatalogEntry(
+        XboxGameCatalogEntry destination,
+        XboxGameCatalogEntry source)
+    {
+        destination.TitleId = source.TitleId;
+        destination.Tag = source.Tag;
+        destination.Name = source.Name;
+        destination.Summary = source.Summary;
+        destination.GameModes = source.GameModes;
+        destination.Genres = source.Genres;
+        destination.Themes = source.Themes;
+        destination.PlayerPerspectives = source.PlayerPerspectives;
+        destination.MultiplayerModes = source.MultiplayerModes;
+        destination.InvolvedCompanies = source.InvolvedCompanies;
+        destination.Franchises = source.Franchises;
+        destination.Slug = source.Slug;
+        destination.AgeRatings = source.AgeRatings;
+        destination.Collections = source.Collections;
+        destination.Aliases = source.Aliases == null ? null : new List<string>(source.Aliases);
+    }
+
+    private static void AddCatalogAlias(XboxGameCatalogEntry entry, string? alias)
+    {
+        if (string.IsNullOrWhiteSpace(alias)
+            || NormalizeName(alias) == NormalizeName(entry.Name ?? string.Empty)
+            || (entry.Aliases ?? new List<string>())
+            .Any(existing => NormalizeName(existing) == NormalizeName(alias)))
+        {
+            return;
+        }
+
+        entry.Aliases ??= new List<string>();
+        entry.Aliases.Add(alias.Trim());
+    }
+
+    private static string? FindDevelopmentCatalogPath()
+    {
+        string baseDirectory = Path.GetFullPath(AppContext.BaseDirectory);
+        string buildOutputMarker = Path.Combine("source", "XeniaManager", "bin", string.Empty);
+        if (!baseDirectory.Contains(buildOutputMarker, StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        DirectoryInfo? directory = new DirectoryInfo(baseDirectory);
+        while (directory != null)
+        {
+            string candidate = Path.Combine(
+                directory.FullName,
+                "source",
+                "XeniaManager.Xemu",
+                "xboxd_final.json");
+            if (File.Exists(candidate))
+            {
+                return candidate;
+            }
+
+            directory = directory.Parent;
+        }
+
+        return null;
+    }
+
+    private static string GetUserCatalogPath()
+        => Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "Xemu-Xenia-manager",
+            "xboxd_user_entries.json");
+
+    private static async Task WriteCatalogFileAsync(
+        string path,
+        IReadOnlyList<XboxGameCatalogEntry> entries,
+        CancellationToken cancellationToken)
+    {
+        string fullPath = Path.GetFullPath(path);
+        string directory = Path.GetDirectoryName(fullPath)
+                           ?? throw new InvalidOperationException("The game catalog file has no parent directory.");
+        Directory.CreateDirectory(directory);
+
+        string temporaryPath = $"{fullPath}.{Guid.NewGuid():N}.tmp";
+        try
+        {
+            string json = JsonSerializer.Serialize(entries, CatalogWriteOptions) + Environment.NewLine;
+            await File.WriteAllTextAsync(
+                temporaryPath,
+                json,
+                new UTF8Encoding(false),
+                cancellationToken);
+            File.Move(temporaryPath, fullPath, true);
+        }
+        finally
+        {
+            if (File.Exists(temporaryPath))
+            {
+                File.Delete(temporaryPath);
+            }
+        }
     }
 
     private void ParseCompatList(string json)
@@ -256,7 +618,12 @@ public class XemuMetadata
 
         if (entry == null)
         {
-            return (null, null);
+            XboxGameCatalogEntry? catalogEntry = gameName.Length == 8 && IsHex(gameName)
+                ? FindCatalogEntry(gameName)
+                : gameName.Contains('/') || gameName.Contains('_')
+                    ? FindCatalogEntry(tag: gameName)
+                    : FindCatalogEntry(gameName: gameName);
+            return (null, catalogEntry?.TitleId);
         }
 
         return (entry.Rating, entry.TitleId);
@@ -277,19 +644,23 @@ public class XemuMetadata
 
     public string? ResolveTitleIdFromTag(string tag)
     {
-        if (string.IsNullOrEmpty(tag) || !tag.Contains('/'))
+        if (string.IsNullOrWhiteSpace(tag))
         {
             return null;
         }
 
-        string[] parts = tag.Split('/');
-        if (parts.Length != 2)
+        string normalized = NormalizeTag(tag);
+        if (!normalized.Contains('/'))
         {
             return null;
         }
 
-        string normalized = $"{parts[0].Trim().ToUpperInvariant()}/{parts[1].Trim()}";
-        return _tagToTitleId.TryGetValue(normalized, out string? id) ? id : null;
+        if (_tagToTitleId.TryGetValue(normalized, out string? id))
+        {
+            return id;
+        }
+
+        return FindCatalogEntry(tag: normalized)?.TitleId;
     }
 
     public string? GetTagFromTitleId(string titleId)
@@ -299,8 +670,103 @@ public class XemuMetadata
             return null;
         }
 
-        return _titleIdToFolder.TryGetValue(titleId.ToLowerInvariant(), out string? folder) ? folder : null;
+        if (_titleIdToFolder.TryGetValue(titleId.ToLowerInvariant(), out string? folder))
+        {
+            return folder;
+        }
+
+        return FindCatalogEntry(titleId)?.Tag;
     }
+
+    public XboxGameCatalogEntry? FindCatalogEntry(
+        string? titleId = null,
+        string? tag = null,
+        string? gameName = null)
+    {
+        string normalizedTitleId = NormalizeCatalogTitleId(titleId);
+        string normalizedTag = NormalizeTag(tag);
+        string normalizedName = string.IsNullOrWhiteSpace(gameName) ? "" : NormalizeName(gameName);
+        List<XboxGameCatalogEntry> entries = GameCatalog.Value;
+
+        if (normalizedName.Length > 0)
+        {
+            List<XboxGameCatalogEntry> nameMatches = entries
+                .Where(entry =>
+                    NormalizeName(entry.Name ?? "") == normalizedName
+                    || (entry.Aliases ?? new List<string>())
+                    .Any(alias => NormalizeName(alias) == normalizedName))
+                .ToList();
+            if (nameMatches.Count == 1)
+            {
+                return IdentifiersAgree(nameMatches[0], normalizedTitleId, normalizedTag)
+                    ? nameMatches[0]
+                    : null;
+            }
+
+            if (nameMatches.Count > 1)
+            {
+                List<XboxGameCatalogEntry> identifiedMatches = nameMatches
+                    .Where(entry => IdentifiersAgree(entry, normalizedTitleId, normalizedTag))
+                    .ToList();
+                return identifiedMatches.Count == 1 ? identifiedMatches[0] : null;
+            }
+        }
+
+        if (normalizedTitleId.Length == 0 && normalizedTag.Length == 0)
+        {
+            return null;
+        }
+
+        List<XboxGameCatalogEntry> identifierMatches = entries
+            .Where(entry =>
+                (normalizedTitleId.Length == 0 || NormalizeCatalogTitleId(entry.TitleId) == normalizedTitleId)
+                && (normalizedTag.Length == 0 || NormalizeTag(entry.Tag) == normalizedTag))
+            .ToList();
+        return identifierMatches.Count == 1 ? identifierMatches[0] : null;
+    }
+
+    public IReadOnlyList<XboxGameCatalogEntry> SearchCatalog(string query)
+    {
+        string normalizedQuery = NormalizeName(query);
+        if (normalizedQuery.Length == 0)
+        {
+            return Array.Empty<XboxGameCatalogEntry>();
+        }
+
+        string[] terms = normalizedQuery.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return GameCatalog.Value
+            .Select(entry => new
+            {
+                Entry = entry,
+                Name = NormalizeName(entry.Name ?? string.Empty),
+                Aliases = (entry.Aliases ?? new List<string>())
+                    .Select(NormalizeName)
+                    .ToArray(),
+                Summary = NormalizeName(entry.Summary ?? string.Empty),
+                Identifiers = NormalizeName($"{entry.TitleId} {entry.Tag}")
+            })
+            .Where(match => CatalogTextMatches(match.Name, normalizedQuery, terms)
+                            || match.Aliases.Any(alias => CatalogTextMatches(alias, normalizedQuery, terms))
+                            || CatalogTextMatches(match.Summary, normalizedQuery, terms)
+                            || CatalogTextMatches(match.Identifiers, normalizedQuery, terms))
+            .OrderBy(match => match.Name == normalizedQuery
+                ? 0
+                : match.Name.StartsWith(normalizedQuery, StringComparison.Ordinal)
+                    ? 1
+                    : match.Name.Contains(normalizedQuery, StringComparison.Ordinal)
+                        ? 2
+                        : match.Aliases.Any(alias => CatalogTextMatches(alias, normalizedQuery, terms))
+                            ? 3
+                            : 4)
+            .ThenBy(match => match.Name, StringComparer.Ordinal)
+            .Take(50)
+            .Select(match => match.Entry)
+            .ToList();
+    }
+
+    private static bool CatalogTextMatches(string value, string query, IReadOnlyList<string> terms)
+        => value.Contains(query, StringComparison.Ordinal)
+           || terms.All(term => value.Contains(term, StringComparison.Ordinal));
 
     public (string? name, string? rating, string? titleId)? Lookup(string input)
     {
@@ -332,18 +798,19 @@ public class XemuMetadata
                 }
             }
 
+            XboxGameCatalogEntry? catalogEntry = FindCatalogEntry(id);
+            if (catalogEntry != null)
+            {
+                return (catalogEntry.Name, GetCompatibilityByTitleId(id).rating, id);
+            }
+
             return (null, null, id);
         }
 
         // Tag (e.g. "US/067" or "US_067")
         if (input.Contains('/') || input.Contains('_'))
         {
-            string normalized = input.Replace('_', '/');
-            string[] parts = normalized.Split('/');
-            if (parts.Length == 2)
-            {
-                normalized = $"{parts[0].Trim().ToUpperInvariant()}/{parts[1].Trim()}";
-            }
+            string normalized = NormalizeTag(input);
 
             if (_tagToTitleId.TryGetValue(normalized, out string? titleId))
             {
@@ -355,7 +822,22 @@ public class XemuMetadata
                     }
                 }
 
+                XboxGameCatalogEntry? catalogEntry = FindCatalogEntry(titleId, normalized);
+                if (catalogEntry != null)
+                {
+                    return (catalogEntry.Name, GetCompatibilityByTitleId(titleId).rating, titleId);
+                }
+
                 return (null, null, titleId);
+            }
+
+            XboxGameCatalogEntry? tagMatch = FindCatalogEntry(tag: normalized);
+            if (tagMatch != null)
+            {
+                string? rating = tagMatch.TitleId == null
+                    ? null
+                    : GetCompatibilityByTitleId(tagMatch.TitleId).rating;
+                return (tagMatch.Name, rating, tagMatch.TitleId);
             }
 
             return null;
@@ -366,6 +848,15 @@ public class XemuMetadata
         if (entry != null)
         {
             return (entry.Name, entry.Rating, entry.TitleId);
+        }
+
+        XboxGameCatalogEntry? catalogMatch = FindCatalogEntry(gameName: input);
+        if (catalogMatch != null)
+        {
+            string? rating = catalogMatch.TitleId == null
+                ? null
+                : GetCompatibilityByTitleId(catalogMatch.TitleId).rating;
+            return (catalogMatch.Name, rating, catalogMatch.TitleId);
         }
 
         return null;
@@ -464,7 +955,82 @@ public class XemuMetadata
             }
         }
 
+        XboxGameCatalogEntry? catalogEntry = FindCatalogEntry(gameName: gameName);
+        if (catalogEntry != null)
+        {
+            string? titleId = catalogEntry.TitleId;
+            if (!string.IsNullOrWhiteSpace(titleId))
+            {
+                string byId = Path.Combine(_coversDir, $"{titleId}.jpg");
+                if (File.Exists(byId))
+                {
+                    return byId;
+                }
+
+                string byIdPng = Path.Combine(_coversDir, $"{titleId}.png");
+                if (File.Exists(byIdPng))
+                {
+                    return byIdPng;
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(catalogEntry.Tag))
+            {
+                string tag = NormalizeTag(catalogEntry.Tag).Replace('/', '_');
+                string byTag = Path.Combine(_coversDir, $"{tag}.jpg");
+                if (File.Exists(byTag))
+                {
+                    return byTag;
+                }
+
+                string byTagPng = Path.Combine(_coversDir, $"{tag}.png");
+                if (File.Exists(byTagPng))
+                {
+                    return byTagPng;
+                }
+            }
+        }
+
         return null;
+    }
+
+    public string? GetBackCoverPath(string? tag)
+    {
+        if (string.IsNullOrWhiteSpace(tag))
+        {
+            return null;
+        }
+
+        string fileName = tag.Replace('/', '_').Replace('\\', '_');
+        string path = Path.Combine(_coversDir, $"{fileName}_back.jpg");
+        return File.Exists(path) ? path : null;
+    }
+
+    public async Task<string?> DownloadBackCoverAsync(string? tag)
+    {
+        if (string.IsNullOrWhiteSpace(tag))
+        {
+            return null;
+        }
+
+        string? existingPath = GetBackCoverPath(tag);
+        if (existingPath != null)
+        {
+            return existingPath;
+        }
+
+        string fileName = tag.Replace('/', '_').Replace('\\', '_');
+        string localPath = Path.Combine(_coversDir, $"{fileName}_back.jpg");
+        string url = $"{XdbBase}titles/{tag}/cover_back.jpg";
+        byte[] imageBytes = await Client.GetByteArrayAsync(url);
+        if (imageBytes.Length <= 100)
+        {
+            throw new InvalidDataException($"The back-cover artwork response for '{tag}' was incomplete.");
+        }
+
+        Directory.CreateDirectory(_coversDir);
+        await File.WriteAllBytesAsync(localPath, imageBytes);
+        return localPath;
     }
 
     public async Task DownloadBoxArtAsync(string gameName)
@@ -480,35 +1046,38 @@ public class XemuMetadata
         else if (gameName.Length == 8 && IsHex(gameName))
         {
             titleId = gameName.ToLowerInvariant();
-            if (_titleIdToFolder.TryGetValue(titleId, out string? mapped))
-            {
-                folder = mapped;
-            }
+            folder = GetTagFromTitleId(titleId);
         }
         else
         {
             TitleEntry? entry = FindTitle(gameName);
-            if (entry == null)
+            if (entry != null)
             {
-                return;
-            }
-
-            if (!string.IsNullOrEmpty(entry.ImageUrl))
-            {
-                string? extracted = ExtractTagFromUrl(entry.ImageUrl);
-                if (extracted != null)
+                if (!string.IsNullOrEmpty(entry.ImageUrl))
                 {
-                    folder = extracted;
+                    string? extracted = ExtractTagFromUrl(entry.ImageUrl);
+                    if (extracted != null)
+                    {
+                        folder = extracted;
+                    }
+                }
+
+                if (folder == null && entry.TitleId != null)
+                {
+                    titleId = entry.TitleId.ToLowerInvariant();
+                    folder = GetTagFromTitleId(titleId);
                 }
             }
-
-            if (folder == null && entry.TitleId != null)
+            else
             {
-                titleId = entry.TitleId.ToLowerInvariant();
-                if (_titleIdToFolder.TryGetValue(titleId, out string? mapped))
+                XboxGameCatalogEntry? catalogEntry = FindCatalogEntry(gameName: gameName);
+                if (catalogEntry == null)
                 {
-                    folder = mapped;
+                    return;
                 }
+
+                titleId = catalogEntry.TitleId;
+                folder = catalogEntry.Tag;
             }
         }
 
@@ -579,7 +1148,7 @@ public class XemuMetadata
         return null;
     }
 
-    private static string NormalizeName(string name)
+    public static string NormalizeName(string name)
     {
         name = name.Replace(".iso", "").Replace(".xiso", "");
         name = name.Replace("_", " ").Replace("-", " ").Replace(".", " ").Replace(":", " ");
@@ -596,6 +1165,36 @@ public class XemuMetadata
         }
 
         return id.PadLeft(8, '0');
+    }
+
+    private static string NormalizeCatalogTitleId(string? id)
+        => string.IsNullOrWhiteSpace(id) ? "" : NormalizeTitleId(id);
+
+    private static string NormalizeTag(string? tag)
+    {
+        if (string.IsNullOrWhiteSpace(tag))
+        {
+            return "";
+        }
+
+        string[] parts = tag.Trim().Replace('_', '/').Split('/');
+        if (parts.Length != 2)
+        {
+            return tag.Trim().Replace('_', '/').ToUpperInvariant();
+        }
+
+        return $"{parts[0].Trim().ToUpperInvariant()}/{parts[1].Trim()}";
+    }
+
+    private static bool IdentifiersAgree(
+        XboxGameCatalogEntry entry,
+        string normalizedTitleId,
+        string normalizedTag)
+    {
+        string entryTitleId = NormalizeCatalogTitleId(entry.TitleId);
+        string entryTag = NormalizeTag(entry.Tag);
+        return (normalizedTitleId.Length == 0 || entryTitleId.Length == 0 || entryTitleId == normalizedTitleId)
+               && (normalizedTag.Length == 0 || entryTag.Length == 0 || entryTag == normalizedTag);
     }
 
     private static bool IsHex(string s)

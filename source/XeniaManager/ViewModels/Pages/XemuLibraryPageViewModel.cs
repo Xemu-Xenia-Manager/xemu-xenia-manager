@@ -11,7 +11,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
 using XeniaManager.Controls;
-using XeniaManager.Core.Constants;
 using XeniaManager.Database;
 using XeniaManager.Database.Models.Xbox;
 using XeniaManager.Logging;
@@ -20,17 +19,23 @@ using XeniaManager.Xemu;
 
 namespace XeniaManager.ViewModels.Pages;
 
+public enum XemuLibraryViewMode
+{
+    Grid,
+    Carousel,
+    List
+}
+
 public partial class XemuLibraryPageViewModel : ObservableObject
 {
     private readonly XemuBackend _backend;
     private readonly XemuMetadata _metadata;
 
-    private readonly XboxDescriptionMatchStore _descriptionMatchStore = new XboxDescriptionMatchStore(
-        Path.Combine(AppPaths.ConfigDirectory, "xbox-description-matches.json"));
-
     private List<GameEntry> _allGames = new List<GameEntry>();
     private List<string> _folders = new List<string>();
     private readonly HashSet<string> _excludedGamePaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<string> _backCoverLoads = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    private bool _loadingLibraryState;
 
     [ObservableProperty] private ObservableCollection<GameEntry> _games = new ObservableCollection<GameEntry>();
 
@@ -50,7 +55,7 @@ public partial class XemuLibraryPageViewModel : ObservableObject
 
     [ObservableProperty] private bool _isInstalled;
 
-    [ObservableProperty] private bool _isGridView = true;
+    [ObservableProperty] private XemuLibraryViewMode _viewMode = XemuLibraryViewMode.Grid;
 
     [ObservableProperty] private bool _hasSelectedGames;
 
@@ -74,11 +79,75 @@ public partial class XemuLibraryPageViewModel : ObservableObject
         }
     }
 
+    public bool IsGridView
+    {
+        get
+        {
+            return ViewMode == XemuLibraryViewMode.Grid;
+        }
+    }
+
+    public bool IsCarouselView
+    {
+        get
+        {
+            return ViewMode == XemuLibraryViewMode.Carousel;
+        }
+    }
+
+    public bool IsListView
+    {
+        get
+        {
+            return ViewMode == XemuLibraryViewMode.List;
+        }
+    }
+
     partial void OnZoomLevelChanged(double value)
     {
         OnPropertyChanged(nameof(CardWidth));
         OnPropertyChanged(nameof(CardHeight));
+        if (!_loadingLibraryState)
+        {
+            SaveLibraryState();
+        }
+    }
+
+    partial void OnViewModeChanged(XemuLibraryViewMode value)
+    {
+        OnPropertyChanged(nameof(IsGridView));
+        OnPropertyChanged(nameof(IsCarouselView));
+        OnPropertyChanged(nameof(IsListView));
+    }
+
+    public void CycleViewMode()
+    {
+        ViewMode = GetNextViewMode(ViewMode);
         SaveLibraryState();
+    }
+
+    internal static XemuLibraryViewMode GetNextViewMode(XemuLibraryViewMode viewMode)
+        => viewMode switch
+        {
+            XemuLibraryViewMode.Grid => XemuLibraryViewMode.Carousel,
+            XemuLibraryViewMode.Carousel => XemuLibraryViewMode.List,
+            _ => XemuLibraryViewMode.Grid
+        };
+
+    internal static int WrapIndex(int currentIndex, int offset, int itemCount)
+    {
+        if (itemCount <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(itemCount), "At least one game is required.");
+        }
+
+        if (currentIndex < 0)
+        {
+            return 0;
+        }
+
+        long wrappedIndex = ((long)currentIndex + offset) % itemCount;
+        return (int)((wrappedIndex + itemCount) % itemCount);
     }
 
     public XemuLibraryPageViewModel()
@@ -170,6 +239,42 @@ public partial class XemuLibraryPageViewModel : ObservableObject
         }
 
         UpdateFooterSummary();
+    }
+
+    public async Task EnsureBackCoverLoadedAsync(GameEntry game)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        if (!string.IsNullOrWhiteSpace(game.BackCoverPath))
+        {
+            return;
+        }
+
+        string? tag = game.Tag;
+        if (string.IsNullOrWhiteSpace(tag) && !string.IsNullOrWhiteSpace(game.TitleId))
+        {
+            tag = _metadata.GetTagFromTitleId(game.TitleId);
+            game.Tag = tag;
+        }
+
+        if (string.IsNullOrWhiteSpace(tag) || !_backCoverLoads.Add(tag))
+        {
+            return;
+        }
+
+        try
+        {
+            game.BackCoverPath = _metadata.GetBackCoverPath(tag)
+                                 ?? await _metadata.DownloadBackCoverAsync(tag);
+        }
+        catch (Exception ex)
+        {
+            Logger.Warning<XemuLibraryPageViewModel>($"Could not load the back cover for '{game.Name}'.");
+            Logger.LogExceptionDetails<XemuLibraryPageViewModel>(ex);
+        }
+        finally
+        {
+            _backCoverLoads.Remove(tag);
+        }
     }
 
     [RelayCommand]
@@ -720,29 +825,6 @@ public partial class XemuLibraryPageViewModel : ObservableObject
         }
 
         string? newName = lookup.Value.name;
-        if (string.IsNullOrWhiteSpace(newName) && !string.IsNullOrWhiteSpace(lookup.Value.titleId))
-        {
-            try
-            {
-                int? descriptionId = await _descriptionMatchStore.FindAsync(lookup.Value.titleId, null)
-                                     ?? await _descriptionMatchStore.FindAsync(null, game.Name);
-                if (descriptionId.HasValue)
-                {
-                    XboxDescriptionCatalog catalog = await XboxDescriptionDatabase.LoadAsync();
-                    newName = catalog.FindById(descriptionId.Value)?.Name;
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.Warning<XemuLibraryPageViewModel>(
-                    $"Could not resolve a saved game name for title ID '{lookup.Value.titleId}'.");
-                Logger.LogExceptionDetails<XemuLibraryPageViewModel>(ex);
-                await App.Services.GetRequiredService<IMessageBoxService>().ShowErrorAsync(
-                    "Could Not Resolve Game Name",
-                    "The saved game description match could not be read.");
-                return false;
-            }
-        }
 
         if (string.IsNullOrWhiteSpace(newName))
         {
@@ -810,25 +892,6 @@ public partial class XemuLibraryPageViewModel : ObservableObject
             if (game.BoxArtPath == null)
             {
                 _ = DownloadBoxArtAsync(game);
-            }
-
-            if (!string.IsNullOrWhiteSpace(resolvedTitleId))
-            {
-                try
-                {
-                    int? descriptionId = await _descriptionMatchStore.FindAsync(resolvedTitleId, null)
-                                         ?? await _descriptionMatchStore.FindAsync(null, originalName);
-                    if (descriptionId.HasValue)
-                    {
-                        await _descriptionMatchStore.SaveAsync(resolvedTitleId, newName, descriptionId.Value);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Logger.Warning<XemuLibraryPageViewModel>(
-                        "The game was renamed, but its saved description match could not be updated.");
-                    Logger.LogExceptionDetails<XemuLibraryPageViewModel>(ex);
-                }
             }
 
             ApplyFilter();
@@ -910,6 +973,7 @@ public partial class XemuLibraryPageViewModel : ObservableObject
                 Zoom = ZoomLevel,
                 SortKey = SortKey,
                 SortAscending = SortAscending,
+                ViewMode = ViewMode.ToString(),
                 IsGridView = IsGridView,
                 ExcludedGamePaths = _excludedGamePaths.OrderBy(path => path, StringComparer.OrdinalIgnoreCase).ToArray()
             };
@@ -929,6 +993,7 @@ public partial class XemuLibraryPageViewModel : ObservableObject
 
     private void LoadLibraryState()
     {
+        _loadingLibraryState = true;
         try
         {
             if (!File.Exists(LibraryStatePath))
@@ -969,15 +1034,27 @@ public partial class XemuLibraryPageViewModel : ObservableObject
                 SortAscending = sortAsc.GetBoolean();
             }
 
-            if (root.TryGetProperty("IsGridView", out JsonElement gridView))
+            if (root.TryGetProperty("ViewMode", out JsonElement viewMode)
+                && viewMode.ValueKind == JsonValueKind.String
+                && Enum.TryParse(viewMode.GetString(), true, out XemuLibraryViewMode parsedViewMode))
             {
-                IsGridView = gridView.GetBoolean();
+                ViewMode = parsedViewMode;
+            }
+            else if (root.TryGetProperty("IsGridView", out JsonElement gridView))
+            {
+                ViewMode = gridView.GetBoolean()
+                    ? XemuLibraryViewMode.Grid
+                    : XemuLibraryViewMode.List;
             }
         }
         catch (Exception ex)
         {
             Logger.Warning<XemuLibraryPageViewModel>("Could not load Xemu library state.");
             Logger.LogExceptionDetails<XemuLibraryPageViewModel>(ex);
+        }
+        finally
+        {
+            _loadingLibraryState = false;
         }
     }
 
@@ -991,7 +1068,7 @@ public partial class XemuLibraryPageViewModel : ObservableObject
         }
     }
 
-    public void SaveGameInfo()
+    public bool SaveGameInfo()
     {
         try
         {
@@ -1013,8 +1090,14 @@ public partial class XemuLibraryPageViewModel : ObservableObject
             {
                 WriteIndented = true
             }));
+            return true;
         }
-        catch { }
+        catch (Exception ex)
+        {
+            Logger.Error<XemuLibraryPageViewModel>("Could not save Xemu game information.");
+            Logger.LogExceptionDetails<XemuLibraryPageViewModel>(ex);
+            return false;
+        }
     }
 
     private void LoadGameInfo()

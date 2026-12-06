@@ -103,6 +103,14 @@ jobs:
           Move-Item publish/portable/XeniaManager.exe publish/portable/xemu-xenia-manager.exe
           Move-Item publish/portable/XeniaManager.BigScreen.exe publish/portable/xemu-xenia-manager-bigscreen.exe
 
+      - name: Add license notices
+        shell: pwsh
+        run: |
+          foreach ($directory in @("publish/desktop", "publish/portable")) {
+            Copy-Item LICENSE (Join-Path $directory "LICENSE")
+            Copy-Item LICENSES (Join-Path $directory "LICENSES") -Recurse
+          }
+
       - name: Publish compatibility launchers
         shell: pwsh
         run: |
@@ -160,7 +168,10 @@ jobs:
             publish/desktop/*.exe
             publish/desktop/Xbox-Logo-2001-2005-300x300.png
             publish/desktop/xdb_mapping.json
+            publish/desktop/xboxd_final.json
             publish/desktop/assets/**
+            publish/desktop/LICENSE
+            publish/desktop/LICENSES/**
           if-no-files-found: error
 
       - name: Upload self-contained artifact
@@ -171,5 +182,8 @@ jobs:
             publish/portable/*.exe
             publish/portable/Xbox-Logo-2001-2005-300x300.png
             publish/portable/xdb_mapping.json
+            publish/portable/xboxd_final.json
             publish/portable/assets/**
+            publish/portable/LICENSE
+            publish/portable/LICENSES/**
           if-no-files-found: error

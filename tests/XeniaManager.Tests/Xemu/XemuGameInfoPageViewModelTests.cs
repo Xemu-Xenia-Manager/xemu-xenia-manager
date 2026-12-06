@@ -41,4 +41,21 @@ public class XemuGameInfoPageViewModelTests
 
         Assert.That(viewModel.MoreInfoActionText, Is.EqualTo("Find Info"));
     }
+
+    [Test]
+    public void SearchCatalog_SelectsAndDisplaysMatchingDescription()
+    {
+        XemuGameInfoPageViewModel viewModel = new XemuGameInfoPageViewModel(
+            new GameEntry
+            {
+                Name = "007 - Everything Or Nothing"
+            });
+
+        viewModel.SearchCatalog("007 - Everything Or Nothing");
+
+        Assert.That(viewModel.SelectedCatalogSearchEntry?.Name,
+            Is.EqualTo("James Bond 007: Everything or Nothing"));
+        Assert.That(viewModel.CatalogSummary, Does.Contain("Pierce Brosnan"));
+        Assert.That(viewModel.HasCatalogDetails, Is.True);
+    }
 }

@@ -111,6 +111,18 @@ try {
         $directory = Join-Path $testRoot $packageName
         Expand-Archive -LiteralPath $archive -DestinationPath $directory
 
+        foreach ($requiredFile in @(
+            "LICENSE",
+            "xboxd_final.json",
+            "LICENSES\xemu-project\LICENSE",
+            "LICENSES\xemu-project\COPYING",
+            "LICENSES\xemu-project\COPYING.LIB"
+        )) {
+            if (-not (Test-Path -LiteralPath (Join-Path $directory $requiredFile) -PathType Leaf)) {
+                throw "Missing $requiredFile in $packageName."
+            }
+        }
+
         $launchCases = @(
             @{ LaunchName = "xemu-xenia-manager.exe"; TargetName = "xemu-xenia-manager.exe" },
             @{ LaunchName = "xemu-xenia-manager-bigscreen.exe"; TargetName = "xemu-xenia-manager-bigscreen.exe" },

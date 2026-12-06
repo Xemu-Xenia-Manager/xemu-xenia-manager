@@ -1,11 +1,17 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Layout;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Microsoft.Extensions.DependencyInjection;
 using XeniaManager.Logging;
 using XeniaManager.Services;
@@ -17,12 +23,28 @@ namespace XeniaManager.Views.Pages;
 public partial class XemuLibraryPage : UserControl
 {
     private XemuLibraryPageViewModel _viewModel { get; set; } = null!;
+    private readonly FuncTemplate<Panel?> _gridItemsPanel;
+    private readonly FuncTemplate<Panel?> _carouselItemsPanel;
     private int _lastSelectedIndex = -1;
 
     public XemuLibraryPage()
     {
         InitializeComponent();
         _viewModel = App.Services.GetRequiredService<XemuLibraryPageViewModel>();
+        _gridItemsPanel = new FuncTemplate<Panel?>(() => new WrapPanel
+        {
+            Orientation = Orientation.Horizontal,
+            ItemSpacing = 12,
+            LineSpacing = 12,
+            ItemWidth = _viewModel.CardWidth,
+            ItemHeight = _viewModel.CardHeight
+        });
+        _carouselItemsPanel = new FuncTemplate<Panel?>(() => new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 12
+        });
+        _viewModel.PropertyChanged += OnViewModelPropertyChanged;
         DataContext = _viewModel;
 
         int index = GetSortIndex(_viewModel.SortKey, _viewModel.SortAscending);
@@ -31,8 +53,7 @@ public partial class XemuLibraryPage : UserControl
             SortCombo.SelectedIndex = index;
         }
 
-        GridView.IsVisible = _viewModel.IsGridView;
-        ListView.IsVisible = !_viewModel.IsGridView;
+        UpdateViewMode();
     }
 
     private static int GetSortIndex(string key, bool ascending)
@@ -55,9 +76,61 @@ public partial class XemuLibraryPage : UserControl
 
     private void OnViewToggleClick(object? sender, RoutedEventArgs e)
     {
-        _viewModel.IsGridView = !_viewModel.IsGridView;
-        GridView.IsVisible = _viewModel.IsGridView;
-        ListView.IsVisible = !_viewModel.IsGridView;
+        _viewModel.CycleViewMode();
+        GameScrollViewer.Focus();
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(XemuLibraryPageViewModel.ViewMode))
+        {
+            UpdateViewMode();
+        }
+        else if (e.PropertyName is nameof(XemuLibraryPageViewModel.ZoomLevel)
+                 or nameof(XemuLibraryPageViewModel.CardWidth)
+                 or nameof(XemuLibraryPageViewModel.CardHeight))
+        {
+            UpdateCardSizing();
+        }
+    }
+
+    private void UpdateViewMode()
+    {
+        GridView.IsVisible = !_viewModel.IsListView;
+        ListView.IsVisible = _viewModel.IsListView;
+        GridView.ItemsPanel = _viewModel.IsCarouselView ? _carouselItemsPanel : _gridItemsPanel;
+        GameScrollViewer.HorizontalScrollBarVisibility = _viewModel.IsCarouselView
+            ? ScrollBarVisibility.Auto
+            : ScrollBarVisibility.Disabled;
+        GameScrollViewer.VerticalScrollBarVisibility = _viewModel.IsCarouselView
+            ? ScrollBarVisibility.Disabled
+            : ScrollBarVisibility.Auto;
+        UpdateCardSizing();
+    }
+
+    private void UpdateCardSizing()
+    {
+        foreach (WrapPanel panel in GridView.GetVisualDescendants().OfType<WrapPanel>())
+        {
+            panel.ItemWidth = _viewModel.CardWidth;
+            panel.ItemHeight = _viewModel.CardHeight;
+        }
+
+        foreach (Border card in GridView.GetVisualDescendants().OfType<Border>()
+                     .Where(border => border.Tag is GameEntry))
+        {
+            card.Width = _viewModel.CardWidth;
+            card.Height = _viewModel.CardHeight;
+        }
+    }
+
+    private void OnGameCardAttachedToVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
+    {
+        if (sender is Border card)
+        {
+            card.Width = _viewModel.CardWidth;
+            card.Height = _viewModel.CardHeight;
+        }
     }
 
     // ─── Sort handler ───────────────────────────────────────────
@@ -81,7 +154,7 @@ public partial class XemuLibraryPage : UserControl
 
     // ─── Arrow key scrolling ────────────────────────────────────
 
-    private void OnScrollKeyDown(object? sender, KeyEventArgs e)
+    private async void OnScrollKeyDown(object? sender, KeyEventArgs e)
     {
         if (sender is not ScrollViewer sv)
         {
@@ -93,18 +166,101 @@ public partial class XemuLibraryPage : UserControl
             return;
         }
 
-        double scrollAmount = 60;
+        int offset;
+        if (_viewModel.IsGridView)
+        {
+            int columns = Math.Max(1, (int)(sv.Viewport.Width / (_viewModel.CardWidth + 12)));
+            offset = e.Key switch
+            {
+                Key.Left => -1,
+                Key.Right => 1,
+                Key.Up => -columns,
+                Key.Down => columns,
+                _ => 0
+            };
+        }
+        else if (_viewModel.IsCarouselView)
+        {
+            offset = e.Key switch
+            {
+                Key.Left => -1,
+                Key.Right => 1,
+                _ => 0
+            };
+        }
+        else
+        {
+            offset = e.Key switch
+            {
+                Key.Up => -1,
+                Key.Down => 1,
+                _ => 0
+            };
+        }
 
-        if (e.Key == Key.Down)
+        if (offset == 0 || _viewModel.Games.Count == 0)
         {
-            sv.Offset = new Point(sv.Offset.X, sv.Offset.Y + scrollAmount);
-            e.Handled = true;
+            return;
         }
-        else if (e.Key == Key.Up)
+
+        int currentIndex = -1;
+        for (int index = 0; index < _viewModel.Games.Count; index++)
         {
-            sv.Offset = new Point(sv.Offset.X, Math.Max(0, sv.Offset.Y - scrollAmount));
-            e.Handled = true;
+            if (_viewModel.Games[index].IsSelected)
+            {
+                currentIndex = index;
+            }
         }
+
+        int selectedIndex = currentIndex < 0
+            ? 0
+            : XemuLibraryPageViewModel.WrapIndex(currentIndex, offset, _viewModel.Games.Count);
+        GameEntry game = _viewModel.Games[selectedIndex];
+        _viewModel.ClearSelectionCommand.Execute(null);
+        game.IsSelected = true;
+        _lastSelectedIndex = selectedIndex;
+        _viewModel.NotifySelectionChanged();
+        e.Handled = true;
+
+        ScrollToGame(sv, game, selectedIndex);
+        await _viewModel.EnsureBackCoverLoadedAsync(game);
+    }
+
+    private void ScrollToGame(ScrollViewer scrollViewer, GameEntry game, int index)
+    {
+        Control? item = (_viewModel.IsListView ? (Control)ListView : GridView)
+            .GetVisualDescendants()
+            .OfType<Control>()
+            .FirstOrDefault(control => control is Border { Tag: GameEntry entry }
+                                       && ReferenceEquals(entry, game));
+        if (item != null)
+        {
+            item.BringIntoView();
+            return;
+        }
+
+        Dispatcher.UIThread.Post(() =>
+        {
+            double x = 0;
+            double y = 0;
+            if (_viewModel.IsCarouselView)
+            {
+                x = index * (_viewModel.CardWidth + 12);
+            }
+            else if (_viewModel.IsListView)
+            {
+                y = index * 64;
+            }
+            else
+            {
+                int columns = Math.Max(
+                    1,
+                    (int)(scrollViewer.Viewport.Width / (_viewModel.CardWidth + 12)));
+                y = index / columns * (_viewModel.CardHeight + 12);
+            }
+
+            scrollViewer.Offset = new Vector(x, y);
+        }, DispatcherPriority.Loaded);
     }
 
     private void OnBackgroundPressed(object? sender, PointerPressedEventArgs e)
@@ -219,6 +375,11 @@ public partial class XemuLibraryPage : UserControl
 
         _lastSelectedIndex = index;
         _viewModel.NotifySelectionChanged();
+        GameScrollViewer.Focus();
+        if (game.IsSelected)
+        {
+            _ = _viewModel.EnsureBackCoverLoadedAsync(game);
+        }
     }
 
     // ─── Game handlers ───────────────────────────────────────────

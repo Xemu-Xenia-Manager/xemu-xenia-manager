@@ -1,8 +1,6 @@
 ﻿XEMU XENIA MANAGER
 XEMU AND BIG SCREEN HOW-TO
 
-!!Xenia must be installed first!!
-
 This guide covers Xemu (Original Xbox) features in Xemu Xenia Manager. Xenia is
 for Xbox 360; Xemu is for the original Xbox. The manager does not include games,
 BIOS, boot ROMs, or HDD images. Use only files you are legally entitled to use.
@@ -48,14 +46,20 @@ Browse and launch
   The compatibility summary at the bottom counts games by status.
 - Double-click a game or choose Launch from its right-click menu to start it.
 - Open Folder opens the folder containing the selected image.
-- Missing artwork or metadata may be unavailable for titles the database cannot
-  match. The game itself can still be launched.
+- The bundled game catalog provides summaries and metadata offline when a title
+  can be matched. Compatibility information and cover art may be unavailable
+  when the XDB data cannot match the game; the game itself can still be launched.
 
 Game actions
 - Select a game to show the footer actions: Settings, Game Info, Remove From
   Library, and Clear. Right-click a game for the full action menu.
 - Game Info shows the title's available artwork, identifiers, compatibility,
-  file information, and matching game details.
+  file information, and matching details from the bundled game catalog.
+- Use Search Local Game Catalog to search bundled summaries and metadata by
+  title or description, then select a result to view its details.
+- Select Keep This Info to apply available identifiers to Game Details and
+  save the catalog match. Development builds update the bundled catalog;
+  installed builds keep saved records in your user data.
 - Change Name looks up a game by its name, Title ID, or XDB tag. Review and
   confirm the proposed file rename. The image extension is preserved.
 - Remove From Library hides the entry from this manager but does not delete the
@@ -150,7 +154,9 @@ folders are retained. No files are deleted.
   game's overrides. Xemu Defaults restores Xemu's defaults for this game while
   keeping system-file paths inherited from global settings.
 - Use Game Info to review artwork, compatibility, identifiers, and available
-  catalog details. Change Name may also be started from a game's context menu.
+  catalog details. Search the local catalog by title or description and select
+  a result to view its details. Change Name may also be started from a game's
+  context menu.
 
 5. BIG SCREEN MODE
 

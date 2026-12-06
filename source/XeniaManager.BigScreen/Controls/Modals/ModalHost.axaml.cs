@@ -45,13 +45,6 @@ public partial class ModalHost : UserControl
                     DataContext = cdVm
                 };
             }
-            else if (stack[i] is XboxDescriptionPickerViewModel descriptionVm)
-            {
-                cc.Content = new XboxDescriptionPickerView
-                {
-                    DataContext = descriptionVm
-                };
-            }
             else
             {
                 cc.Content = stack[i];

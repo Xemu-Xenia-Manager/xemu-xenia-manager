@@ -36,6 +36,8 @@ public class GameEntry : INotifyPropertyChanged
             {
                 _isSelected = value;
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSelected)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DisplayCoverPath)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(HasDisplayCover)));
             }
         }
     }
@@ -51,6 +53,7 @@ public class GameEntry : INotifyPropertyChanged
     }
 
     private string? _boxArtPath;
+    private string? _backCoverPath;
 
     public string? BoxArtPath
     {
@@ -63,6 +66,44 @@ public class GameEntry : INotifyPropertyChanged
             _boxArtPath = value;
             OnPropertyChanged(nameof(BoxArtPath));
             OnPropertyChanged(nameof(HasBoxArt));
+            OnPropertyChanged(nameof(DisplayCoverPath));
+            OnPropertyChanged(nameof(HasDisplayCover));
+        }
+    }
+
+    public string? BackCoverPath
+    {
+        get
+        {
+            return _backCoverPath;
+        }
+        set
+        {
+            if (_backCoverPath == value)
+            {
+                return;
+            }
+
+            _backCoverPath = value;
+            OnPropertyChanged(nameof(BackCoverPath));
+            OnPropertyChanged(nameof(DisplayCoverPath));
+            OnPropertyChanged(nameof(HasDisplayCover));
+        }
+    }
+
+    public string? DisplayCoverPath
+    {
+        get
+        {
+            return IsSelected ? BackCoverPath ?? BoxArtPath : BoxArtPath;
+        }
+    }
+
+    public bool HasDisplayCover
+    {
+        get
+        {
+            return !string.IsNullOrEmpty(DisplayCoverPath);
         }
     }
 
