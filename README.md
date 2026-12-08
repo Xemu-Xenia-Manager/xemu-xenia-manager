@@ -72,7 +72,7 @@ Big Screen provides controller-friendly access to the Xemu library, game details
 
 ## Quickstart
 
-Download the latest stable release:
+Download the [Xemu Xenia Manager Version 1 stable release](https://github.com/Xemu-Xenia-Manager/xemu-xenia-manager/releases/tag/XemuXeniaManagerVer1), or use the latest stable downloads:
 
 - [Standard download](https://github.com/Xemu-Xenia-Manager/xemu-xenia-manager/releases/latest/download/xemu_xenia_manager.zip) — requires the .NET 10 runtime.
 - [Portable download](https://github.com/Xemu-Xenia-Manager/xemu-xenia-manager/releases/latest/download/xemu_xenia_manager_portable.zip) — includes the runtime.
