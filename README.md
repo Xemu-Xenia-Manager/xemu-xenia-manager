@@ -121,7 +121,6 @@ We welcome contributions! Please read our [Contributing Guide](docs/CONTRIBUTING
 ### Contributors
 
 [![Contributors](https://contrib.rocks/image?repo=Xemu-Xenia-Manager/xemu-xenia-manager)](https://github.com/Xemu-Xenia-Manager/xemu-xenia-manager/graphs/contributors)
-[![Contributors](https://contrib.rocks/image?repo=Xemu-Xenia-Manager/xemu-xenia-manager)](https://github.com/Xemu-Xenia-Manager/xemu-xenia-manager/graphs/contributors)
 
 ### Translators
 
