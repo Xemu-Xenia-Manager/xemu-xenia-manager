@@ -1,6 +1,6 @@
 # Contributing Guide
 
-Welcome, and thank you for your interest in contributing to Xenia Manager. Please follow these guidelines to maintain
+Welcome, and thank you for your interest in contributing to Xemu Xenia Manager. Please follow these guidelines to maintain
 code quality and consistency across the project.
 
 ---
@@ -319,4 +319,4 @@ Xenia Manager supports custom themes. To create a new theme:
 
 ---
 
-Thank you for contributing to Xenia Manager!
+Thank you for contributing to Xemu Xenia Manager!
